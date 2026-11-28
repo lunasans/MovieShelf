@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Actor;
 use App\Models\Movie;
 use Exception;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -34,8 +35,11 @@ class XmlImportController extends Controller
     public function import(Request $request)
     {
         Log::info('XML Import gestartet');
+        // Groessere Sammlungen exportieren DVD Profiler schnell ueber 8 MB.
+        // Das Limit folgt daher den 64 MB aus php.ini/nginx.conf (in KB).
         $request->validate([
-            'xml_file' => 'required|file|max:8000',
+            'xml_file' => 'required|file|max:65536',
+            'full_sync' => 'nullable|boolean',
         ]);
 
         $file = $request->file('xml_file');
@@ -50,7 +54,7 @@ class XmlImportController extends Controller
         }
 
         try {
-            return $this->processXml($xmlContent);
+            return $this->processXml($xmlContent, $request->boolean('full_sync'));
         } catch (Exception $e) {
             Log::error('Import Exception: '.$e->getMessage());
 
@@ -68,6 +72,7 @@ class XmlImportController extends Controller
 
         // Limit file_get_contents to prevent memory exhaustion
         $content = file_get_contents($file->getRealPath(), false, null, 0, $maxSize);
+
         return $content !== false ? $content : '';
     }
 
@@ -96,10 +101,10 @@ class XmlImportController extends Controller
         return $xmlContent;
     }
 
-    protected function processXml(string $xmlContent)
+    protected function processXml(string $xmlContent, bool $fullSync = false)
     {
         $xml = $this->loadXml($xmlContent);
-        if ($xml instanceof \Illuminate\Http\RedirectResponse) {
+        if ($xml instanceof RedirectResponse) {
             return $xml;
         }
 
@@ -114,7 +119,7 @@ class XmlImportController extends Controller
         $path = 'admin/xml/import_'.date('Ymd_His').'.xml';
         Storage::disk('local')->put($path, $xmlContent);
 
-        return $this->performImport($dvdElements);
+        return $this->performImport($dvdElements, $fullSync);
     }
 
     private function loadXml(string $xmlContent)
@@ -142,14 +147,18 @@ class XmlImportController extends Controller
         return $dvdElements ?: (array) $xml->DVD;
     }
 
-    private function performImport(array $dvdElements)
+    private function performImport(array $dvdElements, bool $fullSync = false)
     {
         $stats = ['imported' => 0, 'updated' => 0];
 
         DB::beginTransaction();
         try {
-            // Soft delete all active movies
-            Movie::where('is_deleted', false)->update(['is_deleted' => true]);
+            // Nur beim Vollabgleich alles ausblenden, was nicht in der Datei
+            // steht. Standardmaessig wird nur hinzugefuegt/aktualisiert - sonst
+            // blendet jeder Teil-Import den restlichen Bestand aus.
+            if ($fullSync) {
+                Movie::where('is_deleted', false)->update(['is_deleted' => true]);
+            }
 
             // Phase 1: Mapping
             [$idMapping, $parentChildRelations] = $this->buildMappings($dvdElements);
@@ -214,9 +223,10 @@ class XmlImportController extends Controller
         }
 
         $originalId = trim((string) $dvd->ID);
-        $exists = Movie::where('id', $id)->exists();
+        $existing = Movie::find($id);
 
-        Movie::updateOrCreate(['id' => $id], [
+        $data = [
+            'collection_no' => $id,
             'title' => trim((string) $dvd->Title),
             'year' => (int) $dvd->ProductionYear ?: null,
             'genre' => trim((string) ($dvd->Genres->Genre[0] ?? '')),
@@ -224,15 +234,99 @@ class XmlImportController extends Controller
             'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
             'overview' => trim((string) ($dvd->Overview ?? '')),
             'cover_id' => $originalId,
-            'collection_type' => trim((string) ($dvd->CollectionType ?? '')),
+            // DVD Profilers CollectionType (Owned/Ordered/Wish List) ist kein
+            // collection_type im Sinne von MovieShelf (Film|Serie). Eine von
+            // Hand gesetzte Serie bleibt beim erneuten Import erhalten.
+            'collection_type' => $existing && $existing->collection_type === 'Serie' ? 'Serie' : 'Film',
+            'in_collection' => true,
             'user_id' => auth()->id(),
             'is_deleted' => false,
-        ]);
+        ];
 
-        $movie = Movie::find($id);
+        // Physische Sammlungsdaten: nur uebernehmen, was im Export steht, damit
+        // ein Re-Import keine in MovieShelf gepflegten Werte leert.
+        $physical = [
+            'tag' => $this->mediaTag($dvd),
+            'edition' => ($e = $this->text($dvd->Edition)) !== null ? Str::limit($e, 120, '') : null,
+            'region_code' => $this->regions($dvd),
+            'disc_location' => $this->discLocation($dvd),
+            'purchase_date' => $this->purchaseDate($dvd),
+            'purchase_price' => $this->purchasePrice($dvd),
+        ];
+        $data += array_filter($physical, fn ($v) => $v !== null);
+
+        $movie = Movie::updateOrCreate(['id' => $id], $data);
         $this->syncActors($movie, $dvd);
 
-        return $exists ? 'updated' : 'imported';
+        return $existing ? 'updated' : 'imported';
+    }
+
+    private function text($value): ?string
+    {
+        $s = trim((string) $value);
+
+        return $s === '' ? null : $s;
+    }
+
+    private function mediaTag($dvd): ?string
+    {
+        if (! isset($dvd->MediaTypes)) {
+            return null;
+        }
+        $m = $dvd->MediaTypes;
+
+        return match (true) {
+            (string) $m->UltraHD === 'true' => '4K',
+            (string) $m->BluRay === 'true' => 'BluRay',
+            (string) $m->HDDVD === 'true' => 'HD-DVD',
+            (string) $m->DVD === 'true' => 'DVD',
+            default => null,
+        };
+    }
+
+    private function regions($dvd): ?string
+    {
+        if (! isset($dvd->Regions->Region)) {
+            return null;
+        }
+        $regions = [];
+        foreach ($dvd->Regions->Region as $region) {
+            if (($r = $this->text($region)) !== null) {
+                $regions[] = $r;
+            }
+        }
+
+        return $regions ? Str::limit(implode(',', array_unique($regions)), 20, '') : null;
+    }
+
+    private function discLocation($dvd): ?string
+    {
+        if (! isset($dvd->Discs->Disc)) {
+            return null;
+        }
+        foreach ($dvd->Discs->Disc as $disc) {
+            if (($location = $this->text($disc->Location)) !== null) {
+                $slot = $this->text($disc->Slot);
+
+                return Str::limit($slot ? "$location / $slot" : $location, 120, '');
+            }
+        }
+
+        return null;
+    }
+
+    private function purchaseDate($dvd): ?string
+    {
+        $date = $this->text($dvd->PurchaseInfo->Date ?? null);
+
+        return $date && preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? substr($date, 0, 10) : null;
+    }
+
+    private function purchasePrice($dvd): ?float
+    {
+        $price = $this->text($dvd->PurchaseInfo->Price ?? null);
+
+        return $price !== null && is_numeric($price) && (float) $price > 0 ? round((float) $price, 2) : null;
     }
 
     private function syncActors(Movie $movie, $dvd)

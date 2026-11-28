@@ -24,7 +24,7 @@
                         XML / ZIP Hochladen
                     </h2>
 
-                    <form action="{{ route('admin.import.post') }}" method="POST" enctype="multipart/form-data" class="group relative border-2 border-dashed border-white/10 rounded-[2.5rem] p-12 text-center hover:border-rose-500/50 hover:bg-rose-500/5 transition-all cursor-pointer">
+                    <form id="xml-import-form" action="{{ route('admin.import.post') }}" method="POST" enctype="multipart/form-data" class="group relative border-2 border-dashed border-white/10 rounded-[2.5rem] p-12 text-center hover:border-rose-500/50 hover:bg-rose-500/5 transition-all cursor-pointer">
                         @csrf
                         <input type="file" name="xml_file" id="xml_file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="this.form.submit()">
                         <div class="space-y-6">
@@ -33,10 +33,18 @@
                             </div>
                             <div>
                                 <p class="text-lg text-white font-black tracking-tight">Datei auswählen</p>
-                                <p class="text-white/20 text-[10px] mt-2 uppercase tracking-[0.2em] font-black italic">Oder via Drag & Drop (Max. 50MB)</p>
+                                <p class="text-white/20 text-[10px] mt-2 uppercase tracking-[0.2em] font-black italic">Oder via Drag & Drop (Max. 64 MB, XML oder ZIP)</p>
                             </div>
                         </div>
                     </form>
+
+                    <label for="full_sync" class="mt-6 flex items-start gap-4 p-6 rounded-[1.5rem] bg-black/20 border border-white/5 cursor-pointer hover:border-rose-500/30 transition-all">
+                        <input type="checkbox" name="full_sync" id="full_sync" value="1" form="xml-import-form" class="mt-1 rounded border-white/20 bg-white/5 text-rose-500 focus:ring-rose-500/40">
+                        <span>
+                            <span class="block text-sm font-black text-white tracking-wide">Vollabgleich</span>
+                            <span class="block text-xs text-white/40 mt-1">Filme, die nicht in der Datei stehen, werden ausgeblendet. Nur aktivieren, wenn die Datei die komplette Sammlung enthält.</span>
+                        </span>
+                    </label>
 
                     <div class="mt-10 p-8 bg-black/20 rounded-[2rem] border border-white/5">
                         <h3 class="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] mb-6 flex items-center gap-3">
@@ -48,12 +56,16 @@
                                 <span>Exportiere deine Sammlung aus DVD Profiler als XML (UTF-8 empfohlen).</span>
                             </li>
                             <li class="flex gap-4">
+                                <i class="bi bi-file-earmark-zip text-rose-500"></i>
+                                <span>Große Exporte vorher als ZIP packen – das spart Upload-Zeit.</span>
+                            </li>
+                            <li class="flex gap-4">
                                 <i class="bi bi-layers-half text-rose-500"></i>
                                 <span>BoxSets werden automatisch anhand der Parent-IDs verschachtelt.</span>
                             </li>
                             <li class="flex gap-4">
                                 <i class="bi bi-arrow-repeat text-rose-500"></i>
-                                <span>Bestehende Filme (gleiche ID) werden mit neuen Metadaten überschrieben.</span>
+                                <span>Bestehende Filme (gleiche Sammlungsnummer) werden mit neuen Metadaten überschrieben. Ohne Vollabgleich bleiben alle anderen Filme unverändert.</span>
                             </li>
                         </ul>
                     </div>
