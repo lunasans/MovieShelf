@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Movie;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -17,9 +18,9 @@ class XmlImportControllerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // Assuming your setup uses Spatie Permissions or a simple admin boolean. 
+        // Assuming your setup uses Spatie Permissions or a simple admin boolean.
         // We will just act as standard user if auth is enough, or setup admin.
-        $this->admin = User::factory()->admin()->create(); 
+        $this->admin = User::factory()->admin()->create();
     }
 
     public function test_index_shows_xml_files()
@@ -28,7 +29,7 @@ class XmlImportControllerTest extends TestCase
         Storage::disk('local')->put('admin/xml/test.xml', '<DVD></DVD>');
 
         $response = $this->actingAs($this->admin)->get('/admin/import');
-        
+
         $response->assertStatus(200);
         $response->assertViewHas('xmlFiles');
     }
@@ -48,7 +49,7 @@ class XmlImportControllerTest extends TestCase
     public function test_import_processes_valid_xml()
     {
         Storage::fake('local');
-        
+
         $xmlContent = '<?xml version="1.0" encoding="UTF-8"?>
             <Collection>
                 <DVD>
@@ -58,7 +59,7 @@ class XmlImportControllerTest extends TestCase
                     <ProductionYear>2023</ProductionYear>
                 </DVD>
             </Collection>';
-            
+
         $file = UploadedFile::fake()->createWithContent('data.xml', $xmlContent);
 
         $response = $this->actingAs($this->admin)->post('/admin/import', [
@@ -71,5 +72,87 @@ class XmlImportControllerTest extends TestCase
             'title' => 'Test Movie',
             'year' => 2023,
         ]);
+    }
+
+    private function upload(string $xml, array $extra = [])
+    {
+        $file = UploadedFile::fake()->createWithContent('data.xml', $xml);
+
+        return $this->actingAs($this->admin)->post('/admin/import', ['xml_file' => $file] + $extra);
+    }
+
+    private function dvd(int $no, string $title, string $inner = ''): string
+    {
+        return "<DVD><ID>ID{$no}</ID><CollectionNumber>{$no}</CollectionNumber><Title>{$title}</Title>{$inner}</DVD>";
+    }
+
+    public function test_import_maps_physical_collection_fields()
+    {
+        Storage::fake('local');
+
+        $inner = '<CollectionType>Owned</CollectionType>
+            <Edition>Steelbook</Edition>
+            <MediaTypes><DVD>false</DVD><HDDVD>false</HDDVD><BluRay>true</BluRay><UltraHD>true</UltraHD></MediaTypes>
+            <Regions><Region>B</Region><Region>2</Region></Regions>
+            <Discs><Disc><Location>Regal 3</Location><Slot>12</Slot></Disc></Discs>
+            <PurchaseInfo><Price DenominationType="EUR">19.99</Price><Place>Amazon</Place><Date>2015-03-12</Date></PurchaseInfo>';
+
+        $this->upload('<Collection>'.$this->dvd(7, 'Test', $inner).'</Collection>')->assertSessionHas('success');
+
+        $this->assertDatabaseHas('movies', [
+            'id' => 7,
+            'collection_no' => 7,
+            'collection_type' => 'Film',
+            'tag' => '4K',
+            'edition' => 'Steelbook',
+            'region_code' => 'B,2',
+            'disc_location' => 'Regal 3 / 12',
+            'purchase_price' => 19.99,
+        ]);
+        $this->assertSame('2015-03-12', Movie::find(7)->purchase_date->format('Y-m-d'));
+    }
+
+    public function test_partial_import_keeps_other_movies_visible()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->dvd(1, 'Eins').'</Collection>');
+        $this->upload('<Collection>'.$this->dvd(2, 'Zwei').'</Collection>');
+
+        $this->assertDatabaseHas('movies', ['id' => 1, 'is_deleted' => false]);
+        $this->assertDatabaseHas('movies', ['id' => 2, 'is_deleted' => false]);
+    }
+
+    public function test_full_sync_hides_movies_missing_from_file()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->dvd(1, 'Eins').'</Collection>');
+        $this->upload('<Collection>'.$this->dvd(2, 'Zwei').'</Collection>', ['full_sync' => '1']);
+
+        $this->assertDatabaseHas('movies', ['id' => 1, 'is_deleted' => true]);
+        $this->assertDatabaseHas('movies', ['id' => 2, 'is_deleted' => false]);
+    }
+
+    public function test_reimport_keeps_series_and_existing_values()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->dvd(3, 'Serie', '<Edition>Erstauflage</Edition>').'</Collection>');
+        Movie::where('id', 3)->update(['collection_type' => 'Serie']);
+
+        $this->upload('<Collection>'.$this->dvd(3, 'Serie').'</Collection>');
+
+        $this->assertDatabaseHas('movies', ['id' => 3, 'collection_type' => 'Serie', 'edition' => 'Erstauflage']);
+    }
+
+    public function test_upload_limit_allows_files_above_8_mb()
+    {
+        Storage::fake('local');
+        $file = UploadedFile::fake()->create('big.xml', 9000);
+
+        $response = $this->actingAs($this->admin)->post('/admin/import', ['xml_file' => $file]);
+
+        $response->assertSessionDoesntHaveErrors('xml_file');
     }
 }
