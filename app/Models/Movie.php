@@ -44,7 +44,10 @@ class Movie extends Model
         'disc_location',
         'purchase_date',
         'purchase_price',
+        'purchase_currency',
         'purchase_place',
+        'received_as_gift',
+        'gift_from',
         'condition',
         'created_at',
         'updated_at',
@@ -65,6 +68,7 @@ class Movie extends Model
         'in_collection' => 'boolean',
         'purchase_date' => 'date',
         'purchase_price' => 'decimal:2',
+        'received_as_gift' => 'boolean',
     ];
 
     /**
@@ -207,6 +211,21 @@ class Movie extends Model
     {
         return $this->morphToMany(MovieList::class, 'item', 'list_items', 'item_id', 'list_id')
             ->withPivot('added_at');
+    }
+
+    /** Waehrungen, die das Formular anbietet; der Import uebernimmt auch andere Codes. */
+    public const CURRENCIES = ['EUR' => '€', 'USD' => '$', 'GBP' => '£', 'CHF' => 'CHF', 'JPY' => '¥'];
+
+    /** Kaufpreis mit Waehrungszeichen, z.B. "19,99 €" oder "24,99 $"; ohne Preis null. */
+    public function formattedPurchasePrice(): ?string
+    {
+        if ($this->purchase_price === null) {
+            return null;
+        }
+
+        $code = $this->purchase_currency ?: 'EUR';
+
+        return number_format((float) $this->purchase_price, 2, ',', '.').' '.(self::CURRENCIES[$code] ?? $code);
     }
 
     public function getCoverUrlAttribute()

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Kaufort (z.B. "Amazon", "Saturn") als Ergaenzung zu Kaufdatum und -preis.
- * DVD Profiler exportiert ihn als PurchaseInfo/Place.
+ * DVD Profiler exportiert ihn als PurchaseInfo/PurchasePlace.
  */
 return new class extends Migration
 {

@@ -138,4 +138,61 @@ class MovieControllerTest extends TestCase
         $this->assertEquals('Part 2', $data[1]['title']);
         $this->assertEquals('Part 3', $data[2]['title']);
     }
+
+    public function test_details_show_physical_collection_data_in_both_layouts()
+    {
+        $movie = Movie::forceCreate([
+            'title' => 'Event Horizon',
+            'year' => 1997,
+            'collection_type' => 'Film',
+            'user_id' => $this->user->id,
+            'is_deleted' => false,
+            'in_collection' => true,
+            'edition' => 'Limited Steelbook Edition',
+            'disc_location' => 'Regal 3 / 12',
+            'purchase_date' => '2023-12-24',
+            'purchase_price' => 24.99,
+            'purchase_currency' => 'USD',
+            'purchase_place' => 'Amazon',
+        ]);
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+
+            $this->actingAs($this->user)->get(route('movies.show', $movie))
+                ->assertOk()
+                ->assertSee('Limited Steelbook Edition')
+                ->assertSee('Regal 3 / 12')
+                ->assertSee('24.12.2023')
+                ->assertSee('24,99 $')
+                ->assertSee('Amazon');
+        }
+    }
+
+    public function test_gift_is_shown_only_to_logged_in_users()
+    {
+        $movie = Movie::forceCreate([
+            'title' => 'Event Horizon',
+            'year' => 1997,
+            'collection_type' => 'Film',
+            'user_id' => $this->user->id,
+            'is_deleted' => false,
+            'in_collection' => true,
+            'received_as_gift' => true,
+            'gift_from' => 'Erika Musterfrau',
+        ]);
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+            $this->actingAs($this->user)->get(route('movies.show', $movie))
+                ->assertOk()
+                ->assertSee('Geschenk von Erika Musterfrau');
+
+            Setting::set('default_guest_layout', $layout);
+            auth()->logout();
+            $this->get(route('movies.show', $movie))
+                ->assertOk()
+                ->assertDontSee('Erika Musterfrau');
+        }
+    }
 }

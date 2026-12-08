@@ -310,16 +310,20 @@ class XmlImportController extends Controller
 
         // Physische Sammlungsdaten: nur uebernehmen, was im Export steht, damit
         // ein Re-Import keine in MovieShelf gepflegten Werte leert.
+        [$price, $currency] = $this->purchasePrice($dvd);
         $physical = [
             'tag' => $this->mediaTag($dvd),
-            'edition' => ($e = $this->text($dvd->Edition)) !== null ? Str::limit($e, 120, '') : null,
+            // DVD Profiler nennt die Edition "DistTrait".
+            'edition' => ($e = $this->text($dvd->DistTrait ?? null)) !== null ? Str::limit($e, 120, '') : null,
             'region_code' => $this->regions($dvd),
             'disc_location' => $this->discLocation($dvd),
             'purchase_date' => $this->purchaseDate($dvd),
-            'purchase_price' => $this->purchasePrice($dvd),
-            'purchase_place' => ($p = $this->text($dvd->PurchaseInfo->Place ?? null)) !== null ? Str::limit($p, 120, '') : null,
+            'purchase_price' => $price,
+            'purchase_currency' => $currency,
+            'purchase_place' => ($p = $this->text($dvd->PurchaseInfo->PurchasePlace ?? null)) !== null ? Str::limit($p, 120, '') : null,
         ];
         $data += array_filter($physical, fn ($v) => $v !== null);
+        $data += $this->gift($dvd);
 
         if ($movie) {
             $movie->fill($data)->save();
@@ -487,18 +491,58 @@ class XmlImportController extends Controller
         return null;
     }
 
+    /**
+     * Geschenk-Angabe aus PurchaseInfo. Uebernommen wird nur der Name des
+     * Schenkenden; E-Mail-Adresse und Telefonnummer bleiben bewusst aussen vor.
+     * Fehlt ReceivedAsGift im Export, bleibt der gespeicherte Wert unberuehrt.
+     *
+     * @return array{received_as_gift?: bool, gift_from?: ?string}
+     */
+    private function gift($dvd): array
+    {
+        $flag = $this->text($dvd->PurchaseInfo->ReceivedAsGift ?? null);
+        if ($flag === null) {
+            return [];
+        }
+
+        if (strtolower($flag) !== 'true') {
+            return ['received_as_gift' => false, 'gift_from' => null];
+        }
+
+        $from = $dvd->PurchaseInfo->GiftFrom ?? null;
+        $name = $from !== null
+            ? trim(trim((string) $from['FirstName']).' '.trim((string) $from['LastName']))
+            : '';
+
+        return ['received_as_gift' => true, 'gift_from' => $name !== '' ? Str::limit($name, 120, '') : null];
+    }
+
     private function purchaseDate($dvd): ?string
     {
-        $date = $this->text($dvd->PurchaseInfo->Date ?? null);
+        $date = $this->text($dvd->PurchaseInfo->PurchaseDate ?? null);
 
         return $date && preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? substr($date, 0, 10) : null;
     }
 
-    private function purchasePrice($dvd): ?float
+    /**
+     * Kaufpreis samt Waehrung aus PurchaseInfo/PurchasePrice. Die Waehrung steht
+     * im Attribut DenominationType (EUR, USD, ...); fehlt sie, gilt Euro.
+     * Ohne verwertbaren Preis (leer, 0) bleibt beides null.
+     *
+     * @return array{0: ?float, 1: ?string}
+     */
+    private function purchasePrice($dvd): array
     {
-        $price = $this->text($dvd->PurchaseInfo->Price ?? null);
+        $node = $dvd->PurchaseInfo->PurchasePrice ?? null;
+        $price = $node !== null ? $this->text($node) : null;
 
-        return $price !== null && is_numeric($price) && (float) $price > 0 ? round((float) $price, 2) : null;
+        if ($price === null || ! is_numeric($price) || (float) $price <= 0) {
+            return [null, null];
+        }
+
+        $currency = strtoupper(trim((string) $node['DenominationType']));
+
+        return [round((float) $price, 2), preg_match('/^[A-Z]{3}$/', $currency) ? $currency : 'EUR'];
     }
 
     private function syncActors(Movie $movie, $dvd)
