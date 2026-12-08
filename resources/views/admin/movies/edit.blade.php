@@ -128,6 +128,22 @@
                     </div>
 
                     <div>
+                        <label for="original_title" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Originaltitel</label>
+                        <input type="text" name="original_title" id="original_title" maxlength="255"
+                               value="{{ old('original_title', $movie->original_title) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('original_title') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="countries" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Produktionsländer</label>
+                        <input type="text" name="countries" id="countries" maxlength="190" placeholder="mit Komma getrennt"
+                               value="{{ old('countries', $movie->countries) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('countries') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
                         <label for="runtime" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Laufzeit (Minuten)</label>
                         <input type="number" name="runtime" id="runtime" x-model="formData.runtime"
                                class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
@@ -211,7 +227,7 @@
                     <div>
                         <label for="purchase_price" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Kaufpreis</label>
                         @php
-                            $currencies = array_keys(\App\Models\Movie::CURRENCIES);
+                            $currencies = array_keys(\App\Models\Movie::CURRENCY_NAMES);
                             $currentCurrency = old('purchase_currency', $movie->purchase_currency ?: 'EUR');
                             if (! in_array($currentCurrency, $currencies, true)) {
                                 $currencies[] = $currentCurrency; // z.B. aus dem DVD-Profiler-Import
@@ -221,9 +237,9 @@
                             <input type="number" step="0.01" min="0" name="purchase_price" id="purchase_price" x-model="formData.purchase_price" placeholder="0,00"
                                    class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                             <select name="purchase_currency" id="purchase_currency" aria-label="Währung"
-                                    class="w-28 bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
+                                    class="w-48 shrink-0 truncate bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
                                 @foreach($currencies as $code)
-                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentCurrency)>{{ $code }}</option>
+                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentCurrency)>{{ $code }}{{ isset(\App\Models\Movie::CURRENCY_NAMES[$code]) ? ' – '.\App\Models\Movie::CURRENCY_NAMES[$code] : '' }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -249,7 +265,7 @@
                     <div>
                         <label for="srp" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">UVP</label>
                         @php
-                            $srpCurrencies = array_keys(\App\Models\Movie::CURRENCIES);
+                            $srpCurrencies = array_keys(\App\Models\Movie::CURRENCY_NAMES);
                             $currentSrpCurrency = old('srp_currency', $movie->srp_currency ?: 'EUR');
                             if (! in_array($currentSrpCurrency, $srpCurrencies, true)) {
                                 $srpCurrencies[] = $currentSrpCurrency;
@@ -260,9 +276,9 @@
                                    value="{{ old('srp', $movie->srp) }}"
                                    class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                             <select name="srp_currency" id="srp_currency" aria-label="Währung der UVP"
-                                    class="w-28 bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
+                                    class="w-48 shrink-0 truncate bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
                                 @foreach($srpCurrencies as $code)
-                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentSrpCurrency)>{{ $code }}</option>
+                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentSrpCurrency)>{{ $code }}{{ isset(\App\Models\Movie::CURRENCY_NAMES[$code]) ? ' – '.\App\Models\Movie::CURRENCY_NAMES[$code] : '' }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -275,6 +291,14 @@
                                value="{{ old('case_type', $movie->case_type) }}"
                                class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                         @error('case_type') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="release_date" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Erschienen (diese Ausgabe)</label>
+                        <input type="date" name="release_date" id="release_date"
+                               value="{{ old('release_date', $movie->release_date?->format('Y-m-d')) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('release_date') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
@@ -304,6 +328,13 @@
                                value="{{ old('gift_from', $movie->gift_from) }}"
                                class="mt-3 w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                         @error('gift_from') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="notes" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Notizen</label>
+                        <textarea name="notes" id="notes" rows="4" maxlength="10000" placeholder="Nur für angemeldete Nutzer sichtbar"
+                                  class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">{{ old('notes', $movie->notes) }}</textarea>
+                        @error('notes') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="md:col-span-2">

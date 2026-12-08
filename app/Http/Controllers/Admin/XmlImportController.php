@@ -8,6 +8,7 @@ use App\Models\ExternalMovie;
 use App\Models\Movie;
 use App\Models\MovieList;
 use App\Models\Studio;
+use App\Services\DvdProfiler\DetailsParser;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -271,15 +272,31 @@ class XmlImportController extends Controller
             $result = $movie ? 'linked' : 'imported';
         }
 
+        $parser = new DetailsParser;
+        $genres = $this->names($dvd->Genres->Genre ?? null);
+        $released = $this->text($dvd->Released ?? null);
+
         $descriptive = [
             'title' => $title,
             'year' => $year,
-            'genre' => trim((string) ($dvd->Genres->Genre[0] ?? '')),
+            // Alle Genres, mit Komma getrennt - wie beim TMDb-Import
+            'genre' => $genres ? Str::limit(implode(', ', $genres), 255, '') : '',
+            'original_title' => ($ot = $this->text($dvd->OriginalTitle ?? null)) !== null && $ot !== $title ? Str::limit($ot, 255, '') : null,
+            'countries' => $parser->countries($dvd),
+            'director' => $parser->director($dvd),
             'runtime' => (int) $dvd->RunningTime ?: null,
             'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
             'overview' => trim((string) ($dvd->Overview ?? '')),
             'cover_id' => $profilerId,
         ];
+
+        // Fehlen Originaltitel, Laender oder Regie im Export, bleiben von Hand
+        // gepflegte Werte stehen.
+        foreach (['original_title', 'countries', 'director'] as $key) {
+            if ($descriptive[$key] === null) {
+                unset($descriptive[$key]);
+            }
+        }
 
         // Filme mit TMDb-Anbindung haben dort meist bessere Beschreibung und
         // Cover. Bei ihnen fuellt der Import nur leere Felder.
@@ -334,9 +351,24 @@ class XmlImportController extends Controller
             'count_as' => $countAs !== null && ctype_digit($countAs) && (int) $countAs >= 1 ? min((int) $countAs, 999) : null,
             // Label der Disc, z.B. "Paramount Home Entertainment"
             'media_company' => ($mc = $this->names($dvd->MediaCompanies->MediaCompany ?? null)) ? Str::limit(implode(', ', $mc), 190, '') : null,
+            // Erscheinungsdatum dieser Ausgabe (nicht Kinostart)
+            'release_date' => $released !== null && preg_match('/^\d{4}-\d{2}-\d{2}/', $released) ? substr($released, 0, 10) : null,
         ];
         $data += array_filter($physical, fn ($v) => $v !== null);
         $data += $this->gift($dvd);
+
+        // Notizen: ein leerer <Notes/>-Block leert sie, ein fehlender laesst sie stehen.
+        if (isset($dvd->Notes)) {
+            $data['notes'] = $parser->notes($dvd);
+        }
+
+        // Bild/Ton, Extras, Discs, Crew, Bewertung, Tags, Ereignisse, Verleih,
+        // Links: nur die Bloecke ersetzen, die im Export stehen.
+        $details = $parser->parse($dvd);
+        if ($details !== []) {
+            $merged = array_merge($movie?->profiler_details ?? [], $details);
+            $data['profiler_details'] = array_filter($merged, fn ($v) => $v !== null) ?: null;
+        }
 
         if ($movie) {
             $movie->fill($data)->save();
@@ -422,7 +454,7 @@ class XmlImportController extends Controller
         $data = [
             'title' => $title,
             'year' => (int) $dvd->ProductionYear ?: null,
-            'genre' => $this->text($dvd->Genres->Genre[0] ?? null),
+            'genre' => ($g = $this->names($dvd->Genres->Genre ?? null)) ? Str::limit(implode(', ', $g), 255, '') : null,
             'runtime' => (int) $dvd->RunningTime ?: null,
             'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
             'overview' => $this->text($dvd->Overview ?? null),
@@ -591,9 +623,38 @@ class XmlImportController extends Controller
         }
 
         $currency = strtoupper(trim((string) $node['DenominationType']));
+        // Fuer Bitcoin sind zwei Codes ueblich; gespeichert wird einer.
+        if ($currency === 'XBT') {
+            $currency = 'BTC';
+        }
+        if (! preg_match('/^[A-Z]{3}$/', $currency)) {
+            // Ohne Code hilft die Beschreibung, z.B. "Europe (Euro)".
+            $currency = self::PROFILER_CURRENCIES[strtolower(trim((string) $node['DenominationDesc']))] ?? 'EUR';
+        }
 
-        return [round((float) $price, 2), preg_match('/^[A-Z]{3}$/', $currency) ? $currency : 'EUR'];
+        // Gespeichert werden zwei Nachkommastellen. Was dabei auf 0 faellt
+        // (z.B. 0,0004 BTC), wird nicht als "0,00" uebernommen.
+        $amount = round((float) $price, 2);
+
+        return $amount > 0 ? [$amount, $currency] : [null, null];
     }
+
+    /** DenominationDesc der Standardwaehrungen von DVD Profiler => ISO-Code */
+    private const PROFILER_CURRENCIES = [
+        'argentina (peso)' => 'ARS', 'australia (dollar)' => 'AUD', 'bitcoin' => 'BTC', 'brazil (real)' => 'BRL',
+        'canada (dollar)' => 'CAD', 'chile (peso)' => 'CLP', 'china (renminbi)' => 'CNY',
+        'czech republic (koruna)' => 'CZK', 'denmark (krone)' => 'DKK', 'estonia (kroon)' => 'EEK',
+        'europe (euro)' => 'EUR', 'great britain (pound)' => 'GBP', 'hong kong (dollar)' => 'HKD',
+        'hungary (forint)' => 'HUF', 'iceland (krona)' => 'ISK', 'india (rupee)' => 'INR',
+        'indonesia (rupiah)' => 'IDR', 'israel (shekel)' => 'ILS', 'japan (yen)' => 'JPY',
+        'malaysia (ringgit)' => 'MYR', 'mexico (new peso)' => 'MXN', 'new zealand (dollar)' => 'NZD',
+        'norway (krone)' => 'NOK', 'philippines (peso)' => 'PHP', 'poland (zloty)' => 'PLN',
+        'romania (new leu)' => 'RON', 'russia (rouble)' => 'RUB', 'singapore (dollar)' => 'SGD',
+        'slovakia (koruna)' => 'SKK', 'south africa (rand)' => 'ZAR', 'south korea (won)' => 'KRW',
+        'sweden (krona)' => 'SEK', 'switzerland (franc)' => 'CHF', 'taiwan (dollar)' => 'TWD',
+        'thailand (baht)' => 'THB', 'turkey (1 million lira)' => 'TRL', 'united states (dollar)' => 'USD',
+        'vietnam (dong)' => 'VND',
+    ];
 
     private function syncActors(Movie $movie, $dvd)
     {

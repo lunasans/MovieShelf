@@ -47,6 +47,14 @@ class MovieResource extends JsonResource
             'received_as_gift' => $this->when(auth()->check(), fn () => (bool) $this->received_as_gift),
             'gift_from' => $this->when(auth()->check(), fn () => $this->gift_from),
             'media_company' => $this->media_company,
+            'original_title' => $this->original_title,
+            'countries' => $this->countries,
+            'release_date' => $this->release_date?->format('Y-m-d'),
+            'notes' => $this->when(auth()->check(), fn () => $this->notes),
+            // Verleih und Ereignisse nennen Privatpersonen: nur angemeldet.
+            'profiler_details' => $this->profiler_details
+                ? (auth()->check() ? $this->profiler_details : array_diff_key($this->profiler_details, array_flip(['loan', 'events'])))
+                : null,
             'studios' => $this->whenLoaded('studios', fn () => $this->studios->pluck('name')->values()),
             'condition' => $this->condition,
             'view_count' => $this->view_count,

@@ -152,7 +152,6 @@
                         @endif
                     </div>
 
-                    @include('tenant.movies.partials.collection-facts', ['wrapperClass' => 'mt-6 pt-6 border-t border-white/10', 'columns' => 'sm:grid-cols-2 lg:grid-cols-4'])
                 </div>
             </div>
         </div>
@@ -203,6 +202,11 @@
                 </div>
             </div>
         @endif
+
+        {{-- Sammlungsangaben und Crew als eigene Karten: im Kopfbereich (feste
+             21:9-Hoehe) wuerden sie abgeschnitten. --}}
+        @include('tenant.movies.partials.collection-facts', ['wrapperClass' => 'glass p-6 md:p-8 rounded-[2rem] border-white/5 @container', 'columns' => '@lg:grid-cols-2 @4xl:grid-cols-4'])
+        @include('tenant.movies.partials.crew', ['wrapperClass' => 'glass p-6 md:p-8 rounded-[2rem] border-white/5 @container', 'columns' => '@lg:grid-cols-2 @4xl:grid-cols-4'])
 
         <!-- Actors -->
         <div class="mb-12" 
