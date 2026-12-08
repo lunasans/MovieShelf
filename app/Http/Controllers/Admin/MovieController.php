@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Actor;
 use App\Models\Movie;
+use App\Models\Studio;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -114,6 +115,8 @@ class MovieController extends Controller
             'purchase_place' => 'nullable|string|max:120',
             'received_as_gift' => 'nullable|boolean',
             'gift_from' => 'nullable|string|max:120',
+            'media_company' => 'nullable|string|max:190',
+            'studios' => 'nullable|string|max:2000',
             'condition' => 'nullable|in:new,like_new,good,acceptable,damaged',
             'cover_id' => 'nullable|string',
             'backdrop_id' => 'nullable|string',
@@ -148,6 +151,12 @@ class MovieController extends Controller
         if (array_key_exists('received_as_gift', $validated) && ! $validated['received_as_gift']) {
             $validated['gift_from'] = null;
         }
+        // Studios kommen als kommagetrennter Text; nur synchronisieren, wenn
+        // das Feld mitgeschickt wurde.
+        if ($request->has('studios')) {
+            Studio::syncFor($movie, explode(',', (string) ($validated['studios'] ?? '')));
+        }
+        unset($validated['studios']);
 
         $movie->update($validated);
         $this->logMovieActivity($movie, 'MOVIE_UPDATE');

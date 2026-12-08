@@ -385,5 +385,8 @@
     "used": "used",
     "watched": "watched",
     "your-name": "your-name",
-    "Menu": "Menu"
+    "Label": "Label",
+    "Menu": "Menu",
+    "Studio": "Studio",
+    "Studios": "Studios"
 }

@@ -8,6 +8,7 @@ use App\Models\ExternalMovie;
 use App\Models\Movie;
 use App\Models\Season;
 use App\Models\Episode;
+use App\Models\Studio;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -71,6 +72,7 @@ class TmdbImportService
 
                 $this->handleImages($movie, $details);
                 $this->handleActors($movie, $details);
+                $this->handleStudios($movie, $details);
 
                 return $movie;
             });
@@ -120,6 +122,7 @@ class TmdbImportService
 
                 $this->handleImages($movie, $details);
                 $this->handleActors($movie, $details);
+                $this->handleStudios($movie, $details);
                 $this->importSeasons($movie, $details, $requestedSeasons);
 
                 return $movie;
@@ -215,6 +218,7 @@ class TmdbImportService
 
                 $movie->update($this->getUpdateData($movie, $details, $isTv));
                 $this->handleActors($movie, $details);
+                $this->handleStudios($movie, $details);
 
                 return $movie;
             });
@@ -293,6 +297,20 @@ class TmdbImportService
                 Log::warning('Tmdb backdrop download failed: '.$e->getMessage());
             }
         }
+    }
+
+    /**
+     * Studios aus production_companies. Fehlt das Feld in der Antwort oder
+     * ist es leer, bleiben vorhandene Studios (z.B. aus DVD Profiler) stehen.
+     */
+    protected function handleStudios(Movie $movie, array $details): void
+    {
+        $names = array_column($details['production_companies'] ?? [], 'name');
+        if ($names === []) {
+            return;
+        }
+
+        Studio::syncFor($movie, $names);
     }
 
     /**

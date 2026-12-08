@@ -48,6 +48,7 @@ class Movie extends Model
         'purchase_place',
         'received_as_gift',
         'gift_from',
+        'media_company',
         'condition',
         'created_at',
         'updated_at',
@@ -112,6 +113,13 @@ class Movie extends Model
     {
         return $this->belongsToMany(Actor::class, 'film_actor', 'film_id', 'actor_id')
             ->withPivot(['role', 'is_main_role', 'sort_order']);
+    }
+
+    public function studios()
+    {
+        return $this->belongsToMany(Studio::class, 'movie_studio')
+            ->withPivot('sort_order')
+            ->orderBy('movie_studio.sort_order');
     }
 
     public function seasons()

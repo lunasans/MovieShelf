@@ -7,6 +7,7 @@ use App\Models\Actor;
 use App\Models\ExternalMovie;
 use App\Models\Movie;
 use App\Models\MovieList;
+use App\Models\Studio;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -321,6 +322,8 @@ class XmlImportController extends Controller
             'purchase_price' => $price,
             'purchase_currency' => $currency,
             'purchase_place' => ($p = $this->text($dvd->PurchaseInfo->PurchasePlace ?? null)) !== null ? Str::limit($p, 120, '') : null,
+            // Label der Disc, z.B. "Paramount Home Entertainment"
+            'media_company' => ($mc = $this->names($dvd->MediaCompanies->MediaCompany ?? null)) ? Str::limit(implode(', ', $mc), 190, '') : null,
         ];
         $data += array_filter($physical, fn ($v) => $v !== null);
         $data += $this->gift($dvd);
@@ -341,6 +344,13 @@ class XmlImportController extends Controller
         // nicht aus TMDb stammt - TMDb-Besetzungen bleiben erhalten.
         if (! $movie->tmdb_id || ! $movie->actors()->exists()) {
             $this->syncActors($movie, $dvd);
+        }
+
+        // Studios nach derselben Regel: TMDb-Angaben bleiben, ein leerer
+        // <Studios>-Block leert keine vorhandenen.
+        $studios = $this->names($dvd->Studios->Studio ?? null);
+        if ($studios && (! $movie->tmdb_id || ! $movie->studios()->exists())) {
+            Studio::syncFor($movie, $studios);
         }
 
         // Stand der Titel frueher auf der Wunschliste und ist jetzt gekauft,
@@ -435,6 +445,27 @@ class XmlImportController extends Controller
 
         DB::table('list_items')->where('item_type', 'external')->whereIn('item_id', $ids)->delete();
         ExternalMovie::whereIn('id', $ids)->delete();
+    }
+
+    /**
+     * Texte wiederholter Elemente (z.B. <Studio>), leere entfernt.
+     *
+     * @return list<string>
+     */
+    private function names($nodes): array
+    {
+        if ($nodes === null) {
+            return [];
+        }
+
+        $names = [];
+        foreach ($nodes as $node) {
+            if (($t = $this->text($node)) !== null) {
+                $names[] = $t;
+            }
+        }
+
+        return array_values(array_unique($names));
     }
 
     private function text($value): ?string

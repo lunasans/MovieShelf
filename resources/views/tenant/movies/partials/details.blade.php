@@ -187,6 +187,21 @@
                             @endif
                         </div>
                     @endif
+
+                    @if($movie->studios->isNotEmpty() || $movie->media_company)
+                        <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-2">
+                            @foreach($movie->studios as $studio)
+                                {{-- Klick filtert die Sammlung nach diesem Studio --}}
+                                <a href="{{ route('dashboard', ['studio' => $studio->name]) }}" @click.stop
+                                   class="inline-flex items-center gap-2 px-3 py-1.5 bg-white/5 border border-white/10 hover:border-rose-500/50 hover:text-rose-400 rounded-xl text-[10px] font-bold text-white/70 transition-colors"
+                                   title="{{ __('Studio') }}: {{ $studio->name }}"><i class="bi bi-building text-white/30"></i>{{ $studio->name }}</a>
+                            @endforeach
+                            @if($movie->media_company)
+                                <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-white/5 border border-white/10 rounded-xl text-[10px] font-bold text-white/50"
+                                      title="{{ __('Label') }}"><i class="bi bi-disc text-white/30"></i>{{ $movie->media_company }}</span>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
