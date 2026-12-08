@@ -168,4 +168,31 @@ class MovieControllerTest extends TestCase
                 ->assertSee('Amazon');
         }
     }
+
+    public function test_gift_is_shown_only_to_logged_in_users()
+    {
+        $movie = Movie::forceCreate([
+            'title' => 'Event Horizon',
+            'year' => 1997,
+            'collection_type' => 'Film',
+            'user_id' => $this->user->id,
+            'is_deleted' => false,
+            'in_collection' => true,
+            'received_as_gift' => true,
+            'gift_from' => 'Erika Musterfrau',
+        ]);
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+            $this->actingAs($this->user)->get(route('movies.show', $movie))
+                ->assertOk()
+                ->assertSee('Geschenk von Erika Musterfrau');
+
+            Setting::set('default_guest_layout', $layout);
+            auth()->logout();
+            $this->get(route('movies.show', $movie))
+                ->assertOk()
+                ->assertDontSee('Erika Musterfrau');
+        }
+    }
 }

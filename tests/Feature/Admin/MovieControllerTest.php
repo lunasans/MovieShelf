@@ -106,4 +106,29 @@ class MovieControllerTest extends TestCase
             'user_id' => $this->admin->id,
         ]);
     }
+
+    public function test_update_clears_gift_name_when_gift_is_unchecked()
+    {
+        $movie = Movie::factory()->create(['received_as_gift' => true, 'gift_from' => 'Erika Musterfrau']);
+
+        $this->actingAs($this->admin)->put(route('admin.movies.update', $movie), [
+            'title' => $movie->title,
+            'year' => 2000,
+            'collection_type' => 'Film',
+            'received_as_gift' => '0',
+            'gift_from' => 'Erika Musterfrau',
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->assertDatabaseHas('movies', ['id' => $movie->id, 'received_as_gift' => false, 'gift_from' => null]);
+
+        $this->actingAs($this->admin)->put(route('admin.movies.update', $movie), [
+            'title' => $movie->title,
+            'year' => 2000,
+            'collection_type' => 'Film',
+            'received_as_gift' => '1',
+            'gift_from' => 'Max Mustermann',
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $this->assertDatabaseHas('movies', ['id' => $movie->id, 'received_as_gift' => true, 'gift_from' => 'Max Mustermann']);
+    }
 }

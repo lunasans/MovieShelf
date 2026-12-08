@@ -46,6 +46,8 @@ class Movie extends Model
         'purchase_price',
         'purchase_currency',
         'purchase_place',
+        'received_as_gift',
+        'gift_from',
         'condition',
         'created_at',
         'updated_at',
@@ -66,6 +68,7 @@ class Movie extends Model
         'in_collection' => 'boolean',
         'purchase_date' => 'date',
         'purchase_price' => 'decimal:2',
+        'received_as_gift' => 'boolean',
     ];
 
     /**

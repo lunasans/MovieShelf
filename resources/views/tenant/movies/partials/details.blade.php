@@ -151,6 +151,9 @@
                     @php
                         $conditionLabels = ['new' => 'Neu', 'like_new' => 'Wie neu', 'good' => 'Gut', 'acceptable' => 'Akzeptabel', 'damaged' => 'Beschädigt'];
                         $hasPhysical = $movie->edition || $movie->region_code || $movie->disc_location || $movie->purchase_date || $movie->purchase_price !== null || $movie->purchase_place || $movie->condition;
+                        // Geschenk-Angabe nennt eine Privatperson: nur fuer angemeldete Nutzer.
+                        $showGift = auth()->check() && $movie->received_as_gift;
+                        $hasPhysical = $hasPhysical || $showGift;
                     @endphp
                     @if($hasPhysical)
                         <div class="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
@@ -174,6 +177,9 @@
                             @endif
                             @if($movie->purchase_place)
                                 <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-shop text-rose-400"></i>{{ $movie->purchase_place }}</span>
+                            @endif
+                            @if($showGift)
+                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-gift-fill text-rose-400"></i>{{ $movie->gift_from ? 'Geschenk von '.$movie->gift_from : 'Geschenk' }}</span>
                             @endif
                         </div>
                     @endif

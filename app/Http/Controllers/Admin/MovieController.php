@@ -112,6 +112,8 @@ class MovieController extends Controller
             'purchase_price' => 'nullable|numeric|min:0|max:999999',
             'purchase_currency' => 'nullable|string|regex:/^[A-Z]{3}$/',
             'purchase_place' => 'nullable|string|max:120',
+            'received_as_gift' => 'nullable|boolean',
+            'gift_from' => 'nullable|string|max:120',
             'condition' => 'nullable|in:new,like_new,good,acceptable,damaged',
             'cover_id' => 'nullable|string',
             'backdrop_id' => 'nullable|string',
@@ -140,6 +142,11 @@ class MovieController extends Controller
             $movie->actors()->sync($actorSyncData);
         } elseif (! empty($validated['tmdb_id'])) {
             $this->syncActors($movie, $validated, $tmdb);
+        }
+
+        // Kein Geschenk mehr: auch den Namen nicht stehen lassen.
+        if (array_key_exists('received_as_gift', $validated) && ! $validated['received_as_gift']) {
+            $validated['gift_from'] = null;
         }
 
         $movie->update($validated);

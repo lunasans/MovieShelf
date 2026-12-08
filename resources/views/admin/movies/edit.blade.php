@@ -237,6 +237,19 @@
                                class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                         @error('purchase_place') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
+
+                    <div class="md:col-span-2" x-data="{ gift: {{ old('received_as_gift', $movie->received_as_gift) ? 'true' : 'false' }} }">
+                        <label class="inline-flex items-center gap-3 cursor-pointer px-1">
+                            <input type="hidden" name="received_as_gift" value="0">
+                            <input type="checkbox" name="received_as_gift" value="1" x-model="gift"
+                                   class="w-5 h-5 rounded border-white/20 bg-white/5 text-rose-500 focus:ring-rose-500/50">
+                            <span class="text-[10px] font-black text-white/50 uppercase tracking-[0.2em]">Geschenk</span>
+                        </label>
+                        <input type="text" name="gift_from" id="gift_from" x-show="gift" x-cloak maxlength="120" placeholder="Von wem? (nur für angemeldete Nutzer sichtbar)"
+                               value="{{ old('gift_from', $movie->gift_from) }}"
+                               class="mt-3 w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('gift_from') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
 

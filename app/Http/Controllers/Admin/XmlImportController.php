@@ -323,6 +323,7 @@ class XmlImportController extends Controller
             'purchase_place' => ($p = $this->text($dvd->PurchaseInfo->PurchasePlace ?? null)) !== null ? Str::limit($p, 120, '') : null,
         ];
         $data += array_filter($physical, fn ($v) => $v !== null);
+        $data += $this->gift($dvd);
 
         if ($movie) {
             $movie->fill($data)->save();
@@ -488,6 +489,32 @@ class XmlImportController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * Geschenk-Angabe aus PurchaseInfo. Uebernommen wird nur der Name des
+     * Schenkenden; E-Mail-Adresse und Telefonnummer bleiben bewusst aussen vor.
+     * Fehlt ReceivedAsGift im Export, bleibt der gespeicherte Wert unberuehrt.
+     *
+     * @return array{received_as_gift?: bool, gift_from?: ?string}
+     */
+    private function gift($dvd): array
+    {
+        $flag = $this->text($dvd->PurchaseInfo->ReceivedAsGift ?? null);
+        if ($flag === null) {
+            return [];
+        }
+
+        if (strtolower($flag) !== 'true') {
+            return ['received_as_gift' => false, 'gift_from' => null];
+        }
+
+        $from = $dvd->PurchaseInfo->GiftFrom ?? null;
+        $name = $from !== null
+            ? trim(trim((string) $from['FirstName']).' '.trim((string) $from['LastName']))
+            : '';
+
+        return ['received_as_gift' => true, 'gift_from' => $name !== '' ? Str::limit($name, 120, '') : null];
     }
 
     private function purchaseDate($dvd): ?string

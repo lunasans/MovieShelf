@@ -269,6 +269,8 @@
                             ['bi-calendar-check', $movie->purchase_date?->format('d.m.Y')],
                             ['bi-tag-fill', $movie->formattedPurchasePrice()],
                             ['bi-shop', $movie->purchase_place],
+                            // Geschenk-Angabe nennt eine Privatperson: nur fuer angemeldete Nutzer.
+                            ['bi-gift-fill', auth()->check() && $movie->received_as_gift ? ($movie->gift_from ? 'Geschenk von '.$movie->gift_from : 'Geschenk') : null],
                         ], fn ($chip) => filled($chip[1]));
                     @endphp
                     @if($physical)

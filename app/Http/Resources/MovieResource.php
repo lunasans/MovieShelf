@@ -37,6 +37,9 @@ class MovieResource extends JsonResource
             'purchase_price' => $this->purchase_price !== null ? (float) $this->purchase_price : null,
             'purchase_currency' => $this->purchase_price !== null ? ($this->purchase_currency ?: 'EUR') : null,
             'purchase_place' => $this->purchase_place,
+            // Der Name nennt eine Privatperson: nur fuer angemeldete Clients.
+            'received_as_gift' => $this->when(auth()->check(), fn () => (bool) $this->received_as_gift),
+            'gift_from' => $this->when(auth()->check(), fn () => $this->gift_from),
             'condition' => $this->condition,
             'view_count' => $this->view_count,
             // Bei einem Boxset aus den Teilen abgeleitet (siehe Movie::isWatchedBy).

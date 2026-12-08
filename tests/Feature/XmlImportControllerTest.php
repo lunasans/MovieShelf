@@ -148,6 +148,29 @@ class XmlImportControllerTest extends TestCase
         $this->assertSame('9,99 €', Movie::find(11)->formattedPurchasePrice());
     }
 
+    public function test_import_takes_gift_name_but_not_contact_data()
+    {
+        Storage::fake('local');
+
+        $gift = '<PurchaseInfo><ReceivedAsGift>true</ReceivedAsGift>'
+            .'<GiftFrom FirstName="Erika" LastName="Musterfrau" EmailAddress="erika@example.invalid" PhoneNumber="0000-000000"/></PurchaseInfo>';
+        $nameless = '<PurchaseInfo><ReceivedAsGift>true</ReceivedAsGift><GiftFrom FirstName="" LastName=""/></PurchaseInfo>';
+        $this->upload('<Collection>'.$this->dvd(20, 'Geschenkt', $gift).$this->dvd(21, 'Ohne Name', $nameless).'</Collection>');
+
+        $movie = Movie::find(20);
+        $this->assertTrue($movie->received_as_gift);
+        $this->assertSame('Erika Musterfrau', $movie->gift_from);
+        $this->assertStringNotContainsString('example.invalid', json_encode($movie->getAttributes()));
+        $this->assertStringNotContainsString('0000-000000', json_encode($movie->getAttributes()));
+        $this->assertDatabaseHas('movies', ['id' => 21, 'received_as_gift' => true, 'gift_from' => null]);
+
+        // Re-Import ohne ReceivedAsGift laesst die Angabe stehen, "false" entfernt sie
+        $this->upload('<Collection>'.$this->dvd(20, 'Geschenkt').'</Collection>');
+        $this->assertSame('Erika Musterfrau', $movie->fresh()->gift_from);
+        $this->upload('<Collection>'.$this->dvd(20, 'Geschenkt', '<PurchaseInfo><ReceivedAsGift>false</ReceivedAsGift></PurchaseInfo>').'</Collection>');
+        $this->assertDatabaseHas('movies', ['id' => 20, 'received_as_gift' => false, 'gift_from' => null]);
+    }
+
     public function test_partial_import_keeps_other_movies_visible()
     {
         Storage::fake('local');
