@@ -22,17 +22,23 @@ x-init="window.addEventListener('scroll', () => { scrolled = window.pageYOffset 
 x-on:layout-change.window="if ($event.detail !== layoutMode) layoutMode = $event.detail"
 x-on:set-active-movie.window="activeMovieTitle = $event.detail.title; activeMovieCover = $event.detail.cover"
 x-on:toggle-movie-title.window="showMovieTitle = $event.detail.show"
-class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
+class="z-50 px-4 py-4 sm:px-8 sm:py-6 transition-all duration-500 rounded-b-[2rem]"
 :class="{
     'fixed top-0 left-0 right-0': layoutMode === 'streaming',
-    'sticky top-0 bg-white/5': layoutMode !== 'streaming',
-    'glass-dark border-b border-white/10 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] backdrop-blur-3xl': layoutMode !== 'streaming' || scrolled,
-    'bg-transparent border-transparent shadow-none': layoutMode === 'streaming' && !scrolled
+    'sticky top-0': layoutMode !== 'streaming',
+    {{-- Eigener Hintergrund statt nur Blur: "glass-dark" gab es nie im CSS, die Leiste war
+         beim Scrollen durchsichtig und der Inhalt lief sichtbar darunter durch. --}}
+    'bg-(--ms-base)/95 border-b border-white/10 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] backdrop-blur-3xl': layoutMode !== 'streaming' || scrolled,
+    'bg-gradient-to-b from-black/70 to-transparent border-transparent shadow-none': layoutMode === 'streaming' && !scrolled
 }">
-    <div class="grid grid-cols-2 lg:grid-cols-3 items-center gap-4 text-white">
+    {{-- Mobil Flex statt zwei gleich breiter Grid-Spalten: rechts liegen Sprache,
+         Benutzer und Menue, die eine halbe Breite sprengen und sonst ueber das Logo laufen. --}}
+    <div class="flex items-center justify-between gap-2 sm:gap-4 lg:grid lg:grid-cols-3 text-white">
         <!-- Logo Section (Left) -->
-        <div class="flex-shrink-0 flex items-center">
-            <div class="relative h-12 overflow-hidden flex items-center px-2">
+        {{-- flex-1: der Filmtitel liegt absolut darueber und braucht die freie Breite,
+             sonst schneidet ihn der Kasten auf Logobreite ab. --}}
+        <div class="min-w-0 flex-1 flex items-center">
+            <div class="relative h-12 w-full overflow-hidden flex items-center px-2">
                 <!-- Layer 1: Site Title -->
                 <div class="transform transition-all duration-500 flex items-center gap-4"
                      :class="showMovieTitle ? '-translate-y-full opacity-0 scale-95' : 'translate-y-0 opacity-100 scale-100'">
@@ -41,9 +47,6 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
                         <div>
                             <h2 class="text-xl font-black text-white uppercase tracking-tight leading-none group-hover:text-rose-400 transition-colors hidden sm:block">
                                 {{ $siteTitle }}
-                            </h2>
-                            <h2 class="text-xl font-black text-white uppercase tracking-tight leading-none group-hover:text-rose-400 transition-colors sm:hidden">
-                                MS
                             </h2>
                             <p class="text-[10px] text-gray-500 uppercase font-bold tracking-[0.2em] mt-1 italic hidden sm:block">
                                 {{ __('Media Library') }}
@@ -56,10 +59,10 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
                 <div class="absolute inset-0 flex items-center transform transition-all duration-700 delay-75"
                      :class="showMovieTitle ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-full opacity-0 scale-90'"
                      x-cloak>
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                         <div class="w-9 h-12 rounded-lg overflow-hidden border border-white/20 shadow-2xl flex-shrink-0 bg-white/5 backdrop-blur-md">
                             <template x-if="activeMovieCover">
-                                <img :src="activeMovieCover" class="w-full h-full object-cover">
+                                <img :src="activeMovieCover" alt="" class="w-full h-full object-cover">
                             </template>
                             <template x-if="!activeMovieCover">
                                 <div class="w-full h-full flex items-center justify-center">
@@ -67,7 +70,7 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
                                 </div>
                             </template>
                         </div>
-                        <h2 class="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none truncate max-w-[250px] md:max-w-[600px] lg:max-w-[800px] italic bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60 pr-6">
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none truncate min-w-0 max-w-full md:max-w-[600px] lg:max-w-[800px] italic bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60 pr-6">
                             <span x-text="activeMovieTitle"></span>
                         </h2>
                     </div>
@@ -125,13 +128,13 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
         </div>
 
         <!-- Search & User Section (Right) -->
-        <div class="flex items-center gap-4 flex-1 justify-end">
+        <div class="flex items-center gap-4 shrink-0 lg:flex-1 justify-end">
 
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 sm:gap-4">
 
-                <!-- Language Switcher -->
+                <!-- Language Switcher (mobil im Menue) -->
                 @if(Route::has('lang.switch'))
-                <div class="flex items-center gap-2 px-2 border-r border-white/10 mr-2">
+                <div class="hidden sm:flex items-center gap-2 px-2 border-r border-white/10 mr-2">
                     <a href="{{ route('lang.switch', 'de') }}"
                        class="text-[10px] font-black transition-all {{ app()->getLocale() == 'de' ? 'text-rose-400 scale-110' : 'text-gray-500 hover:text-white' }}"
                        title="Deutsch">
@@ -148,10 +151,11 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
 
                 <!-- Auth Section -->
                 @auth
-                    <!-- User Dropdown -->
+                    <!-- User Dropdown (Desktop; mobil steht das Profilmenue im Burger-Menue) -->
                     @php
                         $isStreamingMode = (auth()->user()->layout ?? 'classic') === 'streaming';
                     @endphp
+                    <div class="hidden lg:block">
                     <x-dropdown align="right" width="48" :content-classes="$isStreamingMode ? 'p-2 bg-gray-950/80 backdrop-blur-3xl border border-white/10 rounded-2xl shadow-2xl' : 'py-1 bg-white'">
                         <x-slot name="trigger">
                             <button class="flex items-center gap-3 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl transition-all active:scale-95 group">
@@ -192,6 +196,7 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
                             </div>
                         </x-slot>
                     </x-dropdown>
+                    </div>
                 @else
                     <a href="{{ route('login') }}" class="flex items-center gap-2 px-6 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl transition-all font-bold text-sm shadow-lg shadow-rose-900/40">
                         <i class="bi bi-box-arrow-in-right"></i>
@@ -200,7 +205,7 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
                 @endauth
 
                 <!-- Mobile Menu Toggle -->
-                <button @click="open = ! open" class="lg:hidden p-2 hover:bg-white/10 rounded-xl transition-colors text-white">
+                <button @click="open = ! open" class="lg:hidden p-2 hover:bg-white/10 rounded-xl transition-colors text-white" :aria-expanded="open" aria-label="{{ __('Menu') }}">
                     <i class="bi" :class="open ? 'bi-x-lg' : 'bi-list'"></i>
                 </button>
             </div>
@@ -213,7 +218,7 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 -translate-y-4"
          x-transition:enter-end="opacity-100 translate-y-0"
-         class="lg:hidden mt-4 pt-4 border-t border-white/10 space-y-2">
+         class="lg:hidden mt-4 p-2 space-y-1 rounded-2xl border border-white/10 bg-(--ms-base)/95 backdrop-blur-2xl shadow-2xl max-h-[calc(100vh-6rem)] overflow-y-auto">
         
         @if(Route::has('dashboard'))
         <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard') && request('media') !== 'tv'" class="rounded-xl">
@@ -245,6 +250,52 @@ class="z-50 px-8 py-6 transition-all duration-500 rounded-b-[2rem]"
             class="block px-4 py-2 text-white hover:bg-white/10 rounded-xl transition-colors {{ request()->routeIs('statistics') ? 'bg-white/10' : '' }}">
             <i class="bi bi-bar-chart-fill mr-2"></i> {{ __('Statistics') }}
         </a>
+        @endif
+
+        @auth
+        @if(Route::has('lists.index'))
+        <a href="{{ route('lists.index') }}" class="block px-4 py-2 text-white hover:bg-white/10 rounded-xl transition-colors {{ request()->routeIs('lists.*') ? 'bg-white/10' : '' }}">
+            <i class="bi bi-collection-fill mr-2"></i> {{ __('Lists') }}
+        </a>
+        @endif
+
+        {{-- Profilmenue: auf dem Handy hier statt als eigenes Dropdown im Header --}}
+        <div class="mt-2 pt-2 border-t border-white/10 space-y-1">
+            <div class="flex items-center gap-3 px-4 py-2">
+                <div class="h-8 w-8 rounded-xl bg-rose-500/20 flex items-center justify-center shrink-0">
+                    <i class="bi bi-person-fill text-rose-400"></i>
+                </div>
+                <span class="text-xs font-black uppercase tracking-widest text-white truncate">{{ Auth::user()->name }}</span>
+            </div>
+
+            @if(Route::has('profile.edit'))
+            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-white hover:bg-white/10 rounded-xl transition-colors {{ request()->routeIs('profile.*') ? 'bg-white/10' : '' }}">
+                <i class="bi bi-person-badge mr-2"></i> {{ __('Profile') }}
+            </a>
+            @endif
+
+            @if(auth()->user()?->is_admin && Route::has('admin.dashboard'))
+            <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-white hover:bg-white/10 rounded-xl transition-colors">
+                <i class="bi bi-speedometer2 mr-2"></i> {{ __('Admin Panel') }}
+            </a>
+            @endif
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="w-full text-left px-4 py-2 text-red-400 hover:bg-red-500/10 rounded-xl transition-colors">
+                    <i class="bi bi-box-arrow-right mr-2"></i> {{ __('Log Out') }}
+                </button>
+            </form>
+        </div>
+        @endauth
+
+        @if(Route::has('lang.switch'))
+        <div class="sm:hidden flex items-center gap-3 px-4 py-2">
+            <i class="bi bi-translate text-gray-500"></i>
+            <a href="{{ route('lang.switch', 'de') }}" class="text-xs font-black {{ app()->getLocale() == 'de' ? 'text-rose-400' : 'text-gray-500' }}">DE</a>
+            <span class="text-white/10 text-xs">|</span>
+            <a href="{{ route('lang.switch', 'en') }}" class="text-xs font-black {{ app()->getLocale() == 'en' ? 'text-rose-400' : 'text-gray-500' }}">EN</a>
+        </div>
         @endif
 
         <!-- Mobile Search -->

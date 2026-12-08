@@ -79,7 +79,7 @@
     @endif
 
     <!-- Header Area (Backdrop & Poster) -->
-    <div class="relative {{ $layoutMode === 'streaming' ? 'rounded-[3rem] min-h-[60vh] flex items-center' : 'rounded-[2.5rem] aspect-[21/9] flex flex-col justify-end' }} overflow-hidden glass-strong mb-10 group shadow-2xl border border-white/5 max-h-[1200px]">
+    <div class="relative {{ $layoutMode === 'streaming' ? 'rounded-[2rem] min-h-[40vh] flex items-center' : 'rounded-[2rem] md:aspect-[21/9] flex flex-col justify-end' }} overflow-hidden glass-strong mb-8 group shadow-2xl border border-white/5 max-h-[1200px]">
         <!-- Backdrop -->
         <div class="absolute inset-0 bg-(--ms-base) flex items-center justify-center">
              @if($movie->backdrop_url)
@@ -95,10 +95,10 @@
         </div>
 
         <!-- Content Overlay -->
-        <div class="relative z-30 w-full px-12 md:px-20 py-20">
-            <div class="flex flex-col md:flex-row items-center md:items-end gap-12">
+        <div class="relative z-30 w-full px-6 md:px-10 py-8 md:py-10">
+            <div class="flex flex-col md:flex-row items-center md:items-end gap-6 md:gap-8">
                 <!-- Poster Overlay -->
-                <div class="relative {{ $layoutMode === 'streaming' ? 'w-48 md:w-64' : 'w-32 md:w-40' }} aspect-[2/3] rounded-[2rem] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.8)] border border-white/10 group/poster shrink-0 transform hover:scale-[1.02] hover:rotate-1 transition-all duration-700">
+                <div class="relative {{ $layoutMode === 'streaming' ? 'w-32 md:w-44' : 'w-28 md:w-36' }} aspect-[2/3] rounded-2xl overflow-hidden bg-(--ms-raised) shadow-[0_0_60px_rgba(0,0,0,0.8)] border border-white/10 group/poster shrink-0 transform hover:scale-[1.02] hover:rotate-1 transition-all duration-700">
                     @if($movie->cover_url)
                         <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover">
                         @if($movie->trailer_url)
@@ -107,27 +107,31 @@
                                      class="w-20 h-20 scale-75 group-hover/poster:scale-100 transition-all duration-500 drop-shadow-[0_0_20px_rgba(220,38,38,0.6)]">
                             </div>
                         @endif
+                    @else
+                        <div class="w-full h-full flex items-center justify-center">
+                            <i class="bi bi-film text-white/10 text-4xl"></i>
+                        </div>
                     @endif
                 </div>
 
-                <div class="flex-1 text-center md:text-left">
-                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 mb-6">
-                        <span class="px-6 py-2 bg-rose-600 rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase shadow-xl shadow-rose-500/20">
+                <div class="flex-1 min-w-0 text-center md:text-left">
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-4">
+                        <span class="px-4 py-1.5 bg-rose-600 rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase shadow-xl shadow-rose-500/20">
                             {{ $movie->collection_type }}
                         </span>
-                        <span class="px-6 py-2 bg-white/5 backdrop-blur-xl rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase border border-white/10 italic">
+                        <span class="px-4 py-1.5 bg-white/5 backdrop-blur-xl rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase border border-white/10 italic">
                             {{ $movie->year }}
                         </span>
                         @if($movie->rating_age !== null && file_exists(public_path('img/fsk/fsk-' . $movie->rating_age . '.svg')))
-                            <img src="{{ asset('img/fsk/fsk-' . $movie->rating_age . '.svg') }}" alt="FSK {{ $movie->rating_age }}" class="h-10 w-auto drop-shadow-2xl">
+                            <img src="{{ asset('img/fsk/fsk-' . $movie->rating_age . '.svg') }}" alt="FSK {{ $movie->rating_age }}" class="h-8 w-auto drop-shadow-2xl">
                         @endif
                     </div>
 
-                    <h1 class="{{ $layoutMode === 'streaming' ? 'text-5xl md:text-8xl font-black' : 'text-3xl md:text-5xl font-bold' }} text-white leading-[0.9] tracking-tighter mb-8 uppercase italic drop-shadow-2xl">
+                    <h1 class="{{ $layoutMode === 'streaming' ? 'text-3xl md:text-5xl font-black' : 'text-2xl md:text-4xl font-bold' }} text-white leading-[0.95] tracking-tighter mb-5 uppercase italic drop-shadow-2xl break-words">
                         {{ $movie->title }}
                     </h1>
 
-                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-12 text-white/40 text-xs font-bold uppercase tracking-[0.2em] italic">
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 text-white/40 text-xs font-bold uppercase tracking-[0.2em] italic">
                         @if($movie->runtime)
                             <div class="flex items-center gap-3">
                                 <i class="bi bi-clock text-rose-500 text-lg"></i>
@@ -148,41 +152,6 @@
                         @endif
                     </div>
 
-                    @php
-                        $conditionLabels = ['new' => 'Neu', 'like_new' => 'Wie neu', 'good' => 'Gut', 'acceptable' => 'Akzeptabel', 'damaged' => 'Beschädigt'];
-                        $hasPhysical = $movie->edition || $movie->region_code || $movie->disc_location || $movie->purchase_date || $movie->purchase_price !== null || $movie->purchase_place || $movie->condition;
-                        // Geschenk-Angabe nennt eine Privatperson: nur fuer angemeldete Nutzer.
-                        $showGift = auth()->check() && $movie->received_as_gift;
-                        $hasPhysical = $hasPhysical || $showGift;
-                    @endphp
-                    @if($hasPhysical)
-                        <div class="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-                            @if($movie->edition)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-award text-rose-400"></i>{{ $movie->edition }}</span>
-                            @endif
-                            @if($movie->region_code)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-globe text-rose-400"></i>Region {{ $movie->region_code }}</span>
-                            @endif
-                            @if($movie->disc_location)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-geo-alt-fill text-rose-400"></i>{{ $movie->disc_location }}</span>
-                            @endif
-                            @if($movie->condition)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-patch-check-fill text-rose-400"></i>{{ $conditionLabels[$movie->condition] ?? $movie->condition }}</span>
-                            @endif
-                            @if($movie->purchase_date)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-calendar-check text-rose-400"></i>{{ $movie->purchase_date->format('d.m.Y') }}</span>
-                            @endif
-                            @if($movie->purchase_price !== null)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-tag-fill text-rose-400"></i>{{ $movie->formattedPurchasePrice() }}</span>
-                            @endif
-                            @if($movie->purchase_place)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-shop text-rose-400"></i>{{ $movie->purchase_place }}</span>
-                            @endif
-                            @if($showGift)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-gift-fill text-rose-400"></i>{{ $movie->gift_from ? 'Geschenk von '.$movie->gift_from : 'Geschenk' }}</span>
-                            @endif
-                        </div>
-                    @endif
                 </div>
             </div>
         </div>
@@ -221,19 +190,23 @@
     <div class="space-y-8">
         <!-- Overview -->
         @if($movie->overview)
-            <div class="glass p-6 md:p-12 rounded-[3rem] border-white/5 mb-12">
-                <h3 class="text-xs font-black text-white/20 uppercase tracking-[0.5em] italic mb-8 flex items-center gap-6">
-                    {{ __('Biography') }}
+            <div class="glass p-6 md:p-8 rounded-[2rem] border-white/5 mb-8">
+                <h3 class="text-xs font-black text-white/20 uppercase tracking-[0.5em] italic mb-5 flex items-center gap-6">
+                    {{ __('Storyline') }}
                     <div class="h-px bg-gradient-to-r from-white/10 via-white/5 to-transparent flex-1"></div>
                 </h3>
-                <div class="relative">
-                    <div class="absolute -left-8 top-0 bottom-0 w-1 bg-rose-600 rounded-full shadow-[0_0_20px_rgba(59,130,246,0.5)] opacity-50"></div>
-                    <div class="text-white/80 leading-relaxed text-xl lg:text-2xl font-medium prose-movie max-w-5xl tracking-tight" style="white-space: pre-wrap !important;">
-                        {!! \App\Services\ShortcodeService::parse($movie->overview) !!}
-                    </div>
+                <div class="relative pl-4">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-rose-600 rounded-full opacity-50"></div>
+                    {{-- Inhalt ohne Leerraum davor: pre-wrap wuerde die Einrueckung des Templates anzeigen. --}}
+                    <div class="text-white/80 leading-relaxed text-base lg:text-lg font-medium prose-movie max-w-4xl" style="white-space: pre-wrap !important;">{!! trim(\App\Services\ShortcodeService::parse($movie->overview)) !!}</div>
                 </div>
             </div>
         @endif
+
+        {{-- Sammlungsangaben und Crew als eigene Karten: im Kopfbereich (feste
+             21:9-Hoehe) wuerden sie abgeschnitten. --}}
+        @include('tenant.movies.partials.collection-facts', ['wrapperClass' => 'glass p-6 md:p-8 rounded-[2rem] border-white/5 @container', 'columns' => '@lg:grid-cols-2 @4xl:grid-cols-4'])
+        @include('tenant.movies.partials.crew', ['wrapperClass' => 'glass p-6 md:p-8 rounded-[2rem] border-white/5 @container', 'columns' => '@lg:grid-cols-2 @4xl:grid-cols-4'])
 
         <!-- Actors -->
         <div class="mb-12" 
@@ -243,7 +216,7 @@
                      this.$refs.castContainer.scrollBy({ left: dir * this.scrollAmount, behavior: 'smooth' }); 
                  } 
              }">
-            <div class="flex items-center justify-between mb-8 px-2">
+            <div class="flex items-center justify-between mb-4 px-2">
                 <h3 class="text-xs font-black text-white/20 uppercase tracking-[0.5em] italic">
                     {{ __('Cast Members') }}
                 </h3>
@@ -251,26 +224,26 @@
                 <!-- Navigation Arrows -->
                 @if($movie->actors->count() > 4)
                     <div class="flex items-center gap-2">
-                        <button @click="scroll(-1)" class="w-12 h-12 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-rose-500/50 flex items-center justify-center transition-all active:scale-90 text-gray-500 hover:text-white">
+                        <button @click="scroll(-1)" class="w-9 h-9 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-rose-500/50 flex items-center justify-center transition-all active:scale-90 text-gray-500 hover:text-white">
                             <i class="bi bi-chevron-left"></i>
                         </button>
-                        <button @click="scroll(1)" class="w-12 h-12 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-rose-500/50 flex items-center justify-center transition-all active:scale-90 text-gray-500 hover:text-white">
+                        <button @click="scroll(1)" class="w-9 h-9 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-rose-500/50 flex items-center justify-center transition-all active:scale-90 text-gray-500 hover:text-white">
                             <i class="bi bi-chevron-right"></i>
                         </button>
                     </div>
                 @endif
             </div>
 
-            <div class="flex gap-6 overflow-x-auto pb-8 no-scrollbar scroll-smooth" x-ref="castContainer">
+            <div class="flex gap-4 overflow-x-auto pb-4 no-scrollbar scroll-smooth" x-ref="castContainer">
                 @forelse($movie->actors as $actor)
-                    <div @click="fetchActor({{ $actor->id }})" 
-                         class="group/actor cursor-pointer shrink-0 w-[240px] animate-in zoom-in duration-700">
-                        <div class="relative aspect-square rounded-[2rem] overflow-hidden glass-streaming border border-white/5 transition-all duration-700 hover:scale-[1.08] hover:border-rose-500/50 shadow-2xl mb-4">
+                    <div @click="fetchActor({{ $actor->id }})"
+                         class="group/actor cursor-pointer shrink-0 w-32 md:w-36 animate-in zoom-in duration-700">
+                        <div class="relative aspect-square rounded-2xl overflow-hidden glass-streaming border border-white/5 transition-all duration-700 hover:scale-[1.05] hover:border-rose-500/50 shadow-xl mb-3">
                             @if($actor->profile_url)
                                 <img src="{{ $actor->profile_url }}" alt="{{ $actor->full_name }}" class="w-full h-full object-cover duration-1000 group-hover/actor:scale-110">
                             @else
                                 <div class="w-full h-full bg-(--ms-raised) flex items-center justify-center">
-                                    <i class="bi bi-person text-white/5 text-6xl"></i>
+                                    <i class="bi bi-person text-white/10 text-4xl"></i>
                                 </div>
                             @endif
                             <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-transparent to-transparent opacity-60"></div>

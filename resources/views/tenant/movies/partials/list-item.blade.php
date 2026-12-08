@@ -1,9 +1,9 @@
-<div class="group cursor-pointer flex items-center gap-6 p-4 rounded-3xl glass border border-white/5 hover:border-rose-500/30 hover:bg-white/5 transition-all duration-300"
+<div class="group cursor-pointer flex items-center gap-4 sm:gap-6 p-3 sm:p-4 rounded-3xl glass border border-white/5 hover:border-rose-500/30 hover:bg-white/5 transition-all duration-300"
     x-data="{ isWatched: {{ $movie->isWatchedBy(Auth::user()) ? 'true' : 'false' }} }"
     @movie-watched-updated.window="if($event.detail.movieId === {{ $movie->id }}) isWatched = $event.detail.watched"
     @click="fetchDetails({{ $movie->id }}, '{{ $movie->backdrop_url }}')">
     <!-- Thumbnail -->
-    <div class="relative w-20 aspect-[2/3] rounded-xl overflow-hidden border border-white/10 shrink-0">
+    <div class="relative w-16 sm:w-20 aspect-[2/3] rounded-xl overflow-hidden border border-white/10 shrink-0">
         @if($movie->cover_url)
             <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover">
         @else
@@ -40,12 +40,13 @@
 
     <!-- Info Column -->
     <div class="flex-grow min-w-0">
-        <div class="flex items-start justify-between gap-4">
-            <div>
-                <h3 class="text-base font-bold text-white group-hover:text-rose-400 transition-colors truncate uppercase tracking-tight">
+        <div class="flex items-start justify-between gap-3 sm:gap-4">
+            {{-- min-w-0, sonst greift truncate nicht und der Titel schiebt die Bewertung hinaus --}}
+            <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-rose-400 transition-colors truncate uppercase tracking-tight">
                     {{ $movie->title }}
                 </h3>
-                <div class="flex items-center gap-3 mt-1 underline-offset-4">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 underline-offset-4">
                     <span class="text-xs text-gray-400 font-bold italic">{{ $movie->year }}</span>
                     <span class="w-1 h-1 bg-rose-500 rounded-full opacity-40"></span>
                     <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{ $movie->genre }}</span>
@@ -81,7 +82,7 @@
     </div>
 
     <!-- Action Arrow -->
-    <div class="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pr-2">
+    <div class="hidden sm:block shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pr-2">
         <div class="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-400 border border-rose-500/20">
             <i class="bi bi-chevron-right text-lg"></i>
         </div>

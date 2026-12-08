@@ -341,7 +341,7 @@
                             </div>
                             
                             <!-- Shortcut Hint -->
-                            <div class="absolute right-6 top-1/2 -translate-y-1/2 px-3 py-1 rounded-xl bg-black/20 border border-white/10 text-xs font-black text-gray-500 pointer-events-none transition-opacity duration-300 flex items-center gap-1" :class="isSearchFocused ? 'opacity-0' : 'opacity-100'">
+                            <div class="absolute right-6 top-1/2 -translate-y-1/2 px-3 py-1 rounded-xl bg-black/20 border border-white/10 text-xs font-black text-gray-500 pointer-events-none transition-opacity duration-300 hidden sm:flex items-center gap-1" :class="isSearchFocused ? 'opacity-0' : 'opacity-100'">
                                 <span class="tracking-widest capitalize">Suchen</span>
                                 <span class="bg-white/10 px-1.5 py-0.5 rounded ml-1">/</span>
                             </div>
@@ -400,16 +400,15 @@
 
             <!-- Advanced Filters (always visible) -->
             @php
-                $hasActiveFilters = request()->hasAny(['genre','year_from','year_to','rating_min','runtime_max']);
+                $hasActiveFilters = request()->hasAny(['genre','studio','year_from','year_to','rating_min','runtime_max']);
             @endphp
             <form action="{{ route('dashboard') }}" method="GET"
-                  class="px-2 mt-6 glass border {{ $hasActiveFilters ? 'border-rose-500/30' : 'border-white/10' }} rounded-2xl p-5 w-full"
-                  style="display:grid; grid-template-columns: auto 1fr 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+                  class="mt-6 glass border {{ $hasActiveFilters ? 'border-rose-500/30' : 'border-white/10' }} no-spinner rounded-2xl p-4 sm:p-5 w-full grid grid-cols-2 {{ ($studios ?? collect())->isNotEmpty() ? 'xl:grid-cols-[auto_repeat(5,minmax(0,1fr))_auto]' : 'xl:grid-cols-[auto_repeat(4,minmax(0,1fr))_auto]' }} gap-3 sm:gap-4 items-end">
                 <input type="hidden" name="q" value="{{ request('q') }}">
                 <input type="hidden" name="type" value="{{ request('type') }}">
                 <input type="hidden" name="media" value="{{ request('media') }}">
 
-                <div class="flex items-center gap-2 text-gray-500 self-center shrink-0 pr-2 border-r border-white/10">
+                <div class="col-span-2 xl:col-span-1 flex items-center gap-2 text-gray-500 self-center shrink-0 xl:pr-2 xl:border-r border-white/10">
                     <i class="bi bi-funnel-fill text-base {{ $hasActiveFilters ? 'text-rose-400' : '' }}"></i>
                     <span class="text-[9px] font-black uppercase tracking-widest {{ $hasActiveFilters ? 'text-rose-400' : '' }}">Filter</span>
                 </div>
@@ -424,6 +423,8 @@
                         @endforeach
                     </select>
                 </div>
+
+                @include('tenant.movies.partials.filter-studio')
 
                 {{-- Jahr von/bis --}}
                 <div style="display:flex;flex-direction:column;gap:0.375rem;">
@@ -452,7 +453,7 @@
                 </div>
 
                 {{-- Buttons --}}
-                <div class="flex gap-2 self-end shrink-0">
+                <div class="flex justify-end gap-2 self-end shrink-0">
                     <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all">
                         <i class="bi bi-funnel"></i>
                     </button>

@@ -186,7 +186,7 @@ class MovieControllerTest extends TestCase
             $this->user->update(['layout' => $layout]);
             $this->actingAs($this->user)->get(route('movies.show', $movie))
                 ->assertOk()
-                ->assertSee('Geschenk von Erika Musterfrau');
+                ->assertSeeInOrder(['Geschenk von', 'Erika Musterfrau']);
 
             Setting::set('default_guest_layout', $layout);
             auth()->logout();
@@ -194,5 +194,110 @@ class MovieControllerTest extends TestCase
                 ->assertOk()
                 ->assertDontSee('Erika Musterfrau');
         }
+    }
+
+    public function test_details_show_all_profiler_details_and_hide_private_ones_from_guests()
+    {
+        $movie = Movie::forceCreate([
+            'title' => 'Event Horizon',
+            'year' => 1997,
+            'collection_type' => 'Film',
+            'user_id' => $this->user->id,
+            'is_deleted' => false,
+            'in_collection' => true,
+            'original_title' => 'Event Horizon - Am Rande des Universums',
+            'countries' => 'United States, United Kingdom',
+            'release_date' => '2008-11-04',
+            'notes' => 'Geheime Notiz',
+            'profiler_details' => [
+                'video' => ['aspect_ratio' => '2.35', 'standard' => 'PAL', 'anamorphic' => true, 'colors' => ['color'], 'dimensions' => ['2d']],
+                'audio' => [['content' => 'German', 'format' => 'DTS', 'channels' => '5.1']],
+                'subtitles' => ['English', 'Turkish'],
+                'features' => ['list' => ['DeletedScenes', 'MakingOf'], 'other' => 'Poster'],
+                'discs' => [['description' => 'Main Feature', 'dual_layered' => true], ['description' => 'Bonus Materials']],
+                'review' => ['film' => 8, 'audio' => 9],
+                'tags' => ['Sammlung/Favorit'],
+                'easter_eggs' => 'Links druecken',
+                'links' => [['url' => 'https://example.org/film', 'description' => 'Offizielle Seite']],
+                'loan' => ['loaned' => true, 'to' => 'Anna Beispiel', 'due' => '2021-02-01'],
+                'events' => [['type' => 'Watched', 'date' => '2020-03-12', 'with' => 'Bert Beispiel']],
+                'crew' => [
+                    ['name' => 'Paul W.S. Anderson', 'type' => 'Direction', 'job' => 'Director', 'credited_as' => 'Paul Anderson'],
+                    ['name' => 'Michael Kamen', 'type' => 'Music', 'job' => 'Composer'],
+                    ['name' => 'Amber Sibley', 'type' => 'Art', 'job' => 'Make-up Artist', 'group' => 'Animated Extras'],
+                ],
+            ],
+        ]);
+
+        $public = [
+            'Event Horizon - Am Rande des Universums', 'USA, Großbritannien', '04.11.2008',
+            '2,35:1 · 16:9 anamorph · PAL · Farbe', 'Deutsch – DTS 5.1', 'Englisch, Türkisch',
+            'Entfallene Szenen', 'Making-of', 'Poster', 'Disc 1: Main Feature (Dual Layer)', 'Disc 2: Bonus Materials',
+            'Film 8 · Ton 9 (von 10)', 'Sammlung/Favorit', 'Links druecken', 'Offizielle Seite', 'https://example.org/film',
+            'Crew', 'Paul W.S. Anderson', '(als Paul Anderson)', 'Michael Kamen', 'Animated Extras', 'Maske',
+        ];
+        $private = ['Geheime Notiz', 'an Anna Beispiel, zurück bis 01.02.2021', 'Gesehen am 12.03.2020 mit Bert Beispiel'];
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+            $response = $this->actingAs($this->user)->get(route('movies.show', $movie))->assertOk();
+            foreach (array_merge($public, $private) as $text) {
+                $response->assertSee($text);
+            }
+            // 2D allein wird nicht erwaehnt
+            $response->assertDontSee('· 2D');
+
+            Setting::set('default_guest_layout', $layout);
+            auth()->logout();
+            $response = $this->get(route('movies.show', $movie))->assertOk();
+            foreach ($public as $text) {
+                $response->assertSee($text);
+            }
+            foreach (['Geheime Notiz', 'Anna Beispiel', 'Bert Beispiel'] as $text) {
+                $response->assertDontSee($text);
+            }
+        }
+    }
+
+    public function test_details_show_srp_case_upc_and_shop_link_but_not_count_as()
+    {
+        $movie = Movie::forceCreate([
+            'title' => 'Event Horizon',
+            'year' => 1997,
+            'collection_type' => 'Film',
+            'user_id' => $this->user->id,
+            'is_deleted' => false,
+            'in_collection' => true,
+            'purchase_place' => 'Amazon',
+            'purchase_place_url' => 'https://amazon.de',
+            'srp' => 24.99,
+            'srp_currency' => 'EUR',
+            'case_type' => 'Steelbook',
+            'upc' => '4-012345-678901',
+            'count_as' => 2,
+        ]);
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+
+            $this->actingAs($this->user)->get(route('movies.show', $movie))
+                ->assertOk()
+                ->assertSee('UVP 24,99 €')
+                ->assertSee('Steelbook')
+                ->assertSee('4-012345-678901')
+                ->assertDontSee('Zählt als')
+                ->assertSee('href="https://amazon.de"', false);
+        }
+    }
+
+    public function test_list_shows_wish_priority_badge()
+    {
+        $list = \App\Models\MovieList::create(['user_id' => $this->user->id, 'name' => 'Wunschliste']);
+        $wish = \App\Models\ExternalMovie::create(['user_id' => $this->user->id, 'title' => 'Wunschfilm', 'wish_priority' => 1]);
+        $list->externalMovies()->attach($wish->id, ['added_at' => now()]);
+
+        $this->actingAs($this->user)->get(route('lists.show', $list))
+            ->assertOk()
+            ->assertSee('Priorität 1 von 5');
     }
 }
