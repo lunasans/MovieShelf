@@ -153,6 +153,7 @@
                     </div>
 
                     @include('tenant.movies.partials.collection-facts', ['wrapperClass' => 'mt-6 pt-6 border-t border-white/10', 'columns' => 'sm:grid-cols-2 lg:grid-cols-4'])
+                @include('tenant.movies.partials.crew', ['wrapperClass' => 'mt-6 pt-6 border-t border-white/10', 'columns' => 'sm:grid-cols-2 lg:grid-cols-4'])
                 </div>
             </div>
         </div>

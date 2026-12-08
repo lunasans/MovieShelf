@@ -56,6 +56,11 @@ class Movie extends Model
         'gift_from',
         'media_company',
         'condition',
+        'original_title',
+        'countries',
+        'release_date',
+        'notes',
+        'profiler_details',
         'created_at',
         'updated_at',
     ];
@@ -78,6 +83,8 @@ class Movie extends Model
         'srp' => 'decimal:2',
         'count_as' => 'integer',
         'received_as_gift' => 'boolean',
+        'release_date' => 'date',
+        'profiler_details' => 'array',
     ];
 
     /**

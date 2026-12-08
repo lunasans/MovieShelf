@@ -128,6 +128,22 @@
                     </div>
 
                     <div>
+                        <label for="original_title" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Originaltitel</label>
+                        <input type="text" name="original_title" id="original_title" maxlength="255"
+                               value="{{ old('original_title', $movie->original_title) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('original_title') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="countries" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Produktionsländer</label>
+                        <input type="text" name="countries" id="countries" maxlength="190" placeholder="mit Komma getrennt"
+                               value="{{ old('countries', $movie->countries) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('countries') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
                         <label for="runtime" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Laufzeit (Minuten)</label>
                         <input type="number" name="runtime" id="runtime" x-model="formData.runtime"
                                class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
@@ -278,6 +294,14 @@
                     </div>
 
                     <div>
+                        <label for="release_date" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Erschienen (diese Ausgabe)</label>
+                        <input type="date" name="release_date" id="release_date"
+                               value="{{ old('release_date', $movie->release_date?->format('Y-m-d')) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('release_date') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
                         <label for="upc" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">UPC / EAN</label>
                         <input type="text" name="upc" id="upc" maxlength="32"
                                value="{{ old('upc', $movie->upc) }}"
@@ -304,6 +328,13 @@
                                value="{{ old('gift_from', $movie->gift_from) }}"
                                class="mt-3 w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                         @error('gift_from') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="notes" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Notizen</label>
+                        <textarea name="notes" id="notes" rows="4" maxlength="10000" placeholder="Nur für angemeldete Nutzer sichtbar"
+                                  class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">{{ old('notes', $movie->notes) }}</textarea>
+                        @error('notes') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="md:col-span-2">

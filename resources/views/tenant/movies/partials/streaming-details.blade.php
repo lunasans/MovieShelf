@@ -258,6 +258,7 @@
                     </div>
 
                     @include('tenant.movies.partials.collection-facts', ['wrapperClass' => 'mt-8 border-t border-white/5 pt-8', 'columns' => 'sm:grid-cols-2'])
+                    @include('tenant.movies.partials.crew', ['wrapperClass' => 'mt-8 border-t border-white/5 pt-8', 'columns' => 'sm:grid-cols-2'])
                 </div>
 
                 {{-- Seasons & Episodes (for Series) --}}

@@ -152,4 +152,24 @@ class MovieControllerTest extends TestCase
             'purchase_place_url' => 'javascript:alert(1)',
         ])->assertSessionHasErrors('purchase_place_url');
     }
+
+    public function test_update_saves_original_title_countries_release_date_and_notes()
+    {
+        $movie = Movie::factory()->create();
+
+        $this->actingAs($this->admin)->get(route('admin.movies.edit', $movie))
+            ->assertOk()->assertSee('name="original_title"', false)->assertSee('name="notes"', false);
+
+        $this->actingAs($this->admin)->put(route('admin.movies.update', $movie), [
+            'title' => $movie->title, 'year' => 2000, 'collection_type' => 'Film',
+            'original_title' => 'Original', 'countries' => 'Germany, France',
+            'release_date' => '2008-11-04', 'notes' => "Zeile 1\nZeile 2",
+        ])->assertSessionHasNoErrors();
+
+        $fresh = $movie->fresh();
+        $this->assertSame('Original', $fresh->original_title);
+        $this->assertSame('Germany, France', $fresh->countries);
+        $this->assertSame('2008-11-04', $fresh->release_date->format('Y-m-d'));
+        $this->assertSame("Zeile 1\nZeile 2", $fresh->notes);
+    }
 }

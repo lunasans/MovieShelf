@@ -223,6 +223,101 @@ class XmlImportControllerTest extends TestCase
         $this->assertStringNotContainsString('0000-000000', $row);
     }
 
+    public function test_full_profiler_entry_imports_film_technical_and_crew_details()
+    {
+        Storage::fake('local');
+
+        $xml = file_get_contents(base_path('tests/Fixtures/dvdprofiler/full-entry.xml'));
+        $this->upload($xml)->assertSessionHas('success');
+
+        $movie = Movie::where('dvdprofiler_id', '4012345678901.5')->firstOrFail();
+        $this->assertSame('Science-Fiction, Horror, Suspense/Thriller', $movie->genre);
+        $this->assertSame('Event Horizon - Am Rande des Universums', $movie->original_title);
+        $this->assertSame('United States, United Kingdom, Germany', $movie->countries);
+        $this->assertSame('2008-11-04', $movie->release_date->format('Y-m-d'));
+        $this->assertSame('Paul W.S. Anderson', $movie->director);
+
+        $d = $movie->profiler_details;
+        $this->assertSame('2.35', $d['video']['aspect_ratio']);
+        $this->assertSame('PAL', $d['video']['standard']);
+        $this->assertTrue($d['video']['anamorphic']);
+        $this->assertSame(['color'], $d['video']['colors']);
+        $this->assertSame(['SceneAccess', 'Commentary', 'Trailer', 'DeletedScenes', 'MakingOf'], $d['features']['list']);
+        $this->assertSame('Original Filmposter im A2 Format', $d['features']['other']);
+        $this->assertCount(4, $d['audio']);
+        $this->assertSame(['content' => 'German', 'format' => 'DTS', 'channels' => '5.1'], $d['audio'][2]);
+        $this->assertSame(['English', 'German', 'Commentary', 'Turkish'], $d['subtitles']);
+        $this->assertCount(2, $d['discs']);
+        $this->assertSame('Bonus Materials', $d['discs'][1]['description']);
+        $this->assertSame('FSK-16', $d['rating']);
+        $this->assertSame(['film' => 8, 'video' => 7, 'audio' => 9, 'extras' => 6], $d['review']);
+
+        // Crew in Exportreihenfolge, mit Untergruppen aus <Divider>
+        $this->assertCount(54, $d['crew']);
+        $this->assertSame(['name' => 'Paul W.S. Anderson', 'type' => 'Direction', 'job' => 'Director', 'credited_as' => 'Paul Anderson'], $d['crew'][0]);
+        $sibley = collect($d['crew'])->firstWhere('name', 'Amber Sibley');
+        $this->assertSame('Animated Extras', $sibley['group']);
+        $this->assertArrayNotHasKey('group', collect($d['crew'])->firstWhere('name', 'Kenny Crouch'));
+
+        // Leere Bloecke ergeben keine Eintraege, Loaned=false keinen Verleih
+        $this->assertArrayNotHasKey('loan', $d);
+        $this->assertArrayNotHasKey('tags', $d);
+        $this->assertNull($movie->notes);
+    }
+
+    public function test_personal_profiler_blocks_are_imported_without_contact_data()
+    {
+        Storage::fake('local');
+
+        $person = 'FirstName="Anna" LastName="Beispiel" EmailAddress="anna@example.invalid" PhoneNumber="0000-111111"';
+        $inner = '<Notes>Erste Zeile&lt;br&gt;&lt;b&gt;Zweite&lt;/b&gt; Zeile</Notes>
+            <Tags><Tag Name="Favorit" FullName="Sammlung/Favorit"/><Tag Name="Horror" FullName="Horror"/></Tags>
+            <EasterEggs>Im Menue links druecken</EasterEggs>
+            <Events>
+              <Event><EventType>Watched</EventType><Timestamp>2020-03-12T20:00:00.000Z</Timestamp><Note>Kino-Abend</Note><User '.$person.'/></Event>
+              <Event><EventType>Borrowed</EventType><Timestamp>2021-01-02T00:00:00.000Z</Timestamp><User '.$person.'/></Event>
+            </Events>
+            <LoanInfo><Loaned>true</Loaned><Due>2021-02-01</Due><User '.$person.'/></LoanInfo>
+            <MyLinks><UserLinks>
+              <LinkItem URL="https://example.org/film" Description="Offizielle Seite" Category="Official Websites"/>
+              <LinkItem URL="javascript:alert(1)" Description="Boese"/>
+            </UserLinks></MyLinks>';
+        $this->upload('<Collection>'.$this->dvd(40, 'Persoenlich', $inner).'</Collection>');
+
+        $movie = Movie::find(40);
+        $this->assertSame("Erste Zeile\nZweite Zeile", $movie->notes);
+        $d = $movie->profiler_details;
+        $this->assertSame(['Sammlung/Favorit', 'Horror'], $d['tags']);
+        $this->assertSame('Im Menue links druecken', $d['easter_eggs']);
+        $this->assertSame(['type' => 'Watched', 'date' => '2020-03-12', 'note' => 'Kino-Abend', 'with' => 'Anna Beispiel'], $d['events'][0]);
+        $this->assertSame(['loaned' => true, 'to' => 'Anna Beispiel', 'due' => '2021-02-01'], $d['loan']);
+        $this->assertSame([['url' => 'https://example.org/film', 'description' => 'Offizielle Seite', 'category' => 'Official Websites']], $d['links']);
+
+        $row = json_encode(\DB::table('movies')->where('id', 40)->first());
+        $this->assertStringNotContainsString('example.invalid', $row);
+        $this->assertStringNotContainsString('0000-111111', $row);
+    }
+
+    public function test_reimport_keeps_details_blocks_missing_from_export_and_clears_empty_ones()
+    {
+        Storage::fake('local');
+
+        $first = '<Subtitles><Subtitle>German</Subtitle></Subtitles><Tags><Tag Name="Alt"/></Tags>'
+            .'<LoanInfo><Loaned>true</Loaned></LoanInfo><Notes>Alt</Notes><OriginalTitle>Original</OriginalTitle>';
+        $this->upload('<Collection>'.$this->dvd(41, 'Wieder', $first).'</Collection>');
+
+        // Zweiter Export: Untertitel fehlen ganz, Tags leer, nicht mehr verliehen, keine Notizen-Angabe
+        $second = '<Tags/><LoanInfo><Loaned>false</Loaned></LoanInfo>';
+        $this->upload('<Collection>'.$this->dvd(41, 'Wieder', $second).'</Collection>');
+
+        $movie = Movie::find(41);
+        $this->assertSame(['German'], $movie->profiler_details['subtitles']);
+        $this->assertArrayNotHasKey('tags', $movie->profiler_details);
+        $this->assertArrayNotHasKey('loan', $movie->profiler_details);
+        $this->assertSame('Alt', $movie->notes);
+        $this->assertSame('Original', $movie->original_title);
+    }
+
     public function test_import_rejects_non_http_purchase_website_and_bad_count()
     {
         Storage::fake('local');
