@@ -200,6 +200,55 @@ class XmlImportControllerTest extends TestCase
         $this->assertDatabaseHas('movies', ['id' => 20, 'received_as_gift' => false, 'gift_from' => null]);
     }
 
+    public function test_full_profiler_entry_imports_purchase_and_ownership_fields()
+    {
+        Storage::fake('local');
+
+        // Echter DVD-Profiler-Aufbau, Windows-1252 wie der Export selbst
+        $xml = file_get_contents(base_path('tests/Fixtures/dvdprofiler/full-entry.xml'));
+        $this->upload($xml)->assertSessionHas('success');
+
+        $movie = Movie::where('dvdprofiler_id', '4012345678901.5')->firstOrFail();
+        $this->assertSame('4-012345-678901', $movie->upc);
+        $this->assertSame('Steelbook', $movie->case_type);
+        $this->assertSame('24,99 €', $movie->formattedSrp());
+        $this->assertSame(2, $movie->count_as);
+        $this->assertSame('https://amazon.de', $movie->purchase_place_url);
+        $this->assertSame('Limited Steelbook Edition', $movie->edition);
+        $this->assertSame('Erika Musterfrau', $movie->gift_from);
+
+        // Kontaktdaten des Schenkenden landen nirgends in der Zeile
+        $row = json_encode(\DB::table('movies')->where('id', $movie->id)->first());
+        $this->assertStringNotContainsString('example.invalid', $row);
+        $this->assertStringNotContainsString('0000-000000', $row);
+    }
+
+    public function test_import_rejects_non_http_purchase_website_and_bad_count()
+    {
+        Storage::fake('local');
+
+        $inner = '<CountAs>0</CountAs><PurchaseInfo><PurchasePlaceWebsite>javascript:alert(1)</PurchasePlaceWebsite></PurchaseInfo>';
+        $this->upload('<Collection>'.$this->dvd(30, 'Boese', $inner).'</Collection>');
+
+        $this->assertDatabaseHas('movies', ['id' => 30, 'purchase_place_url' => null, 'count_as' => null]);
+        $this->assertNull(Movie::find(30)->purchasePlaceLink());
+    }
+
+    public function test_wish_priority_is_kept_for_wish_list_entries()
+    {
+        Storage::fake('local');
+
+        $inner = '<CollectionType>Wish List</CollectionType><WishPriority>2</WishPriority>';
+        $none = '<CollectionType>Wish List</CollectionType><WishPriority>0</WishPriority>';
+        $this->upload('<Collection>'
+            .'<DVD><ID>W1</ID><CollectionNumber>0</CollectionNumber><Title>Wunsch</Title>'.$inner.'</DVD>'
+            .'<DVD><ID>W2</ID><CollectionNumber>0</CollectionNumber><Title>Egal</Title>'.$none.'</DVD>'
+            .'</Collection>');
+
+        $this->assertSame(2, \App\Models\ExternalMovie::where('cover_id', 'W1')->value('wish_priority'));
+        $this->assertNull(\App\Models\ExternalMovie::where('cover_id', 'W2')->value('wish_priority'));
+    }
+
     public function test_partial_import_keeps_other_movies_visible()
     {
         Storage::fake('local');

@@ -186,7 +186,7 @@ class MovieControllerTest extends TestCase
             $this->user->update(['layout' => $layout]);
             $this->actingAs($this->user)->get(route('movies.show', $movie))
                 ->assertOk()
-                ->assertSee('Geschenk von Erika Musterfrau');
+                ->assertSeeInOrder(['Geschenk von', 'Erika Musterfrau']);
 
             Setting::set('default_guest_layout', $layout);
             auth()->logout();
@@ -194,5 +194,47 @@ class MovieControllerTest extends TestCase
                 ->assertOk()
                 ->assertDontSee('Erika Musterfrau');
         }
+    }
+
+    public function test_details_show_srp_case_upc_and_shop_link_but_not_count_as()
+    {
+        $movie = Movie::forceCreate([
+            'title' => 'Event Horizon',
+            'year' => 1997,
+            'collection_type' => 'Film',
+            'user_id' => $this->user->id,
+            'is_deleted' => false,
+            'in_collection' => true,
+            'purchase_place' => 'Amazon',
+            'purchase_place_url' => 'https://amazon.de',
+            'srp' => 24.99,
+            'srp_currency' => 'EUR',
+            'case_type' => 'Steelbook',
+            'upc' => '4-012345-678901',
+            'count_as' => 2,
+        ]);
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+
+            $this->actingAs($this->user)->get(route('movies.show', $movie))
+                ->assertOk()
+                ->assertSee('UVP 24,99 €')
+                ->assertSee('Steelbook')
+                ->assertSee('4-012345-678901')
+                ->assertDontSee('Zählt als')
+                ->assertSee('href="https://amazon.de"', false);
+        }
+    }
+
+    public function test_list_shows_wish_priority_badge()
+    {
+        $list = \App\Models\MovieList::create(['user_id' => $this->user->id, 'name' => 'Wunschliste']);
+        $wish = \App\Models\ExternalMovie::create(['user_id' => $this->user->id, 'title' => 'Wunschfilm', 'wish_priority' => 1]);
+        $list->externalMovies()->attach($wish->id, ['added_at' => now()]);
+
+        $this->actingAs($this->user)->get(route('lists.show', $list))
+            ->assertOk()
+            ->assertSee('Priorität 1 von 5');
     }
 }

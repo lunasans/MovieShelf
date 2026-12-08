@@ -251,56 +251,13 @@
                          </div>
                          @endif
 
-                         @if($movie->studios->isNotEmpty())
-                         <div class="col-span-2">
-                            <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-2">{{ __('Studios') }}</p>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach($movie->studios as $studio)
-                                    <a href="{{ route('dashboard', ['studio' => $studio->name]) }}"
-                                       class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 hover:border-rose-500/50 hover:text-rose-400 text-white text-xs font-bold transition-colors">{{ $studio->name }}</a>
-                                @endforeach
-                            </div>
-                         </div>
-                         @endif
-
-                         @if($movie->media_company)
-                         <div>
-                            <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-1">{{ __('Label') }}</p>
-                            <p class="text-white font-bold">{{ $movie->media_company }}</p>
-                         </div>
-                         @endif
-
                          <div>
                             <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-1">{{ __('Added') }}</p>
                             <p class="text-white font-bold">{{ $movie->created_at->format('d.m.Y') }}</p>
                          </div>
                     </div>
 
-                    {{-- Physische Sammlung: dieselben Angaben wie im klassischen Layout --}}
-                    @php
-                        $conditionLabels = ['new' => 'Neu', 'like_new' => 'Wie neu', 'good' => 'Gut', 'acceptable' => 'Akzeptabel', 'damaged' => 'Beschädigt'];
-                        $physical = array_filter([
-                            ['bi-award', $movie->edition],
-                            ['bi-globe', $movie->region_code ? 'Region '.$movie->region_code : null],
-                            ['bi-geo-alt-fill', $movie->disc_location],
-                            ['bi-patch-check-fill', $movie->condition ? ($conditionLabels[$movie->condition] ?? $movie->condition) : null],
-                            ['bi-calendar-check', $movie->purchase_date?->format('d.m.Y')],
-                            ['bi-tag-fill', $movie->formattedPurchasePrice()],
-                            ['bi-shop', $movie->purchase_place],
-                            // Geschenk-Angabe nennt eine Privatperson: nur fuer angemeldete Nutzer.
-                            ['bi-gift-fill', auth()->check() && $movie->received_as_gift ? ($movie->gift_from ? 'Geschenk von '.$movie->gift_from : 'Geschenk') : null],
-                        ], fn ($chip) => filled($chip[1]));
-                    @endphp
-                    @if($physical)
-                        <div class="mt-8 border-t border-white/5 pt-8">
-                            <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-3">{{ __('Collection') }}</p>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach($physical as [$icon, $label])
-                                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-xs font-bold"><i class="bi {{ $icon }} text-red-500"></i>{{ $label }}</span>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
+                    @include('tenant.movies.partials.collection-facts', ['wrapperClass' => 'mt-8 border-t border-white/5 pt-8', 'columns' => 'sm:grid-cols-2'])
                 </div>
 
                 {{-- Seasons & Episodes (for Series) --}}

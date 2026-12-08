@@ -28,6 +28,8 @@ class ExternalMovieResource extends JsonResource
             'trailer_url' => $this->trailer_url,
             'collection_type' => $this->collection_type,
             'tmdb_id' => $this->tmdb_id,
+            // DVD Profiler: 1 (hoechste) bis 5, sonst null
+            'wish_priority' => $this->wish_priority,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="windows-1252"?>
+<!--DVD Profiler Collection Export-->
+<!--
+  Testfilm mit moeglichst allen Feldern, Struktur aus einem echten DVD-Profiler-4.x-Export.
+  Personen in GiftFrom sind erfunden; E-Mail und Telefon stehen nur drin, damit Tests
+  pruefen koennen, dass der Import sie NICHT uebernimmt.
+  Noch offen (in keinem echten Export gefuellt gesehen): Events, LoanInfo mit Loaned=true,
+  Notes, Tags, EasterEggs, MyLinks.
+-->
+<Collection>
+  <DVD>
+    <ProfileTimestamp>2012-06-17T10:00:17.000Z</ProfileTimestamp>
+    <ID>4012345678901.5</ID>
+    <ID_Base>4012345678901</ID_Base>
+    <ID_VariantNum>0</ID_VariantNum>
+    <ID_LocalityID>5</ID_LocalityID>
+    <ID_LocalityDesc>Germany</ID_LocalityDesc>
+    <ID_Type>UPCEAN</ID_Type>
+    <MediaTypes>
+      <DVD>true</DVD>
+      <HDDVD>false</HDDVD>
+      <BluRay>true</BluRay>
+      <UltraHD>false</UltraHD>
+    </MediaTypes>
+    <UPC>4-012345-678901</UPC>
+    <CollectionNumber>900</CollectionNumber>
+    <CollectionType IsPartOfOwnedCollection="true">Owned</CollectionType>
+    <Title>Event Horizon</Title>
+    <DistTrait>Limited Steelbook Edition</DistTrait>
+    <OriginalTitle>Event Horizon - Am Rande des Universums</OriginalTitle>
+    <CountryOfOrigin>United States</CountryOfOrigin>
+    <CountryOfOrigin2>United Kingdom</CountryOfOrigin2>
+    <CountryOfOrigin3>Germany</CountryOfOrigin3>
+    <ProductionYear>1997</ProductionYear>
+    <Released>2008-11-04</Released>
+    <RunningTime>92</RunningTime>
+    <RatingSystem>Film &amp; Television</RatingSystem>
+    <Rating>FSK-16</Rating>
+    <RatingAge>16</RatingAge>
+    <RatingVariant>0</RatingVariant>
+    <CaseType>Steelbook</CaseType>
+    <Genres>
+      <Genre>Science-Fiction</Genre>
+      <Genre>Horror</Genre>
+      <Genre>Suspense/Thriller</Genre>
+    </Genres>
+    <Regions>
+      <Region>2</Region>
+    </Regions>
+    <Format>
+      <FormatAspectRatio>2.35</FormatAspectRatio>
+      <FormatVideoStandard>PAL</FormatVideoStandard>
+      <ColorFormat>
+        <ClrColor>true</ClrColor>
+        <ClrBlackAndWhite>false</ClrBlackAndWhite>
+        <ClrColorized>false</ClrColorized>
+        <ClrMixed>false</ClrMixed>
+      </ColorFormat>
+      <FormatLetterBox>true</FormatLetterBox>
+      <FormatPanAndScan>false</FormatPanAndScan>
+      <FormatFullFrame>false</FormatFullFrame>
+      <Format16X9>true</Format16X9>
+      <FormatDualSided>false</FormatDualSided>
+      <FormatDualLayered>true</FormatDualLayered>
+      <Dimensions>
+        <Dim2D>true</Dim2D>
+        <Dim3DAnaglyph>false</Dim3DAnaglyph>
+        <Dim3DBluRay>false</Dim3DBluRay>
+      </Dimensions>
+    </Format>
+    <Features>
+      <FeatureSceneAccess>true</FeatureSceneAccess>
+      <FeatureCommentary>true</FeatureCommentary>
+      <FeatureTrailer>true</FeatureTrailer>
+      <FeaturePhotoGallery>false</FeaturePhotoGallery>
+      <FeatureDeletedScenes>true</FeatureDeletedScenes>
+      <FeatureMakingOf>true</FeatureMakingOf>
+      <FeatureProductionNotes>false</FeatureProductionNotes>
+      <FeatureGame>false</FeatureGame>
+      <FeatureDVDROMContent>false</FeatureDVDROMContent>
+      <FeatureMultiAngle>false</FeatureMultiAngle>
+      <FeatureMusicVideos>false</FeatureMusicVideos>
+      <FeatureInterviews>false</FeatureInterviews>
+      <FeatureStoryboardComparisons>false</FeatureStoryboardComparisons>
+      <FeatureOuttakes>false</FeatureOuttakes>
+      <FeatureClosedCaptioned>false</FeatureClosedCaptioned>
+      <FeatureTHXCertified>false</FeatureTHXCertified>
+      <FeaturePIP>false</FeaturePIP>
+      <FeatureBDLive>false</FeatureBDLive>
+      <FeatureBonusTrailers>false</FeatureBonusTrailers>
+      <FeatureDigitalCopy>false</FeatureDigitalCopy>
+      <FeatureDBOX>false</FeatureDBOX>
+      <FeatureCineChat>false</FeatureCineChat>
+      <FeaturePlayAll>false</FeaturePlayAll>
+      <FeatureMovieIQ>false</FeatureMovieIQ>
+      <OtherFeatures>Original Filmposter im A2 Format</OtherFeatures>
+    </Features>
+    <Studios>
+      <Studio>Paramount Pictures</Studio>
+      <Studio>Golar Productions</Studio>
+      <Studio>Impact Pictures</Studio>
+    </Studios>
+    <MediaCompanies>
+      <MediaCompany>Paramount Home Entertainment</MediaCompany>
+    </MediaCompanies>
+    <Audio>
+      <AudioTrack>
+        <AudioContent>English</AudioContent>
+        <AudioFormat>Dolby Digital</AudioFormat>
+        <AudioChannels>5.1</AudioChannels>
+      </AudioTrack>
+      <AudioTrack>
+        <AudioContent>German</AudioContent>
+        <AudioFormat>Dolby Digital</AudioFormat>
+        <AudioChannels>5.1</AudioChannels>
+      </AudioTrack>
+      <AudioTrack>
+        <AudioContent>German</AudioContent>
+        <AudioFormat>DTS</AudioFormat>
+        <AudioChannels>5.1</AudioChannels>
+      </AudioTrack>
+      <AudioTrack>
+        <AudioContent>Commentary</AudioContent>
+        <AudioFormat>Dolby Digital</AudioFormat>
+        <AudioChannels>Dolby Surround</AudioChannels>
+      </AudioTrack>
+    </Audio>
+    <Subtitles>
+      <Subtitle>English</Subtitle>
+      <Subtitle>German</Subtitle>
+      <Subtitle>Commentary</Subtitle>
+      <Subtitle>Turkish</Subtitle>
+    </Subtitles>
+    <SRP DenominationType="EUR" DenominationDesc="Europe (Euro)" FormattedValue="€24,99">24.99</SRP>
+    <Actors>
+      <Actor FirstName="Laurence" MiddleName="" LastName="Fishburne" BirthYear="0" Role="Miller" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Sam" MiddleName="" LastName="Neill" BirthYear="0" Role="Weir" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Kathleen" MiddleName="" LastName="Quinlan" BirthYear="0" Role="Peters" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Joely" MiddleName="" LastName="Richardson" BirthYear="0" Role="Starck" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Richard" MiddleName="T." LastName="Jones" BirthYear="0" Role="Cooper" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Jack" MiddleName="" LastName="Noseworthy" BirthYear="0" Role="Justin" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Jason" MiddleName="" LastName="Isaacs" BirthYear="0" Role="D.J." CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Sean" MiddleName="" LastName="Pertwee" BirthYear="0" Role="Smith" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Peter" MiddleName="" LastName="Marinker" BirthYear="0" Role="Kilpack" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Holley" MiddleName="" LastName="Chant" BirthYear="0" Role="Claire" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Barclay" MiddleName="" LastName="Wright" BirthYear="0" Role="Denny" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Noah" MiddleName="" LastName="Huntley" BirthYear="0" Role="Burning Man" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+      <Actor FirstName="Robert" MiddleName="" LastName="Jezek" BirthYear="0" Role="Rescue Technician" CreditedAs="" Voice="false" Uncredited="false" Puppeteer="false"/>
+    </Actors>
+    <Credits>
+      <Credit FirstName="Paul" MiddleName="W.S." LastName="Anderson" BirthYear="0" CreditType="Direction" CreditSubtype="Director" CreditedAs="Paul Anderson"/>
+      <Credit FirstName="Philip" MiddleName="" LastName="Eisner" BirthYear="0" CreditType="Writing" CreditSubtype="Writer" CreditedAs=""/>
+      <Credit FirstName="Nick" MiddleName="" LastName="Gillott" BirthYear="0" CreditType="Production" CreditSubtype="Executive Producer" CreditedAs=""/>
+      <Credit FirstName="Lawrence" MiddleName="" LastName="Gordon" BirthYear="0" CreditType="Production" CreditSubtype="Producer" CreditedAs=""/>
+      <Credit FirstName="Lloyd" MiddleName="" LastName="Levin" BirthYear="0" CreditType="Production" CreditSubtype="Producer" CreditedAs=""/>
+      <Credit FirstName="Jeremy" MiddleName="" LastName="Bolt" BirthYear="0" CreditType="Production" CreditSubtype="Producer" CreditedAs=""/>
+      <Credit FirstName="Adrian" MiddleName="" LastName="Biddle" BirthYear="0" CreditType="Cinematography" CreditSubtype="Director of Photography" CreditedAs=""/>
+      <Credit FirstName="Martin" MiddleName="" LastName="Hunter" BirthYear="0" CreditType="Film Editing" CreditSubtype="Film Editor" CreditedAs=""/>
+      <Credit FirstName="Michael" MiddleName="" LastName="Kamen" BirthYear="0" CreditType="Music" CreditSubtype="Composer" CreditedAs=""/>
+      <Credit FirstName="Chris" MiddleName="" LastName="Munro" BirthYear="0" CreditType="Sound" CreditSubtype="Production Sound Mixer" CreditedAs=""/>
+      <Credit FirstName="Campbell" MiddleName="" LastName="Askew" BirthYear="0" CreditType="Sound" CreditSubtype="Sound Designer" CreditedAs=""/>
+      <Credit FirstName="Dean" MiddleName="" LastName="Humphreys" BirthYear="0" CreditType="Sound" CreditSubtype="Sound Re-Recording Mixer" CreditedAs=""/>
+      <Credit FirstName="Craig" MiddleName="" LastName="Irving" BirthYear="0" CreditType="Sound" CreditSubtype="Sound Re-Recording Mixer" CreditedAs=""/>
+      <Credit FirstName="Mark" MiddleName="" LastName="Lafbery" BirthYear="0" CreditType="Sound" CreditSubtype="Sound Re-Recording Mixer" CreditedAs=""/>
+      <Credit FirstName="Mike" MiddleName="" LastName="Dowson" BirthYear="0" CreditType="Sound" CreditSubtype="Sound Re-Recording Mixer" CreditedAs=""/>
+      <Credit FirstName="John" MiddleName="" LastName="Mollo" BirthYear="0" CreditType="Art" CreditSubtype="Costume Designer" CreditedAs=""/>
+      <Credit FirstName="Richard" MiddleName="" LastName="Yuricich" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Joseph" MiddleName="" LastName="Bennett" BirthYear="0" CreditType="Art" CreditSubtype="Production Designer" CreditedAs=""/>
+      <Credit FirstName="Malcolm" MiddleName="" LastName="Middleton" BirthYear="0" CreditType="Art" CreditSubtype="Art Director" CreditedAs=""/>
+      <Credit FirstName="Giles" MiddleName="" LastName="Masters" BirthYear="0" CreditType="Art" CreditSubtype="Art Director" CreditedAs=""/>
+      <Credit FirstName="Mark" MiddleName="" LastName="Harris" BirthYear="0" CreditType="Art" CreditSubtype="Art Director" CreditedAs=""/>
+      <Credit FirstName="Michael" MiddleName="" LastName="Lamont" BirthYear="0" CreditType="Art" CreditSubtype="Art Director" CreditedAs=""/>
+      <Credit FirstName="Tony" MiddleName="" LastName="Reading" BirthYear="0" CreditType="Art" CreditSubtype="Art Director" CreditedAs="Anthony Reading"/>
+      <Credit FirstName="Simon" MiddleName="" LastName="Lamont" BirthYear="0" CreditType="Art" CreditSubtype="Art Director" CreditedAs=""/>
+      <Credit FirstName="Philip" MiddleName="" LastName="Elton" BirthYear="0" CreditType="Art" CreditSubtype="Art Director" CreditedAs=""/>
+      <Credit FirstName="David" MiddleName="" LastName="Allday" BirthYear="0" CreditType="Art" CreditSubtype="Art Director" CreditedAs=""/>
+      <Credit FirstName="Neil" MiddleName="" LastName="Corbould" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Clive" MiddleName="" LastName="Beard" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Trevor" MiddleName="" LastName="Wood" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Paul" MiddleName="" LastName="Corbould" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="David" MiddleName="" LastName="Williams" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Pauline" MiddleName="" LastName="Heys" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Catherine" MiddleName="" LastName="Heys" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Deborah" MiddleName="" LastName="Taylor" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Nuala" MiddleName="" LastName="Conway" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Kenny" MiddleName="" LastName="Crouch" BirthYear="0" CreditType="Art" CreditSubtype="Costume Designer" CreditedAs=""/>
+      <Divider Caption="Animated Extras" Type="Group" CreditType="Art"/>
+      <Credit FirstName="Amber" MiddleName="" LastName="Sibley" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Julie" MiddleName="" LastName="Wright" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Sue" MiddleName="" LastName="Howard" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Divider Caption="" Type="EndDiv" CreditType="Art"/>
+      <Divider Caption="Image Animation" Type="Group" CreditType="Art"/>
+      <Credit FirstName="Adrian" MiddleName="" LastName="Getley" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Duncan" MiddleName="" LastName="Jarman" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Jim" MiddleName="" LastName="Barr" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Tim" MiddleName="" LastName="Mitchell" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Denise" MiddleName="" LastName="Baseley" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Martin" MiddleName="" LastName="Astles" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Credit FirstName="Don" MiddleName="" LastName="Jose" BirthYear="0" CreditType="Art" CreditSubtype="Make-up Artist" CreditedAs=""/>
+      <Divider Caption="" Type="EndDiv" CreditType="Art"/>
+      <Divider Caption="Cinesite (Europe) LTD" Type="Group" CreditType="Art"/>
+      <Credit FirstName="Kim" MiddleName="" LastName="Libreri" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Divider Caption="" Type="EndDiv" CreditType="Art"/>
+      <Divider Caption="The Computer Film Company" Type="Group" CreditType="Art"/>
+      <Credit FirstName="Mark" MiddleName="" LastName="Nelmes" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Dan" MiddleName="" LastName="Class" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Tom" MiddleName="" LastName="Debenham" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Paddy" MiddleName="" LastName="Eason" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Gavin" MiddleName="" LastName="Toomey" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Credit FirstName="Sandra" MiddleName="" LastName="Roach" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+      <Divider Caption="" Type="EndDiv" CreditType="Art"/>
+      <Divider Caption="Mass. Illusion" Type="Group" CreditType="Art"/>
+      <Credit FirstName="Joel" MiddleName="" LastName="Hynek" BirthYear="0" CreditType="Art" CreditSubtype="Visual Effects" CreditedAs=""/>
+    </Credits>
+    <Overview>Wir schreiben das Jahr 2047. Einige Jahre zuvor verschwand das Forschungsraumschiff &quot;Event Horizon&quot; spurlos. Jetzt wurde ein Signal empfangen und die amerikanische Raumfahrtbehörde reagiert sofort. Ein kompromissloser Captain (Laurence Fishburne), seine Elite-Crew und der Konstrukteur des vermissten Raumschiffs (Sam Neil) werden auf die Suche nach der Quelle des Signals geschickt. Ihr Auftrag: Den Mega-Raumkreuzer zu finden und zu bergen. Was sie finden, ist grenzenloser Terror. Was sie retten müssen, ist ihr Leben. Den irgendjemand oder irgendetwas wartet nur darauf, sie in eine neue Dimension unvorstellbaren Schreckens zu stossen. Ein Science-Fiction-Highlight mit Kathleen Quinlan.</Overview>
+    <EasterEggs/>
+    <Discs>
+      <Disc>
+        <DescriptionSideA>Main Feature</DescriptionSideA>
+        <DescriptionSideB/>
+        <DiscIDSideA>600DA3874C2E3944</DiscIDSideA>
+        <DiscIDSideB/>
+        <LabelSideA>EVENT_HORIZON_GER_D1</LabelSideA>
+        <LabelSideB/>
+        <DualLayeredSideA>true</DualLayeredSideA>
+        <DualLayeredSideB>false</DualLayeredSideB>
+        <DualSided>false</DualSided>
+        <Location>Regal 3</Location>
+        <Slot>12</Slot>
+      </Disc>
+      <Disc>
+        <DescriptionSideA>Bonus Materials</DescriptionSideA>
+        <DescriptionSideB/>
+        <DiscIDSideA>B0CE10C42787FE47</DiscIDSideA>
+        <DiscIDSideB/>
+        <LabelSideA>EVENT_HORIZON_D2_EU</LabelSideA>
+        <LabelSideB/>
+        <DualLayeredSideA>true</DualLayeredSideA>
+        <DualLayeredSideB>false</DualLayeredSideB>
+        <DualSided>false</DualSided>
+        <Location/>
+        <Slot/>
+      </Disc>
+    </Discs>
+    <SortTitle>Event Horizon</SortTitle>
+    <LastEdited>2026-12-08T18:02:05.000Z</LastEdited>
+    <WishPriority>3</WishPriority>
+    <CountAs>2</CountAs>
+    <PurchaseInfo>
+      <PurchasePrice DenominationType="EUR" DenominationDesc="Europe (Euro)" FormattedValue="€9,99">9.99</PurchasePrice>
+      <PurchasePlace>Amazon</PurchasePlace>
+      <PurchasePlaceType>L</PurchasePlaceType>
+      <PurchasePlaceWebsite>https://amazon.de</PurchasePlaceWebsite>
+      <PurchaseDate>2026-12-08</PurchaseDate>
+      <ReceivedAsGift>true</ReceivedAsGift>
+      <GiftFrom FirstName="Erika" LastName="Musterfrau" EmailAddress="erika@example.invalid" PhoneNumber="0000-000000"/>
+    </PurchaseInfo>
+    <Review Film="8" Video="7" Audio="9" Extras="6"/>
+    <MediaBanners Front="Automatic" Back="Automatic"/>
+    <Events/>
+    <BoxSet>
+      <Parent/>
+      <Contents/>
+    </BoxSet>
+    <LoanInfo>
+      <Loaned>false</Loaned>
+    </LoanInfo>
+    <MyLinks>
+
+</MyLinks>
+    <Notes/>
+    <Tags/>
+    <Locks>
+      <Entire>false</Entire>
+      <Covers>false</Covers>
+      <Title>false</Title>
+      <MediaType>false</MediaType>
+      <Overview>false</Overview>
+      <Regions>false</Regions>
+      <Genres>false</Genres>
+      <SRP>true</SRP>
+      <Studios>false</Studios>
+      <DiscInformation>false</DiscInformation>
+      <Cast>false</Cast>
+      <Crew>false</Crew>
+      <Features>false</Features>
+      <AudioTracks>false</AudioTracks>
+      <Subtitles>false</Subtitles>
+      <EasterEggs>false</EasterEggs>
+      <RunningTime>false</RunningTime>
+      <ReleaseDate>false</ReleaseDate>
+      <ProductionYear>false</ProductionYear>
+      <CaseType>false</CaseType>
+      <VideoFormats>false</VideoFormats>
+      <Rating>false</Rating>
+    </Locks>
+  </DVD>
+</Collection>

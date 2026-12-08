@@ -311,7 +311,9 @@ class XmlImportController extends Controller
 
         // Physische Sammlungsdaten: nur uebernehmen, was im Export steht, damit
         // ein Re-Import keine in MovieShelf gepflegten Werte leert.
-        [$price, $currency] = $this->purchasePrice($dvd);
+        [$price, $currency] = $this->money($dvd->PurchaseInfo->PurchasePrice ?? null);
+        [$srp, $srpCurrency] = $this->money($dvd->SRP ?? null);
+        $countAs = $this->text($dvd->CountAs ?? null);
         $physical = [
             'tag' => $this->mediaTag($dvd),
             // DVD Profiler nennt die Edition "DistTrait".
@@ -322,6 +324,14 @@ class XmlImportController extends Controller
             'purchase_price' => $price,
             'purchase_currency' => $currency,
             'purchase_place' => ($p = $this->text($dvd->PurchaseInfo->PurchasePlace ?? null)) !== null ? Str::limit($p, 120, '') : null,
+            'purchase_place_url' => $this->url($dvd->PurchaseInfo->PurchasePlaceWebsite ?? null),
+            'upc' => ($upc = $this->text($dvd->UPC ?? null)) !== null ? Str::limit($upc, 32, '') : null,
+            // Huelle, z.B. "Steelbook", "Keep Case", "Digipak"
+            'case_type' => ($c = $this->text($dvd->CaseType ?? null)) !== null ? Str::limit($c, 60, '') : null,
+            'srp' => $srp,
+            'srp_currency' => $srpCurrency,
+            // "Zaehlt als": eine Box kann z.B. als 3 Titel zaehlen
+            'count_as' => $countAs !== null && ctype_digit($countAs) && (int) $countAs >= 1 ? min((int) $countAs, 999) : null,
             // Label der Disc, z.B. "Paramount Home Entertainment"
             'media_company' => ($mc = $this->names($dvd->MediaCompanies->MediaCompany ?? null)) ? Str::limit(implode(', ', $mc), 190, '') : null,
         ];
@@ -417,6 +427,8 @@ class XmlImportController extends Controller
             'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
             'overview' => $this->text($dvd->Overview ?? null),
             'collection_type' => 'Film',
+            // DVD Profiler: 1 (hoechste) bis 5; 0 oder leer = keine Prioritaet
+            'wish_priority' => ($wp = $this->text($dvd->WishPriority ?? null)) !== null && ctype_digit($wp) && (int) $wp >= 1 && (int) $wp <= 5 ? (int) $wp : null,
         ];
 
         $external = ExternalMovie::firstOrNew(['user_id' => $userId, 'cover_id' => $originalId]);
@@ -555,16 +567,23 @@ class XmlImportController extends Controller
         return $date && preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? substr($date, 0, 10) : null;
     }
 
+    /** Website nur als http(s)-Adresse; alles andere (z.B. javascript:) wird verworfen. */
+    private function url($node): ?string
+    {
+        $url = $this->text($node);
+
+        return $url !== null && strlen($url) <= 255 && preg_match('#^https?://[^\s]+$#i', $url) ? $url : null;
+    }
+
     /**
-     * Kaufpreis samt Waehrung aus PurchaseInfo/PurchasePrice. Die Waehrung steht
-     * im Attribut DenominationType (EUR, USD, ...); fehlt sie, gilt Euro.
-     * Ohne verwertbaren Preis (leer, 0) bleibt beides null.
+     * Betrag samt Waehrung aus einem Preis-Element (PurchaseInfo/PurchasePrice,
+     * SRP). Die Waehrung steht im Attribut DenominationType (EUR, USD, ...);
+     * fehlt sie, gilt Euro. Ohne verwertbaren Betrag (leer, 0) bleibt beides null.
      *
      * @return array{0: ?float, 1: ?string}
      */
-    private function purchasePrice($dvd): array
+    private function money($node): array
     {
-        $node = $dvd->PurchaseInfo->PurchasePrice ?? null;
         $price = $node !== null ? $this->text($node) : null;
 
         if ($price === null || ! is_numeric($price) || (float) $price <= 0) {

@@ -32,6 +32,7 @@ class ExternalMovie extends Model
         'trailer_url',
         'tmdb_id',
         'tmdb_type',
+        'wish_priority',
     ];
 
     protected $appends = [
@@ -42,6 +43,7 @@ class ExternalMovie extends Model
     protected $casts = [
         'year' => 'integer',
         'runtime' => 'integer',
+        'wish_priority' => 'integer',
     ];
 
     public function user()
