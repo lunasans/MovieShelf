@@ -214,6 +214,13 @@
                                class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                         @error('purchase_price') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
+
+                    <div class="md:col-span-2">
+                        <label for="purchase_place" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Kaufort</label>
+                        <input type="text" name="purchase_place" id="purchase_place" x-model="formData.purchase_place" placeholder="z.B. Amazon, Saturn, Flohmarkt" maxlength="120"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('purchase_place') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
 
@@ -677,6 +684,7 @@
                     disc_location: {!! json_encode(old('disc_location', $movie->disc_location), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
                     purchase_date: {!! json_encode(old('purchase_date', optional($movie->purchase_date)->format('Y-m-d')), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
                     purchase_price: {!! json_encode(old('purchase_price', $movie->purchase_price), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                    purchase_place: {!! json_encode(old('purchase_place', $movie->purchase_place), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
                     condition: {!! json_encode(old('condition', $movie->condition), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
                     created_at: {!! json_encode(old('created_at', $movie->created_at ? $movie->created_at->format('Y-m-d\TH:i') : null), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!}
                 },

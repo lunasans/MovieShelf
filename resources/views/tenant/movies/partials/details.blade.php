@@ -150,7 +150,7 @@
 
                     @php
                         $conditionLabels = ['new' => 'Neu', 'like_new' => 'Wie neu', 'good' => 'Gut', 'acceptable' => 'Akzeptabel', 'damaged' => 'Beschädigt'];
-                        $hasPhysical = $movie->edition || $movie->region_code || $movie->disc_location || $movie->purchase_date || $movie->purchase_price !== null || $movie->condition;
+                        $hasPhysical = $movie->edition || $movie->region_code || $movie->disc_location || $movie->purchase_date || $movie->purchase_price !== null || $movie->purchase_place || $movie->condition;
                     @endphp
                     @if($hasPhysical)
                         <div class="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
@@ -171,6 +171,9 @@
                             @endif
                             @if($movie->purchase_price !== null)
                                 <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-tag-fill text-rose-400"></i>{{ number_format((float) $movie->purchase_price, 2, ',', '.') }} €</span>
+                            @endif
+                            @if($movie->purchase_place)
+                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-shop text-rose-400"></i>{{ $movie->purchase_place }}</span>
                             @endif
                         </div>
                     @endif

@@ -43,6 +43,7 @@ class Movie extends Model
         'disc_location',
         'purchase_date',
         'purchase_price',
+        'purchase_place',
         'condition',
         'created_at',
         'updated_at',

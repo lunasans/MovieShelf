@@ -64,6 +64,10 @@
                                 <span>BoxSets werden automatisch anhand der Parent-IDs verschachtelt.</span>
                             </li>
                             <li class="flex gap-4">
+                                <i class="bi bi-bookmark-heart text-rose-500"></i>
+                                <span>Titel von der Wunschliste bzw. bestellte Titel landen in deinen Listen „Wunschliste“ und „Bestellt“. Sobald sie gekauft im Export stehen, wandern sie in die Sammlung.</span>
+                            </li>
+                            <li class="flex gap-4">
                                 <i class="bi bi-arrow-repeat text-rose-500"></i>
                                 <span>Bestehende Filme (gleiche Sammlungsnummer) werden mit neuen Metadaten überschrieben. Ohne Vollabgleich bleiben alle anderen Filme unverändert.</span>
                             </li>
