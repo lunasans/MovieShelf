@@ -99,16 +99,6 @@
                                 <option value="modal" {{ (old('boxset_quick_view_style', $settings['boxset_quick_view_style'] ?? 'island') == 'modal') ? 'selected' : '' }} class="bg-zinc-900">Modal (Klassisch v1.5)</option>
                             </select>
                         </div>
-
-                        <div class="md:col-span-2 space-y-6 pt-6 mt-6 border-t border-white/5">
-                            <div class="flex items-center gap-4 bg-white/5 p-6 rounded-[1.5rem] border border-white/10 group hover:border-rose-500/30 transition-all cursor-pointer">
-                                <input type="checkbox" name="migration_enabled" id="migration_enabled" value="1" {{ (old('migration_enabled', $settings['migration_enabled'] ?? '1') == '1') ? 'checked' : '' }} class="w-6 h-6 rounded-lg border-white/10 bg-white/5 text-rose-600 focus:ring-rose-500/50 transition-all cursor-pointer">
-                                <label for="migration_enabled" class="flex-1 cursor-pointer">
-                                    <span class="block text-sm font-black text-white uppercase tracking-widest">Datenmigration V1.5</span>
-                                    <span class="text-[10px] text-white/30 font-medium italic mt-1 block tracking-wide">Zeigt den Menüpunkt zur Datenmigration aus Version 1.5 in der Sidebar an.</span>
-                                </label>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

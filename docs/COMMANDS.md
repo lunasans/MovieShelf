@@ -135,13 +135,6 @@ Kopiert zentrale Daten aus einer alten SQLite-Datei in die aktuelle (MySQL-)Cent
 | `--sqlite=` | Pfad zur alten zentralen SQLite-Datei (Default: `database/database.sqlite`) |
 | `--force` | Ohne Rückfrage ausführen |
 
-### `app:migrate-v1`
-Migriert Daten aus der v1.5-MySQL-Datenbank in die v2.0-Datenbank.
-
-| Option | Bedeutung |
-| --- | --- |
-| `--fresh` | Alle Tabellen vor der Migration leeren |
-
 ## Scheduler
 
 Der System-Cron ruft jede Minute `php artisan schedule:run` auf. Geplante Jobs
