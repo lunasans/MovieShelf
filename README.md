@@ -294,7 +294,7 @@ Security issues can be reported as described in [SECURITY.md](SECURITY.md).
 
 ## Installing without Docker
 
-Requires PHP 8.2 or newer, Composer, Node.js with npm, a web server, and either
+Requires PHP 8.3 or newer, Composer, Node.js with npm, a web server, and either
 SQLite or MySQL/MariaDB.
 
 ```bash
