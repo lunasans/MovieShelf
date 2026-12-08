@@ -93,11 +93,17 @@ class XmlImportControllerTest extends TestCase
         Storage::fake('local');
 
         $inner = '<CollectionType>Owned</CollectionType>
-            <Edition>Steelbook</Edition>
+            <DistTrait>Steelbook</DistTrait>
             <MediaTypes><DVD>false</DVD><HDDVD>false</HDDVD><BluRay>true</BluRay><UltraHD>true</UltraHD></MediaTypes>
             <Regions><Region>B</Region><Region>2</Region></Regions>
             <Discs><Disc><Location>Regal 3</Location><Slot>12</Slot></Disc></Discs>
-            <PurchaseInfo><Price DenominationType="EUR">19.99</Price><Place>Amazon</Place><Date>2015-03-12</Date></PurchaseInfo>';
+            <PurchaseInfo>
+              <PurchasePrice DenominationType="EUR" DenominationDesc="Europe (Euro)" FormattedValue="€19,99">19.99</PurchasePrice>
+              <PurchasePlace>Amazon</PurchasePlace>
+              <PurchasePlaceType/>
+              <PurchasePlaceWebsite/>
+              <PurchaseDate>2015-03-12</PurchaseDate>
+            </PurchaseInfo>';
 
         $this->upload('<Collection>'.$this->dvd(7, 'Test', $inner).'</Collection>')->assertSessionHas('success');
 
@@ -110,8 +116,36 @@ class XmlImportControllerTest extends TestCase
             'region_code' => 'B,2',
             'disc_location' => 'Regal 3 / 12',
             'purchase_price' => 19.99,
+            'purchase_currency' => 'EUR',
+            'purchase_place' => 'Amazon',
         ]);
         $this->assertSame('2015-03-12', Movie::find(7)->purchase_date->format('Y-m-d'));
+    }
+
+    public function test_import_keeps_currency_of_purchase_price()
+    {
+        Storage::fake('local');
+
+        $inner = '<PurchaseInfo><PurchasePrice DenominationType="USD" FormattedValue="$24,99">24.99</PurchasePrice><PurchaseDate>2019-05-01</PurchaseDate></PurchaseInfo>';
+        $this->upload('<Collection>'.$this->dvd(8, 'Import', $inner).'</Collection>')->assertSessionHas('success');
+
+        $movie = Movie::find(8);
+        $this->assertSame('USD', $movie->purchase_currency);
+        $this->assertSame('24,99 $', $movie->formattedPurchasePrice());
+        $this->assertSame('2019-05-01', $movie->purchase_date->format('Y-m-d'));
+    }
+
+    public function test_import_ignores_zero_price_and_defaults_to_euro()
+    {
+        Storage::fake('local');
+
+        $zero = '<PurchaseInfo><PurchasePrice DenominationType="USD" FormattedValue="$0,00">0</PurchasePrice></PurchaseInfo>';
+        $plain = '<PurchaseInfo><PurchasePrice>9.99</PurchasePrice></PurchaseInfo>';
+        $this->upload('<Collection>'.$this->dvd(10, 'Null', $zero).$this->dvd(11, 'Ohne', $plain).'</Collection>');
+
+        $this->assertDatabaseHas('movies', ['id' => 10, 'purchase_price' => null, 'purchase_currency' => null]);
+        $this->assertDatabaseHas('movies', ['id' => 11, 'purchase_currency' => 'EUR']);
+        $this->assertSame('9,99 €', Movie::find(11)->formattedPurchasePrice());
     }
 
     public function test_partial_import_keeps_other_movies_visible()
@@ -140,7 +174,7 @@ class XmlImportControllerTest extends TestCase
     {
         Storage::fake('local');
 
-        $this->upload('<Collection>'.$this->dvd(3, 'Serie', '<Edition>Erstauflage</Edition>').'</Collection>');
+        $this->upload('<Collection>'.$this->dvd(3, 'Serie', '<DistTrait>Erstauflage</DistTrait>').'</Collection>');
         Movie::where('id', 3)->update(['collection_type' => 'Serie']);
 
         $this->upload('<Collection>'.$this->dvd(3, 'Serie').'</Collection>');
@@ -152,7 +186,7 @@ class XmlImportControllerTest extends TestCase
     {
         Storage::fake('local');
 
-        $inner = '<PurchaseInfo><Price>9.99</Price><Place>Saturn</Place><Date>2020-01-02</Date></PurchaseInfo>';
+        $inner = '<PurchaseInfo><PurchasePrice>9.99</PurchasePrice><PurchasePlace>Saturn</PurchasePlace><PurchaseDate>2020-01-02</PurchaseDate></PurchaseInfo>';
         $this->upload('<Collection>'.$this->dvd(4, 'Kauf', $inner).'</Collection>')->assertSessionHas('success');
 
         $this->assertDatabaseHas('movies', ['id' => 4, 'purchase_place' => 'Saturn']);
@@ -238,7 +272,7 @@ class XmlImportControllerTest extends TestCase
             'user_id' => $this->admin->id,
         ]);
 
-        $inner = '<ProductionYear>2001</ProductionYear><Overview>Text aus DVD Profiler</Overview><Edition>Steelbook</Edition>';
+        $inner = '<ProductionYear>2001</ProductionYear><Overview>Text aus DVD Profiler</Overview><DistTrait>Steelbook</DistTrait>';
         $this->upload('<Collection>'.$this->dvd(40, 'amélie', $inner).'</Collection>')
             ->assertSessionHas('success', fn ($m) => str_contains($m, '1 mit vorhandenen Filmen verknüpft'));
 

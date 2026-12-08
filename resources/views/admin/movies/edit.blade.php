@@ -209,10 +209,26 @@
                     </div>
 
                     <div>
-                        <label for="purchase_price" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Kaufpreis (€)</label>
-                        <input type="number" step="0.01" min="0" name="purchase_price" id="purchase_price" x-model="formData.purchase_price" placeholder="0,00"
-                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        <label for="purchase_price" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Kaufpreis</label>
+                        @php
+                            $currencies = array_keys(\App\Models\Movie::CURRENCIES);
+                            $currentCurrency = old('purchase_currency', $movie->purchase_currency ?: 'EUR');
+                            if (! in_array($currentCurrency, $currencies, true)) {
+                                $currencies[] = $currentCurrency; // z.B. aus dem DVD-Profiler-Import
+                            }
+                        @endphp
+                        <div class="flex gap-3">
+                            <input type="number" step="0.01" min="0" name="purchase_price" id="purchase_price" x-model="formData.purchase_price" placeholder="0,00"
+                                   class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                            <select name="purchase_currency" id="purchase_currency" aria-label="Währung"
+                                    class="w-28 bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
+                                @foreach($currencies as $code)
+                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentCurrency)>{{ $code }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                         @error('purchase_price') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                        @error('purchase_currency') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="md:col-span-2">

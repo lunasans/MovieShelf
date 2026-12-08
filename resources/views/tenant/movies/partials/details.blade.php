@@ -170,7 +170,7 @@
                                 <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-calendar-check text-rose-400"></i>{{ $movie->purchase_date->format('d.m.Y') }}</span>
                             @endif
                             @if($movie->purchase_price !== null)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-tag-fill text-rose-400"></i>{{ number_format((float) $movie->purchase_price, 2, ',', '.') }} €</span>
+                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-tag-fill text-rose-400"></i>{{ $movie->formattedPurchasePrice() }}</span>
                             @endif
                             @if($movie->purchase_place)
                                 <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-shop text-rose-400"></i>{{ $movie->purchase_place }}</span>

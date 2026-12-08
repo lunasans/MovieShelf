@@ -35,6 +35,7 @@ class MovieResource extends JsonResource
             'disc_location' => $this->disc_location,
             'purchase_date' => optional($this->purchase_date)->format('Y-m-d'),
             'purchase_price' => $this->purchase_price !== null ? (float) $this->purchase_price : null,
+            'purchase_currency' => $this->purchase_price !== null ? ($this->purchase_currency ?: 'EUR') : null,
             'purchase_place' => $this->purchase_place,
             'condition' => $this->condition,
             'view_count' => $this->view_count,
