@@ -257,6 +257,30 @@
                             <p class="text-white font-bold">{{ $movie->created_at->format('d.m.Y') }}</p>
                          </div>
                     </div>
+
+                    {{-- Physische Sammlung: dieselben Angaben wie im klassischen Layout --}}
+                    @php
+                        $conditionLabels = ['new' => 'Neu', 'like_new' => 'Wie neu', 'good' => 'Gut', 'acceptable' => 'Akzeptabel', 'damaged' => 'Beschädigt'];
+                        $physical = array_filter([
+                            ['bi-award', $movie->edition],
+                            ['bi-globe', $movie->region_code ? 'Region '.$movie->region_code : null],
+                            ['bi-geo-alt-fill', $movie->disc_location],
+                            ['bi-patch-check-fill', $movie->condition ? ($conditionLabels[$movie->condition] ?? $movie->condition) : null],
+                            ['bi-calendar-check', $movie->purchase_date?->format('d.m.Y')],
+                            ['bi-tag-fill', $movie->formattedPurchasePrice()],
+                            ['bi-shop', $movie->purchase_place],
+                        ], fn ($chip) => filled($chip[1]));
+                    @endphp
+                    @if($physical)
+                        <div class="mt-8 border-t border-white/5 pt-8">
+                            <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-3">{{ __('Collection') }}</p>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($physical as [$icon, $label])
+                                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-xs font-bold"><i class="bi {{ $icon }} text-red-500"></i>{{ $label }}</span>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- Seasons & Episodes (for Series) --}}
