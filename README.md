@@ -98,6 +98,7 @@ The container takes its settings from environment variables. It does not use an
 | `RUN_QUEUE_WORKER` | `true` | Run the queue worker inside the container. |
 | `RUN_SCHEDULER` | `true` | Run the scheduler inside the container. |
 | `TRUSTED_PROXIES` | empty | IP or CIDR of your reverse proxy. Never set this to `*`, which would make `X-Forwarded-For` and every IP-based rate limit forgeable. |
+| `SECURITY_HSTS` | `max-age=31536000` | `Strict-Transport-Security` header, sent on HTTPS responses only. Add `; includeSubDomains` only if every subdomain of this host serves HTTPS. Empty disables it. |
 | `LOG_LEVEL` | `debug` | Use `warning` in production. |
 
 ### Mail
@@ -158,6 +159,15 @@ your proxy runs in:
       APP_URL: https://movies.example.com
       TRUSTED_PROXIES: 172.16.0.0/12
 ```
+
+Without these, the page loads over HTTPS but MovieShelf builds its asset links
+with `http://`. The browser blocks them as mixed content, and the page shows up
+as unstyled text without scripts or images. An `https://` value in `APP_URL`
+alone is enough to fix that; `TRUSTED_PROXIES` additionally gives correct client
+IPs for rate limits and logs.
+
+The container logs a warning on start while `APP_URL` still points at
+`localhost`.
 
 ---
 
