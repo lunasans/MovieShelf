@@ -25,4 +25,20 @@ class SecurityHeadersTest extends TestCase
         // Turnstile gehoert zur Cloud und ist hier bewusst nicht freigegeben.
         $this->assertStringNotContainsString('challenges.cloudflare.com', $csp);
     }
+
+    public function test_hsts_on_https_does_not_cover_subdomains_by_default()
+    {
+        // Eine Instanz auf der Hauptdomain darf nicht ungefragt HTTPS fuer alle
+        // Subdomains erzwingen.
+        $this->get('https://localhost/impressum')
+            ->assertOk()
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+    }
+
+    public function test_no_hsts_on_plain_http()
+    {
+        $this->get('http://localhost/impressum')
+            ->assertOk()
+            ->assertHeaderMissing('Strict-Transport-Security');
+    }
 }

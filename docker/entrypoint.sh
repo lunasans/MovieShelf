@@ -44,6 +44,18 @@ if [ -z "${APP_KEY:-}" ]; then
     log "APP_KEY aus $KEY_FILE geladen"
 fi
 
+# --------------------------------------------------------------- APP_URL ---
+# Haeufigster Stolperstein hinter einem TLS-Proxy: APP_URL bleibt auf dem
+# Beispielwert, die Seite erzeugt http-Links fuer CSS/JS, und der Browser
+# blockiert sie auf der https-Seite - man sieht nur ungestylten Text.
+case "${APP_URL:-}" in
+    ''|*://localhost|*://localhost:*|*://localhost/*|*://127.0.0.1*)
+        log "WARNUNG: APP_URL ist '${APP_URL:-nicht gesetzt}'. Auf die oeffentliche Adresse setzen" \
+            "(z.B. https://movies.example.com) - sonst zeigen Links und Mails auf localhost," \
+            "und hinter einem HTTPS-Proxy laden CSS und JavaScript nicht."
+        ;;
+esac
+
 # ------------------------------------------------------ database/-Code ---
 # database/ ist ein Volume fuer die SQLite-Datei, enthaelt aber auch Code:
 # Migrationen, Seeder, Factories. Das Volume verdeckt die Version aus dem

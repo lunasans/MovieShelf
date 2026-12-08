@@ -45,8 +45,11 @@ return [
         'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
     ],
 
-    // Nur auf HTTPS-Antworten gesetzt.
-    'hsts' => env('SECURITY_HSTS', 'max-age=31536000; includeSubDomains'),
+    // Nur auf HTTPS-Antworten gesetzt. Bewusst ohne includeSubDomains: eine
+    // Instanz auf der Hauptdomain wuerde sonst ein Jahr lang HTTPS fuer jede
+    // Subdomain erzwingen - auch fuer fremde Dienste daneben. Wer das will,
+    // setzt SECURITY_HSTS="max-age=31536000; includeSubDomains". Leer = aus.
+    'hsts' => env('SECURITY_HSTS', 'max-age=31536000'),
 
     /*
     | Schlüssel für die clientseitige Verschlüsselung der Off-site-Backups
