@@ -494,3 +494,9 @@ h1, h2, h3, h4, h5, h6 {
 .streaming-container section {
     animation: reveal-row 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
+
+/* Zu lange Einzeiler rechts weich ausblenden (z.B. Filmtitel im Header) */
+.fade-end {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}

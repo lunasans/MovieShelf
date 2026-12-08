@@ -18,14 +18,18 @@
     activeMovieCover: '',
     showMovieTitle: false,
     marqueeRunning: false,
+    titleOverflows: false,
+    checkTitleOverflow() {
+        const box = this.$refs.navTitle;
+        this.titleOverflows = !!box && box.scrollWidth - box.clientWidth > 4;
+    },
     marqueeTimer: null,
     {{-- Lange Filmtitel im Header: nur mobil einmal durchlaufen lassen, dann wieder
-         mit ... stehen bleiben; Antippen startet erneut. Respektiert "Bewegung reduzieren". --}}
+         am Anfang stehen bleiben (rechts weich ausgeblendet); Antippen startet erneut. Respektiert "Bewegung reduzieren". --}}
     runMarquee() {
         const mobile = window.matchMedia('(max-width: 1023px)').matches;
         const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!mobile || calm || this.marqueeRunning || !this.showMovieTitle) return;
-        // Laenge am Container messen: so bleiben bis zum Start die drei Punkte stehen.
         const box = this.$refs.navTitle;
         const dist = box.scrollWidth - box.clientWidth;
         if (dist <= 4) return;
@@ -50,8 +54,9 @@
     },
 }"
 x-init="window.addEventListener('scroll', () => { scrolled = window.pageYOffset > 20 });
-        $watch('showMovieTitle', v => v ? setTimeout(() => runMarquee(), 1500) : stopMarquee());
-        $watch('activeMovieTitle', () => stopMarquee())"
+        $watch('showMovieTitle', v => { if (v) { $nextTick(() => checkTitleOverflow()); setTimeout(() => runMarquee(), 1500); } else { stopMarquee(); } });
+        window.addEventListener('resize', () => checkTitleOverflow());
+        $watch('activeMovieTitle', () => { stopMarquee(); $nextTick(() => checkTitleOverflow()); })"
 x-on:layout-change.window="if ($event.detail !== layoutMode) layoutMode = $event.detail"
 x-on:set-active-movie.window="activeMovieTitle = $event.detail.title; activeMovieCover = $event.detail.cover"
 x-on:toggle-movie-title.window="showMovieTitle = $event.detail.show"
@@ -66,7 +71,7 @@ class="z-50 px-4 py-4 sm:px-8 sm:py-6 transition-all duration-500 rounded-b-[2re
 }">
     {{-- Mobil Flex statt zwei gleich breiter Grid-Spalten: rechts liegen Sprache,
          Benutzer und Menue, die eine halbe Breite sprengen und sonst ueber das Logo laufen. --}}
-    <div class="flex items-center justify-between gap-2 sm:gap-4 lg:grid lg:grid-cols-3 text-white">
+    <div class="flex items-center justify-between gap-2 sm:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] text-white">
         <!-- Logo Section (Left) -->
         {{-- flex-1: der Filmtitel liegt absolut darueber und braucht die freie Breite,
              sonst schneidet ihn der Kasten auf Logobreite ab. --}}
@@ -103,14 +108,13 @@ class="z-50 px-4 py-4 sm:px-8 sm:py-6 transition-all duration-500 rounded-b-[2re
                                 </div>
                             </template>
                         </div>
-                        {{-- Im Ruhezustand inline (damit "..." greift), waehrend des Laufens
-                             inline-block (damit transform greift). --}}
+                        {{-- Zu lange Titel blenden rechts weich aus (fade-end) statt mit drei
+                             Punkten - im Stand wie waehrend des Laufens, nichts springt um. --}}
                         <h2 x-ref="navTitle" @click="runMarquee()"
-                            class="text-lg sm:text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none overflow-hidden whitespace-nowrap min-w-0 max-w-full md:max-w-[600px] lg:max-w-[800px] italic pr-6 py-1"
-                            :class="marqueeRunning ? '' : 'text-ellipsis'">
+                            class="text-lg sm:text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none overflow-hidden whitespace-nowrap min-w-0 max-w-full italic py-1"
+                            :class="titleOverflows ? 'fade-end' : ''">
                             <span x-ref="navTitleText" x-text="activeMovieTitle"
-                                  class="text-white will-change-transform"
-                                  :class="marqueeRunning ? 'inline-block' : 'inline'"></span>
+                                  class="inline-block pr-10 text-white will-change-transform"></span>
                         </h2>
                     </div>
                 </div>
