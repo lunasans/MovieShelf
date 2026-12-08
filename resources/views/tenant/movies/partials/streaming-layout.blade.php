@@ -1,7 +1,7 @@
 <div class="streaming-container animate-in fade-in duration-700 overflow-x-hidden">
     {{-- Hero Slider --}}
     @if($featuredMovies->isNotEmpty())
-    <section class="relative h-[85vh] w-full rounded-b-[3rem] mb-0 group"
+    <section class="relative h-[70vh] sm:h-[85vh] w-full rounded-b-[3rem] mb-0 group"
              x-data="{ 
                 active: 0, 
                 count: {{ $featuredMovies->count() }},
@@ -29,7 +29,7 @@
             </div>
 
             <!-- Hero Content -->
-            <div class="absolute inset-0 z-10 flex flex-col justify-center px-12 md:px-20 max-w-4xl pt-32">
+            <div class="absolute inset-0 z-10 flex flex-col justify-center px-4 sm:px-12 md:px-20 max-w-4xl pt-32">
                 <div class="mb-4 flex items-center gap-2">
                     <span class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">
                         {{ __('Featured') }}
@@ -74,15 +74,15 @@
                             @blur="isSearchFocused = false"
                             @keydown.window.prevent.slash="if($event.target.tagName !== 'INPUT' && $event.target.tagName !== 'TEXTAREA') { $el.querySelector('input').focus() }"
                             placeholder="{{ __('What do you want to watch today?') }}"
-                            class="w-full bg-white/10 border-y border-white/20 py-4 px-12 pl-20 focus:ring-0 focus:border-rose-500/50 text-xl md:text-2xl transition-all placeholder:text-gray-400 backdrop-blur-3xl group-hover:bg-white/15 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] text-white font-light tracking-wide outline-none"
+                            class="w-full bg-white/10 border-y border-white/20 py-4 pl-14 pr-4 sm:pl-20 sm:pr-48 focus:ring-0 focus:border-rose-500/50 text-base sm:text-xl md:text-2xl transition-all placeholder:text-gray-400 backdrop-blur-3xl group-hover:bg-white/15 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] text-white font-light tracking-wide outline-none"
                             :class="isSearchFocused ? 'bg-white/20 border-rose-500/50 shadow-[0_0_80px_rgba(59,130,246,0.3)]' : ''"
                         >
-                        <div class="absolute left-10 top-1/2 -translate-y-1/2 flex items-center justify-center transition-all duration-500" :class="isSearchFocused ? 'scale-110 text-rose-400' : 'text-gray-500'">
+                        <div class="absolute left-5 sm:left-10 top-1/2 -translate-y-1/2 flex items-center justify-center transition-all duration-500" :class="isSearchFocused ? 'scale-110 text-rose-400' : 'text-gray-500'">
                             <i class="bi bi-search text-2xl group-hover:text-rose-400 transition-colors"></i>
                         </div>
                         
                         <!-- Shortcut Hint -->
-                        <div class="absolute right-12 top-1/2 -translate-y-1/2 px-5 py-2 rounded-2xl bg-black/40 border border-white/10 text-[10px] font-black text-gray-500 pointer-events-none transition-opacity duration-500 flex items-center gap-3 uppercase tracking-[0.3em]" :class="isSearchFocused ? 'opacity-0' : 'opacity-100'">
+                        <div class="absolute right-12 top-1/2 -translate-y-1/2 px-5 py-2 rounded-2xl bg-black/40 border border-white/10 text-[10px] font-black text-gray-500 pointer-events-none transition-opacity duration-500 hidden sm:flex items-center gap-3 uppercase tracking-[0.3em]" :class="isSearchFocused ? 'opacity-0' : 'opacity-100'">
                             <span>Search</span>
                             <span class="bg-white/10 px-2 py-1 rounded ml-2">/</span>
                         </div>
@@ -99,17 +99,16 @@
 
         {{-- Advanced Filter Bar --}}
         @php
-            $hasActiveFilters = request()->hasAny(['genre','year_from','year_to','rating_min','runtime_max']);
+            $hasActiveFilters = request()->hasAny(['genre','studio','year_from','year_to','rating_min','runtime_max']);
         @endphp
-        <div class="px-12 md:px-20 mt-6">
+        <div class="px-4 sm:px-12 md:px-20 mt-6">
             <form action="{{ route('dashboard') }}" method="GET"
-                  class="glass border {{ $hasActiveFilters ? 'border-rose-500/30' : 'border-white/10' }} rounded-2xl p-5 w-full"
-                  style="display:grid; grid-template-columns: auto 1fr 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+                  class="glass border {{ $hasActiveFilters ? 'border-rose-500/30' : 'border-white/10' }} no-spinner rounded-2xl p-4 sm:p-5 w-full grid grid-cols-2 {{ ($studios ?? collect())->isNotEmpty() ? 'lg:grid-cols-[auto_repeat(5,minmax(0,1fr))_auto]' : 'lg:grid-cols-[auto_repeat(4,minmax(0,1fr))_auto]' }} gap-3 sm:gap-4 items-end">
                 <input type="hidden" name="q" value="{{ request('q') }}">
                 <input type="hidden" name="type" value="{{ request('type') }}">
                 <input type="hidden" name="media" value="{{ request('media') }}">
 
-                <div class="flex items-center gap-2 text-gray-500 self-center shrink-0 pr-2 border-r border-white/10">
+                <div class="col-span-2 lg:col-span-1 flex items-center gap-2 text-gray-500 self-center shrink-0 lg:pr-2 lg:border-r border-white/10">
                     <i class="bi bi-funnel-fill text-sm {{ $hasActiveFilters ? 'text-rose-400' : '' }}"></i>
                     <span class="text-[9px] font-black uppercase tracking-widest {{ $hasActiveFilters ? 'text-rose-400' : '' }}">Filter</span>
                 </div>
@@ -123,6 +122,8 @@
                         @endforeach
                     </select>
                 </div>
+
+                @include('tenant.movies.partials.filter-studio')
 
                 <div style="display:flex;flex-direction:column;gap:0.375rem;">
                     <label class="text-[9px] font-black text-white/30 uppercase tracking-widest px-1">Jahr</label>
@@ -147,7 +148,7 @@
                         class="w-full bg-white/5 border {{ request('runtime_max') ? 'border-rose-500/50 text-white' : 'border-white/10 text-gray-400' }} rounded-xl py-2 px-3 text-xs focus:outline-none focus:border-rose-500/50 placeholder:text-gray-600">
                 </div>
 
-                <div class="flex gap-2 self-end">
+                <div class="flex justify-end gap-2 self-end">
                     <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all">
                         <i class="bi bi-funnel"></i>
                     </button>
@@ -164,7 +165,7 @@
         @if(request('q') || request('type') || request('media') === 'tv' || $hasActiveFilters)
             {{-- Search/Filter Results View --}}
             <section class="animate-in fade-in slide-in-from-bottom-8 duration-700">
-                <div class="flex items-center justify-between mb-10 px-12 md:px-20">
+                <div class="flex items-center justify-between mb-10 px-4 sm:px-12 md:px-20">
                     <div>
                         <h2 class="text-4xl font-black text-white tracking-tighter mb-2 uppercase italic">
                             @if(request('q'))
@@ -184,7 +185,7 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-12 md:px-20">
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20">
                     @forelse($movies as $movie)
                         @include('tenant.movies.partials.streaming-grid-item', ['movie' => $movie])
                     @empty
@@ -215,7 +216,7 @@
                 this.canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 10);
             }
         }" x-init="checkScroll()" class="relative group/row">
-            <div class="flex items-center justify-between mb-6 px-12 md:px-20">
+            <div class="flex items-center justify-between mb-6 px-4 sm:px-12 md:px-20">
                 <h2 class="text-2xl font-black text-white tracking-tight flex items-center gap-4">
                     <span>{{ __('New Arrivals') }}</span>
                     <div class="h-1 w-12 bg-rose-600 rounded-full"></div>
@@ -244,7 +245,7 @@
 
             <div x-ref="slider" 
                  @scroll.debounce.50ms="checkScroll()"
-                 class="flex gap-6 overflow-x-auto no-scrollbar pb-8 px-12 md:px-20 scroll-smooth">
+                 class="flex gap-6 overflow-x-auto no-scrollbar pb-8 px-4 sm:px-12 md:px-20 scroll-smooth">
                 @foreach($latestMovies as $movie)
                      <div @click="window.location.href = '{{ route('movies.show', $movie) }}'" 
                          class="w-[160px] md:w-[220px] shrink-0 aspect-[2/3] relative rounded-[2rem] overflow-hidden glass-streaming border border-white/10 group cursor-pointer hover:border-rose-500/50 hover:scale-105 transition-all duration-500 shadow-2xl">
@@ -270,13 +271,13 @@
         {{-- Row: Weiterschauen (angefangene Serien, persönlich) --}}
         @if(($continueWatching ?? collect())->isNotEmpty())
         <section class="relative">
-            <div class="flex items-center justify-between mb-6 px-12 md:px-20">
+            <div class="flex items-center justify-between mb-6 px-4 sm:px-12 md:px-20">
                 <h2 class="text-2xl font-black text-white tracking-tight flex items-center gap-4">
                     <span>{{ __('Keep watching') }}</span>
                     <div class="h-1 w-12 accent-fill rounded-full"></div>
                 </h2>
             </div>
-            <div class="flex gap-6 overflow-x-auto no-scrollbar pb-8 px-12 md:px-20 scroll-smooth">
+            <div class="flex gap-6 overflow-x-auto no-scrollbar pb-8 px-4 sm:px-12 md:px-20 scroll-smooth">
                 @foreach($continueWatching as $serie)
                     <div @click="window.location.href = '{{ route('movies.show', $serie) }}'"
                          class="w-[300px] md:w-[360px] shrink-0 relative rounded-[2rem] overflow-hidden glass-streaming border border-white/10 group cursor-pointer hover:border-white/30 hover:scale-[1.02] transition-all duration-500 shadow-2xl">
@@ -322,7 +323,7 @@
                 this.canScrollRight = el.scrollLeft < (el.scrollWidth - el.clientWidth - 10);
             }
         }" x-init="checkScroll()" class="relative group/row">
-            <div class="flex items-center justify-between mb-6 px-12 md:px-20">
+            <div class="flex items-center justify-between mb-6 px-4 sm:px-12 md:px-20">
                 <h2 class="text-2xl font-black text-white tracking-tight flex items-center gap-4">
                     <span>{{ __('Series') }}</span>
                     <div class="h-1 w-12 bg-purple-600 rounded-full"></div>
@@ -350,7 +351,7 @@
 
             <div x-ref="seriesSlider"
                  @scroll.debounce.50ms="checkScroll()"
-                 class="flex gap-6 overflow-x-auto no-scrollbar pb-8 px-12 md:px-20 scroll-smooth">
+                 class="flex gap-6 overflow-x-auto no-scrollbar pb-8 px-4 sm:px-12 md:px-20 scroll-smooth">
                 @foreach($series as $serie)
                      <div @click="window.location.href = '{{ route('movies.show', $serie) }}'"
                          class="w-[160px] md:w-[220px] shrink-0 aspect-[2/3] relative rounded-[2rem] overflow-hidden glass-streaming border border-white/10 group cursor-pointer hover:border-purple-500/50 hover:scale-105 transition-all duration-500 shadow-2xl">
@@ -374,7 +375,7 @@
 
         {{-- Row: All Movies Grid --}}
         <section class="animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500">
-            <div class="flex items-center justify-between mb-10 px-12 md:px-20">
+            <div class="flex items-center justify-between mb-10 px-4 sm:px-12 md:px-20">
                 <div>
                     <h2 class="text-4xl font-black text-white tracking-tighter mb-2 uppercase italic">
                         {{ __('All Movies') }}
@@ -385,7 +386,7 @@
                 </div>
             </div>
 
-            <div x-ref="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-12 md:px-20 pb-8">
+            <div x-ref="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20 pb-8">
                 @foreach($movies as $movie)
                     @include('tenant.movies.partials.streaming-grid-item', ['movie' => $movie])
                 @endforeach

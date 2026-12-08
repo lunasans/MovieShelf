@@ -46,9 +46,21 @@ class Movie extends Model
         'purchase_price',
         'purchase_currency',
         'purchase_place',
+        'purchase_place_url',
+        'upc',
+        'case_type',
+        'srp',
+        'srp_currency',
+        'count_as',
         'received_as_gift',
         'gift_from',
+        'media_company',
         'condition',
+        'original_title',
+        'countries',
+        'release_date',
+        'notes',
+        'profiler_details',
         'created_at',
         'updated_at',
     ];
@@ -68,7 +80,11 @@ class Movie extends Model
         'in_collection' => 'boolean',
         'purchase_date' => 'date',
         'purchase_price' => 'decimal:2',
+        'srp' => 'decimal:2',
+        'count_as' => 'integer',
         'received_as_gift' => 'boolean',
+        'release_date' => 'date',
+        'profiler_details' => 'array',
     ];
 
     /**
@@ -112,6 +128,13 @@ class Movie extends Model
     {
         return $this->belongsToMany(Actor::class, 'film_actor', 'film_id', 'actor_id')
             ->withPivot(['role', 'is_main_role', 'sort_order']);
+    }
+
+    public function studios()
+    {
+        return $this->belongsToMany(Studio::class, 'movie_studio')
+            ->withPivot('sort_order')
+            ->orderBy('movie_studio.sort_order');
     }
 
     public function seasons()
@@ -213,19 +236,62 @@ class Movie extends Model
             ->withPivot('added_at');
     }
 
-    /** Waehrungen, die das Formular anbietet; der Import uebernimmt auch andere Codes. */
+    /**
+     * Alle Waehrungen, die DVD Profiler standardmaessig kennt (ISO-Code =>
+     * Name), haeufige zuerst. Das Formular bietet sie an; der Import
+     * uebernimmt auch andere dreistellige Codes.
+     */
+    public const CURRENCY_NAMES = [
+        'EUR' => 'Euro', 'USD' => 'US-Dollar', 'GBP' => 'Britisches Pfund', 'CHF' => 'Schweizer Franken',
+        'JPY' => 'Yen', 'ARS' => 'Argentinischer Peso', 'AUD' => 'Australischer Dollar', 'BRL' => 'Real',
+        'BTC' => 'Bitcoin', 'CAD' => 'Kanadischer Dollar', 'CLP' => 'Chilenischer Peso', 'CNY' => 'Renminbi',
+        'CZK' => 'Tschechische Krone', 'DKK' => 'Dänische Krone', 'EEK' => 'Estnische Krone',
+        'HKD' => 'Hongkong-Dollar', 'HUF' => 'Forint', 'IDR' => 'Rupiah', 'ILS' => 'Schekel',
+        'INR' => 'Indische Rupie', 'ISK' => 'Isländische Krone', 'KRW' => 'Won', 'MXN' => 'Mexikanischer Peso',
+        'MYR' => 'Ringgit', 'NOK' => 'Norwegische Krone', 'NZD' => 'Neuseeland-Dollar', 'PHP' => 'Philippinischer Peso',
+        'PLN' => 'Złoty', 'RON' => 'Rumänischer Leu', 'RUB' => 'Rubel', 'SEK' => 'Schwedische Krone',
+        'SGD' => 'Singapur-Dollar', 'SKK' => 'Slowakische Krone', 'THB' => 'Baht', 'TRL' => 'Türkische Lira (alt)',
+        'TWD' => 'Taiwan-Dollar', 'VND' => 'Dong', 'ZAR' => 'Rand',
+    ];
+
+    /** Eindeutige Waehrungszeichen; alle anderen Waehrungen zeigen ihren Code ("29,99 CAD"). */
     public const CURRENCIES = ['EUR' => '€', 'USD' => '$', 'GBP' => '£', 'CHF' => 'CHF', 'JPY' => '¥'];
+
+    /** Waehrungen ohne Nachkommastellen in der Anzeige ("1.500 ¥" statt "1.500,00 ¥"). */
+    private const ZERO_DECIMALS = ['JPY', 'KRW', 'VND', 'IDR', 'CLP', 'ISK', 'TRL'];
 
     /** Kaufpreis mit Waehrungszeichen, z.B. "19,99 €" oder "24,99 $"; ohne Preis null. */
     public function formattedPurchasePrice(): ?string
     {
-        if ($this->purchase_price === null) {
+        return self::formatMoney($this->purchase_price, $this->purchase_currency);
+    }
+
+    /** Unverbindliche Preisempfehlung (DVD Profiler: SRP), formatiert wie der Kaufpreis. */
+    public function formattedSrp(): ?string
+    {
+        return self::formatMoney($this->srp, $this->srp_currency);
+    }
+
+    /** Betrag mit Waehrungszeichen; ohne Waehrung gilt Euro, ohne Betrag null. */
+    public static function formatMoney($amount, ?string $currency): ?string
+    {
+        if ($amount === null) {
             return null;
         }
 
-        $code = $this->purchase_currency ?: 'EUR';
+        $code = $currency ?: 'EUR';
 
-        return number_format((float) $this->purchase_price, 2, ',', '.').' '.(self::CURRENCIES[$code] ?? $code);
+        $decimals = in_array($code, self::ZERO_DECIMALS, true) ? 0 : 2;
+
+        return number_format((float) $amount, $decimals, ',', '.').' '.(self::CURRENCIES[$code] ?? $code);
+    }
+
+    /** Website des Kauforts nur, wenn es eine http(s)-Adresse ist (kein javascript: o.ae.). */
+    public function purchasePlaceLink(): ?string
+    {
+        $url = trim((string) $this->purchase_place_url);
+
+        return preg_match('#^https?://[^\s]+$#i', $url) ? $url : null;
     }
 
     public function getCoverUrlAttribute()

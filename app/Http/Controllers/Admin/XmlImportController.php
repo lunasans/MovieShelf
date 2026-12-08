@@ -7,6 +7,8 @@ use App\Models\Actor;
 use App\Models\ExternalMovie;
 use App\Models\Movie;
 use App\Models\MovieList;
+use App\Models\Studio;
+use App\Services\DvdProfiler\DetailsParser;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -270,15 +272,31 @@ class XmlImportController extends Controller
             $result = $movie ? 'linked' : 'imported';
         }
 
+        $parser = new DetailsParser;
+        $genres = $this->names($dvd->Genres->Genre ?? null);
+        $released = $this->text($dvd->Released ?? null);
+
         $descriptive = [
             'title' => $title,
             'year' => $year,
-            'genre' => trim((string) ($dvd->Genres->Genre[0] ?? '')),
+            // Alle Genres, mit Komma getrennt - wie beim TMDb-Import
+            'genre' => $genres ? Str::limit(implode(', ', $genres), 255, '') : '',
+            'original_title' => ($ot = $this->text($dvd->OriginalTitle ?? null)) !== null && $ot !== $title ? Str::limit($ot, 255, '') : null,
+            'countries' => $parser->countries($dvd),
+            'director' => $parser->director($dvd),
             'runtime' => (int) $dvd->RunningTime ?: null,
             'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
             'overview' => trim((string) ($dvd->Overview ?? '')),
             'cover_id' => $profilerId,
         ];
+
+        // Fehlen Originaltitel, Laender oder Regie im Export, bleiben von Hand
+        // gepflegte Werte stehen.
+        foreach (['original_title', 'countries', 'director'] as $key) {
+            if ($descriptive[$key] === null) {
+                unset($descriptive[$key]);
+            }
+        }
 
         // Filme mit TMDb-Anbindung haben dort meist bessere Beschreibung und
         // Cover. Bei ihnen fuellt der Import nur leere Felder.
@@ -310,7 +328,9 @@ class XmlImportController extends Controller
 
         // Physische Sammlungsdaten: nur uebernehmen, was im Export steht, damit
         // ein Re-Import keine in MovieShelf gepflegten Werte leert.
-        [$price, $currency] = $this->purchasePrice($dvd);
+        [$price, $currency] = $this->money($dvd->PurchaseInfo->PurchasePrice ?? null);
+        [$srp, $srpCurrency] = $this->money($dvd->SRP ?? null);
+        $countAs = $this->text($dvd->CountAs ?? null);
         $physical = [
             'tag' => $this->mediaTag($dvd),
             // DVD Profiler nennt die Edition "DistTrait".
@@ -321,9 +341,34 @@ class XmlImportController extends Controller
             'purchase_price' => $price,
             'purchase_currency' => $currency,
             'purchase_place' => ($p = $this->text($dvd->PurchaseInfo->PurchasePlace ?? null)) !== null ? Str::limit($p, 120, '') : null,
+            'purchase_place_url' => $this->url($dvd->PurchaseInfo->PurchasePlaceWebsite ?? null),
+            'upc' => ($upc = $this->text($dvd->UPC ?? null)) !== null ? Str::limit($upc, 32, '') : null,
+            // Huelle, z.B. "Steelbook", "Keep Case", "Digipak"
+            'case_type' => ($c = $this->text($dvd->CaseType ?? null)) !== null ? Str::limit($c, 60, '') : null,
+            'srp' => $srp,
+            'srp_currency' => $srpCurrency,
+            // "Zaehlt als": eine Box kann z.B. als 3 Titel zaehlen
+            'count_as' => $countAs !== null && ctype_digit($countAs) && (int) $countAs >= 1 ? min((int) $countAs, 999) : null,
+            // Label der Disc, z.B. "Paramount Home Entertainment"
+            'media_company' => ($mc = $this->names($dvd->MediaCompanies->MediaCompany ?? null)) ? Str::limit(implode(', ', $mc), 190, '') : null,
+            // Erscheinungsdatum dieser Ausgabe (nicht Kinostart)
+            'release_date' => $released !== null && preg_match('/^\d{4}-\d{2}-\d{2}/', $released) ? substr($released, 0, 10) : null,
         ];
         $data += array_filter($physical, fn ($v) => $v !== null);
         $data += $this->gift($dvd);
+
+        // Notizen: ein leerer <Notes/>-Block leert sie, ein fehlender laesst sie stehen.
+        if (isset($dvd->Notes)) {
+            $data['notes'] = $parser->notes($dvd);
+        }
+
+        // Bild/Ton, Extras, Discs, Crew, Bewertung, Tags, Ereignisse, Verleih,
+        // Links: nur die Bloecke ersetzen, die im Export stehen.
+        $details = $parser->parse($dvd);
+        if ($details !== []) {
+            $merged = array_merge($movie?->profiler_details ?? [], $details);
+            $data['profiler_details'] = array_filter($merged, fn ($v) => $v !== null) ?: null;
+        }
 
         if ($movie) {
             $movie->fill($data)->save();
@@ -341,6 +386,13 @@ class XmlImportController extends Controller
         // nicht aus TMDb stammt - TMDb-Besetzungen bleiben erhalten.
         if (! $movie->tmdb_id || ! $movie->actors()->exists()) {
             $this->syncActors($movie, $dvd);
+        }
+
+        // Studios nach derselben Regel: TMDb-Angaben bleiben, ein leerer
+        // <Studios>-Block leert keine vorhandenen.
+        $studios = $this->names($dvd->Studios->Studio ?? null);
+        if ($studios && (! $movie->tmdb_id || ! $movie->studios()->exists())) {
+            Studio::syncFor($movie, $studios);
         }
 
         // Stand der Titel frueher auf der Wunschliste und ist jetzt gekauft,
@@ -402,11 +454,13 @@ class XmlImportController extends Controller
         $data = [
             'title' => $title,
             'year' => (int) $dvd->ProductionYear ?: null,
-            'genre' => $this->text($dvd->Genres->Genre[0] ?? null),
+            'genre' => ($g = $this->names($dvd->Genres->Genre ?? null)) ? Str::limit(implode(', ', $g), 255, '') : null,
             'runtime' => (int) $dvd->RunningTime ?: null,
             'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
             'overview' => $this->text($dvd->Overview ?? null),
             'collection_type' => 'Film',
+            // DVD Profiler: 1 (hoechste) bis 5; 0 oder leer = keine Prioritaet
+            'wish_priority' => ($wp = $this->text($dvd->WishPriority ?? null)) !== null && ctype_digit($wp) && (int) $wp >= 1 && (int) $wp <= 5 ? (int) $wp : null,
         ];
 
         $external = ExternalMovie::firstOrNew(['user_id' => $userId, 'cover_id' => $originalId]);
@@ -435,6 +489,27 @@ class XmlImportController extends Controller
 
         DB::table('list_items')->where('item_type', 'external')->whereIn('item_id', $ids)->delete();
         ExternalMovie::whereIn('id', $ids)->delete();
+    }
+
+    /**
+     * Texte wiederholter Elemente (z.B. <Studio>), leere entfernt.
+     *
+     * @return list<string>
+     */
+    private function names($nodes): array
+    {
+        if ($nodes === null) {
+            return [];
+        }
+
+        $names = [];
+        foreach ($nodes as $node) {
+            if (($t = $this->text($node)) !== null) {
+                $names[] = $t;
+            }
+        }
+
+        return array_values(array_unique($names));
     }
 
     private function text($value): ?string
@@ -524,16 +599,23 @@ class XmlImportController extends Controller
         return $date && preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? substr($date, 0, 10) : null;
     }
 
+    /** Website nur als http(s)-Adresse; alles andere (z.B. javascript:) wird verworfen. */
+    private function url($node): ?string
+    {
+        $url = $this->text($node);
+
+        return $url !== null && strlen($url) <= 255 && preg_match('#^https?://[^\s]+$#i', $url) ? $url : null;
+    }
+
     /**
-     * Kaufpreis samt Waehrung aus PurchaseInfo/PurchasePrice. Die Waehrung steht
-     * im Attribut DenominationType (EUR, USD, ...); fehlt sie, gilt Euro.
-     * Ohne verwertbaren Preis (leer, 0) bleibt beides null.
+     * Betrag samt Waehrung aus einem Preis-Element (PurchaseInfo/PurchasePrice,
+     * SRP). Die Waehrung steht im Attribut DenominationType (EUR, USD, ...);
+     * fehlt sie, gilt Euro. Ohne verwertbaren Betrag (leer, 0) bleibt beides null.
      *
      * @return array{0: ?float, 1: ?string}
      */
-    private function purchasePrice($dvd): array
+    private function money($node): array
     {
-        $node = $dvd->PurchaseInfo->PurchasePrice ?? null;
         $price = $node !== null ? $this->text($node) : null;
 
         if ($price === null || ! is_numeric($price) || (float) $price <= 0) {
@@ -541,9 +623,38 @@ class XmlImportController extends Controller
         }
 
         $currency = strtoupper(trim((string) $node['DenominationType']));
+        // Fuer Bitcoin sind zwei Codes ueblich; gespeichert wird einer.
+        if ($currency === 'XBT') {
+            $currency = 'BTC';
+        }
+        if (! preg_match('/^[A-Z]{3}$/', $currency)) {
+            // Ohne Code hilft die Beschreibung, z.B. "Europe (Euro)".
+            $currency = self::PROFILER_CURRENCIES[strtolower(trim((string) $node['DenominationDesc']))] ?? 'EUR';
+        }
 
-        return [round((float) $price, 2), preg_match('/^[A-Z]{3}$/', $currency) ? $currency : 'EUR'];
+        // Gespeichert werden zwei Nachkommastellen. Was dabei auf 0 faellt
+        // (z.B. 0,0004 BTC), wird nicht als "0,00" uebernommen.
+        $amount = round((float) $price, 2);
+
+        return $amount > 0 ? [$amount, $currency] : [null, null];
     }
+
+    /** DenominationDesc der Standardwaehrungen von DVD Profiler => ISO-Code */
+    private const PROFILER_CURRENCIES = [
+        'argentina (peso)' => 'ARS', 'australia (dollar)' => 'AUD', 'bitcoin' => 'BTC', 'brazil (real)' => 'BRL',
+        'canada (dollar)' => 'CAD', 'chile (peso)' => 'CLP', 'china (renminbi)' => 'CNY',
+        'czech republic (koruna)' => 'CZK', 'denmark (krone)' => 'DKK', 'estonia (kroon)' => 'EEK',
+        'europe (euro)' => 'EUR', 'great britain (pound)' => 'GBP', 'hong kong (dollar)' => 'HKD',
+        'hungary (forint)' => 'HUF', 'iceland (krona)' => 'ISK', 'india (rupee)' => 'INR',
+        'indonesia (rupiah)' => 'IDR', 'israel (shekel)' => 'ILS', 'japan (yen)' => 'JPY',
+        'malaysia (ringgit)' => 'MYR', 'mexico (new peso)' => 'MXN', 'new zealand (dollar)' => 'NZD',
+        'norway (krone)' => 'NOK', 'philippines (peso)' => 'PHP', 'poland (zloty)' => 'PLN',
+        'romania (new leu)' => 'RON', 'russia (rouble)' => 'RUB', 'singapore (dollar)' => 'SGD',
+        'slovakia (koruna)' => 'SKK', 'south africa (rand)' => 'ZAR', 'south korea (won)' => 'KRW',
+        'sweden (krona)' => 'SEK', 'switzerland (franc)' => 'CHF', 'taiwan (dollar)' => 'TWD',
+        'thailand (baht)' => 'THB', 'turkey (1 million lira)' => 'TRL', 'united states (dollar)' => 'USD',
+        'vietnam (dong)' => 'VND',
+    ];
 
     private function syncActors(Movie $movie, $dvd)
     {

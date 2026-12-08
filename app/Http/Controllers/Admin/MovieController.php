@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Actor;
 use App\Models\Movie;
+use App\Models\Studio;
 use App\Services\TmdbService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -112,8 +113,20 @@ class MovieController extends Controller
             'purchase_price' => 'nullable|numeric|min:0|max:999999',
             'purchase_currency' => 'nullable|string|regex:/^[A-Z]{3}$/',
             'purchase_place' => 'nullable|string|max:120',
+            'purchase_place_url' => ['nullable', 'string', 'max:255', 'regex:#^https?://\S+$#i'],
+            'upc' => 'nullable|string|max:32',
+            'case_type' => 'nullable|string|max:60',
+            'srp' => 'nullable|numeric|min:0|max:999999',
+            'srp_currency' => 'nullable|string|regex:/^[A-Z]{3}$/',
+            'count_as' => 'nullable|integer|min:1|max:999',
             'received_as_gift' => 'nullable|boolean',
             'gift_from' => 'nullable|string|max:120',
+            'media_company' => 'nullable|string|max:190',
+            'original_title' => 'nullable|string|max:255',
+            'countries' => 'nullable|string|max:190',
+            'release_date' => 'nullable|date',
+            'notes' => 'nullable|string|max:10000',
+            'studios' => 'nullable|string|max:2000',
             'condition' => 'nullable|in:new,like_new,good,acceptable,damaged',
             'cover_id' => 'nullable|string',
             'backdrop_id' => 'nullable|string',
@@ -148,6 +161,12 @@ class MovieController extends Controller
         if (array_key_exists('received_as_gift', $validated) && ! $validated['received_as_gift']) {
             $validated['gift_from'] = null;
         }
+        // Studios kommen als kommagetrennter Text; nur synchronisieren, wenn
+        // das Feld mitgeschickt wurde.
+        if ($request->has('studios')) {
+            Studio::syncFor($movie, explode(',', (string) ($validated['studios'] ?? '')));
+        }
+        unset($validated['studios']);
 
         $movie->update($validated);
         $this->logMovieActivity($movie, 'MOVIE_UPDATE');

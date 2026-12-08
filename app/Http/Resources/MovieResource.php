@@ -37,9 +37,25 @@ class MovieResource extends JsonResource
             'purchase_price' => $this->purchase_price !== null ? (float) $this->purchase_price : null,
             'purchase_currency' => $this->purchase_price !== null ? ($this->purchase_currency ?: 'EUR') : null,
             'purchase_place' => $this->purchase_place,
+            'purchase_place_url' => $this->purchase_place_url,
+            'upc' => $this->upc,
+            'case_type' => $this->case_type,
+            'srp' => $this->srp !== null ? (float) $this->srp : null,
+            'srp_currency' => $this->srp !== null ? ($this->srp_currency ?: 'EUR') : null,
+            'count_as' => $this->count_as,
             // Der Name nennt eine Privatperson: nur fuer angemeldete Clients.
             'received_as_gift' => $this->when(auth()->check(), fn () => (bool) $this->received_as_gift),
             'gift_from' => $this->when(auth()->check(), fn () => $this->gift_from),
+            'media_company' => $this->media_company,
+            'original_title' => $this->original_title,
+            'countries' => $this->countries,
+            'release_date' => $this->release_date?->format('Y-m-d'),
+            'notes' => $this->when(auth()->check(), fn () => $this->notes),
+            // Verleih und Ereignisse nennen Privatpersonen: nur angemeldet.
+            'profiler_details' => $this->profiler_details
+                ? (auth()->check() ? $this->profiler_details : array_diff_key($this->profiler_details, array_flip(['loan', 'events'])))
+                : null,
+            'studios' => $this->whenLoaded('studios', fn () => $this->studios->pluck('name')->values()),
             'condition' => $this->condition,
             'view_count' => $this->view_count,
             // Bei einem Boxset aus den Teilen abgeleitet (siehe Movie::isWatchedBy).
