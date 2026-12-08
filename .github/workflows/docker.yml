@@ -128,6 +128,10 @@ jobs:
           # Ohne pull naehme der woechentliche Lauf das alte Basis-Image aus
           # dem Cache und saehe neue Sicherheitspatches nie.
           pull: true
+          # pull allein reicht nicht: bleibt das Basis-Image gleich, kaeme die
+          # Schicht mit "apk upgrade" aus dem Cache und neue Alpine-Patches
+          # fehlten. Der Wochenlauf baut die Runtime-Stufe deshalb ohne Cache.
+          no-cache-filters: ${{ github.event_name == 'schedule' && 'runtime' || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           load: ${{ !startsWith(github.ref, 'refs/tags/') && github.event_name != 'schedule' }}
