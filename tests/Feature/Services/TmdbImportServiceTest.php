@@ -97,6 +97,23 @@ class TmdbImportServiceTest extends TestCase
         Storage::disk('public')->assertExists($movie->backdrop_id);
     }
 
+    public function test_import_movie_takes_studios_from_production_companies()
+    {
+        $base = ['title' => 'Inception', 'release_date' => '2010-07-16', 'genres' => [], 'credits' => ['cast' => []]];
+
+        $this->tmdbMock->shouldReceive('getMovieDetails')->with(27205)->andReturn(
+            $base + ['production_companies' => [['id' => 923, 'name' => 'Legendary Pictures'], ['id' => 9996, 'name' => 'Syncopy']]],
+            $base + ['production_companies' => []],
+        );
+
+        $movie = $this->service->importMovie(27205);
+        $this->assertSame(['Legendary Pictures', 'Syncopy'], $movie->studios()->pluck('name')->all());
+
+        // Liefert TMDb spaeter keine Studios, bleiben die vorhandenen stehen
+        $movie = $this->service->importMovie(27205);
+        $this->assertSame(['Legendary Pictures', 'Syncopy'], $movie->studios()->pluck('name')->all());
+    }
+
     public function test_import_tv_success()
     {
         $tmdbId = 456;

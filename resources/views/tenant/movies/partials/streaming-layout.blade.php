@@ -99,11 +99,11 @@
 
         {{-- Advanced Filter Bar --}}
         @php
-            $hasActiveFilters = request()->hasAny(['genre','year_from','year_to','rating_min','runtime_max']);
+            $hasActiveFilters = request()->hasAny(['genre','studio','year_from','year_to','rating_min','runtime_max']);
         @endphp
         <div class="px-4 sm:px-12 md:px-20 mt-6">
             <form action="{{ route('dashboard') }}" method="GET"
-                  class="glass border {{ $hasActiveFilters ? 'border-rose-500/30' : 'border-white/10' }} no-spinner rounded-2xl p-4 sm:p-5 w-full grid grid-cols-2 lg:grid-cols-[auto_repeat(4,minmax(0,1fr))_auto] gap-3 sm:gap-4 items-end">
+                  class="glass border {{ $hasActiveFilters ? 'border-rose-500/30' : 'border-white/10' }} no-spinner rounded-2xl p-4 sm:p-5 w-full grid grid-cols-2 {{ ($studios ?? collect())->isNotEmpty() ? 'lg:grid-cols-[auto_repeat(5,minmax(0,1fr))_auto]' : 'lg:grid-cols-[auto_repeat(4,minmax(0,1fr))_auto]' }} gap-3 sm:gap-4 items-end">
                 <input type="hidden" name="q" value="{{ request('q') }}">
                 <input type="hidden" name="type" value="{{ request('type') }}">
                 <input type="hidden" name="media" value="{{ request('media') }}">
@@ -122,6 +122,8 @@
                         @endforeach
                     </select>
                 </div>
+
+                @include('tenant.movies.partials.filter-studio')
 
                 <div style="display:flex;flex-direction:column;gap:0.375rem;">
                     <label class="text-[9px] font-black text-white/30 uppercase tracking-widest px-1">Jahr</label>

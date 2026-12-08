@@ -250,6 +250,23 @@
                                class="mt-3 w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                         @error('gift_from') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
+
+                    <div class="md:col-span-2">
+                        <label for="studios" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Studios</label>
+                        <input type="text" name="studios" id="studios" placeholder="z.B. Paramount Pictures, Golar Productions" maxlength="2000"
+                               value="{{ old('studios', $movie->studios->pluck('name')->join(', ')) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        <p class="text-white/30 text-[10px] mt-2 px-1">Mehrere Studios mit Komma trennen.</p>
+                        @error('studios') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="media_company" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Label</label>
+                        <input type="text" name="media_company" id="media_company" placeholder="z.B. Paramount Home Entertainment" maxlength="190"
+                               value="{{ old('media_company', $movie->media_company) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('media_company') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
 

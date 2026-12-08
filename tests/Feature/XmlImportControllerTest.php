@@ -122,6 +122,35 @@ class XmlImportControllerTest extends TestCase
         $this->assertSame('2015-03-12', Movie::find(7)->purchase_date->format('Y-m-d'));
     }
 
+    public function test_import_maps_studios_and_label()
+    {
+        Storage::fake('local');
+
+        $inner = '<Studios><Studio>Paramount Pictures</Studio><Studio>Golar Productions</Studio><Studio>Impact Pictures</Studio></Studios>
+            <MediaCompanies><MediaCompany>Paramount Home Entertainment</MediaCompany></MediaCompanies>';
+        $this->upload('<Collection>'.$this->dvd(12, 'Event Horizon', $inner).'</Collection>')->assertSessionHas('success');
+
+        $movie = Movie::find(12);
+        $this->assertSame(['Paramount Pictures', 'Golar Productions', 'Impact Pictures'], $movie->studios->pluck('name')->all());
+        $this->assertSame('Paramount Home Entertainment', $movie->media_company);
+
+        // Ein Re-Import ohne Studios leert die vorhandenen nicht
+        $this->upload('<Collection>'.$this->dvd(12, 'Event Horizon').'</Collection>');
+        $this->assertCount(3, $movie->fresh()->studios);
+    }
+
+    public function test_import_keeps_tmdb_studios_when_linking()
+    {
+        Storage::fake('local');
+        $existing = Movie::factory()->create(['title' => 'Inception', 'year' => 2010, 'tmdb_id' => 27205, 'user_id' => $this->admin->id]);
+        \App\Models\Studio::syncFor($existing, ['Legendary Pictures', 'Syncopy']);
+
+        $inner = '<ProductionYear>2010</ProductionYear><Studios><Studio>Warner Bros.</Studio></Studios>';
+        $this->upload('<Collection>'.$this->dvd(13, 'Inception', $inner).'</Collection>');
+
+        $this->assertSame(['Legendary Pictures', 'Syncopy'], $existing->fresh()->studios->pluck('name')->all());
+    }
+
     public function test_import_keeps_currency_of_purchase_price()
     {
         Storage::fake('local');

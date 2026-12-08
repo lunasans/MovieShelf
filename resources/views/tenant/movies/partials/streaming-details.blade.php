@@ -251,6 +251,25 @@
                          </div>
                          @endif
 
+                         @if($movie->studios->isNotEmpty())
+                         <div class="col-span-2">
+                            <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-2">{{ __('Studios') }}</p>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($movie->studios as $studio)
+                                    <a href="{{ route('dashboard', ['studio' => $studio->name]) }}"
+                                       class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 hover:border-rose-500/50 hover:text-rose-400 text-white text-xs font-bold transition-colors">{{ $studio->name }}</a>
+                                @endforeach
+                            </div>
+                         </div>
+                         @endif
+
+                         @if($movie->media_company)
+                         <div>
+                            <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-1">{{ __('Label') }}</p>
+                            <p class="text-white font-bold">{{ $movie->media_company }}</p>
+                         </div>
+                         @endif
+
                          <div>
                             <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-1">{{ __('Added') }}</p>
                             <p class="text-white font-bold">{{ $movie->created_at->format('d.m.Y') }}</p>

@@ -23,7 +23,7 @@ class MovieController extends Controller
 
         $query = Movie::query()->where('is_deleted', false)->where('in_collection', true);
 
-        $hasFilters = $request->hasAny(['q', 'type', 'genre', 'year_from', 'year_to', 'rating_min', 'runtime_max']);
+        $hasFilters = $request->hasAny(['q', 'type', 'genre', 'studio', 'year_from', 'year_to', 'rating_min', 'runtime_max']);
         if (! $hasFilters) {
             $query->whereNull('boxset_parent');
         }
@@ -56,6 +56,10 @@ class MovieController extends Controller
             $query->where('genre', 'like', '%' . $request->genre . '%');
         }
 
+        if ($request->filled('studio')) {
+            $query->whereHas('studios', fn ($s) => $s->where('name', $request->studio));
+        }
+
         if ($request->filled('year_from')) {
             $query->where('year', '>=', (int) $request->year_from);
         }
@@ -79,6 +83,10 @@ class MovieController extends Controller
         $genres = Movie::where('is_deleted', false)->where('in_collection', true)->whereNotNull('genre')->pluck('genre')
             ->flatMap(fn($g) => array_map('trim', explode(',', $g)))
             ->filter()->unique()->sort()->values();
+
+        // Nur Studios, die in der sichtbaren Sammlung vorkommen
+        $studios = \App\Models\Studio::whereHas('movies', fn ($m) => $m->where('is_deleted', false)->where('in_collection', true))
+            ->orderBy('name')->pluck('name');
 
         $latestCount = (int) Setting::where('key', 'latest_films_count')->value('value') ?: 15;
         $latestMovies = Movie::where('is_deleted', false)->where('in_collection', true)->whereNull('boxset_parent')->withCount('boxsetChildren')->orderBy('created_at', 'desc')->limit($latestCount)->get();
@@ -163,6 +171,7 @@ class MovieController extends Controller
             'movies',
             'collectionTypes',
             'genres',
+            'studios',
             'latestMovies',
             'defaultViewMode',
             'genreRows',
@@ -180,7 +189,7 @@ class MovieController extends Controller
         // direkt eingegebenen Link.
         abort_if($movie->is_deleted, 404);
 
-        $movie->load(['actors', 'boxsetChildren', 'parentBoxset', 'seasons.episodes']);
+        $movie->load(['actors', 'studios', 'boxsetChildren', 'parentBoxset', 'seasons.episodes']);
         $similarMovies = $this->similarMovies($movie);
         $layoutMode = auth()->check()
             ? auth()->user()->layout
@@ -196,7 +205,7 @@ class MovieController extends Controller
         // direkt eingegebenen Link.
         abort_if($movie->is_deleted, 404);
 
-        $movie->load(['actors', 'boxsetChildren', 'parentBoxset', 'seasons.episodes']);
+        $movie->load(['actors', 'studios', 'boxsetChildren', 'parentBoxset', 'seasons.episodes']);
 
         $similarMovies = $this->similarMovies($movie);
 
@@ -280,6 +289,10 @@ class MovieController extends Controller
 
         if ($request->filled('genre')) {
             $query->where('genre', 'like', '%' . $request->genre . '%');
+        }
+
+        if ($request->filled('studio')) {
+            $query->whereHas('studios', fn ($s) => $s->where('name', $request->studio));
         }
 
         if ($request->filled('year_from')) {

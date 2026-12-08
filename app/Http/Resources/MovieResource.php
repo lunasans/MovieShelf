@@ -40,6 +40,8 @@ class MovieResource extends JsonResource
             // Der Name nennt eine Privatperson: nur fuer angemeldete Clients.
             'received_as_gift' => $this->when(auth()->check(), fn () => (bool) $this->received_as_gift),
             'gift_from' => $this->when(auth()->check(), fn () => $this->gift_from),
+            'media_company' => $this->media_company,
+            'studios' => $this->whenLoaded('studios', fn () => $this->studios->pluck('name')->values()),
             'condition' => $this->condition,
             'view_count' => $this->view_count,
             // Bei einem Boxset aus den Teilen abgeleitet (siehe Movie::isWatchedBy).
