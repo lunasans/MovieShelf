@@ -56,12 +56,6 @@ php artisan app:create-user
 php artisan app:update-password
 ```
 
-### V1 Datenmigration
-Importiert Daten aus einer MovieShelf v1.5 Datenbank.
-```bash
-php artisan app:migrate-v1
-```
-
 ---
 
 ## 🧹 Wartung & Problembehebung

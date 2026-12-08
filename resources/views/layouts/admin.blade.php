@@ -195,12 +195,6 @@
                     <a href="{{ route('admin.bot.index') }}"
                         class="flex items-center gap-3 px-6 py-3.5 rounded-xl transition-all sidebar-link {{ request()->routeIs('admin.bot.*') ? 'sidebar-link-active' : 'text-gray-400' }}">
                         <i class="bi bi-robot"></i> <span class="font-bold text-sm">Actor Bot</span> </a>
-                    @if (\App\Models\Setting::get('migration_enabled', '1') == '1')
-                        <a href="{{ route('admin.migration.index') }}"
-                            class="flex items-center gap-3 px-6 py-3.5 rounded-xl transition-all sidebar-link {{ request()->routeIs('admin.migration.index') ? 'sidebar-link-active' : 'text-gray-400' }}">
-                            <i class="bi bi-database-fill-up"></i> <span class="font-bold text-sm">Daten Migration</span>
-                        </a>
-                        @endif
                         @if(Route::has('admin.settings.index'))
                         <a href="{{ route('admin.settings.index') }}"
                             class="flex items-center gap-3 px-6 py-3.5 rounded-xl transition-all sidebar-link {{ request()->routeIs('admin.settings.*') ? 'sidebar-link-active' : 'text-gray-400' }}">

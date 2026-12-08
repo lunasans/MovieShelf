@@ -81,7 +81,6 @@ class ComprehensiveRouteTest extends TestCase
             'admin.users.index',
             'admin.users.create',
             'admin.update.index',
-            'admin.migration.index',
             'admin.stats.index',
         ];
 

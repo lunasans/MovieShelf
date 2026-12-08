@@ -214,10 +214,6 @@ Route::middleware('auth')->group(function () use ($profilePath) {
         Route::get('bot/status', [\App\Http\Controllers\Admin\BotController::class, 'status'])->name('bot.status');
         Route::get('bot/{botRun}/logs', [\App\Http\Controllers\Admin\BotController::class, 'logs'])->name('bot.logs');
 
-        // Migration v1 -> v2
-        Route::get('migration', [\App\Http\Controllers\Admin\MigrationController::class, 'index'])->name('migration.index');
-        Route::post('migration/run', [\App\Http\Controllers\Admin\MigrationController::class, 'run'])->name('migration.run');
-
         // Statistics
         Route::get('stats', [\App\Http\Controllers\Admin\StatsController::class, 'index'])->name('stats.index');
     });
