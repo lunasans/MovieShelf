@@ -5,6 +5,13 @@
 @section('lead', __('Welcome back! Please log in.'))
 
 @section('content')
+    @if ($registrationOpen ?? false)
+        <div class="notice notice-success">
+            <p>{{ __('No account exists yet.') }}</p>
+            <p><a href="{{ route('register') }}">{{ __('Create the first account (administrator)') }}</a></p>
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
 

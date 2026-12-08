@@ -25,7 +25,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(Request $request): View
     {
-        return view($this->authView($request, 'login'));
+        // Auf einer frischen Instanz gibt es noch keinen Account - dann muss die
+        // Login-Seite zur Registrierung des ersten Admins fuehren, sonst findet
+        // man /register nicht. Danach schliesst sich die Registrierung selbst.
+        $registrationOpen = Route::has('register') && ! RegisteredUserController::isClosed();
+
+        return view($this->authView($request, 'login'), compact('registrationOpen'));
     }
 
     /**
