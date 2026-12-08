@@ -186,7 +186,7 @@ class MovieControllerTest extends TestCase
             $this->user->update(['layout' => $layout]);
             $this->actingAs($this->user)->get(route('movies.show', $movie))
                 ->assertOk()
-                ->assertSee('Geschenk von Erika Musterfrau');
+                ->assertSeeInOrder(['Geschenk von', 'Erika Musterfrau']);
 
             Setting::set('default_guest_layout', $layout);
             auth()->logout();
@@ -222,7 +222,7 @@ class MovieControllerTest extends TestCase
                 ->assertSee('UVP 24,99 €')
                 ->assertSee('Steelbook')
                 ->assertSee('4-012345-678901')
-                ->assertSee('Zählt als 2')
+                ->assertSeeInOrder(['Zählt als', '2 Titel'])
                 ->assertSee('href="https://amazon.de"', false);
         }
     }
