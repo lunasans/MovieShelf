@@ -125,7 +125,7 @@
      ">
     {{-- Fullscreen Backdrop --}}
     <div class="fixed inset-0 z-0">
-        <img src="{{ $movie->backdrop_url ?: $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover opacity-60">
+        <img src="{{ $movie->backdrop_url ?: $movie->cover_url }}" alt="" class="w-full h-full object-cover opacity-60">
         <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-(--ms-base)/60 to-(--ms-base)/30"></div>
         <div class="absolute inset-0 bg-gradient-to-r from-(--ms-base) via-transparent to-transparent"></div>
     </div>
@@ -150,13 +150,13 @@
                     <span class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">{{ $movie->collection_type }}</span>
                     @if($movie->rating)
                         <span class="bg-yellow-500/20 text-yellow-500 border border-yellow-500/30 text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest">
-                            <i class="bi bi-star-fill mr-1"></i> {{ $movie->rating }}/10
+                            <i class="bi bi-star-fill mr-1"></i> {{ number_format((float) $movie->rating, 1, ',', '') }}/10
                         </span>
                     @endif
                     @php
                         $runtime = $movie->runtime ?: ($movie->tmdb_json['runtime'] ?? ($movie->tmdb_json['episode_run_time'][0] ?? null));
                     @endphp
-                    <span class="text-white/40 text-xs font-bold">{{ $movie->year }} • {{ $runtime ?: 'N/A' }} min</span>
+                    <span class="text-white/40 text-xs font-bold">{{ collect([$movie->year, $runtime ? $runtime.' min' : null])->filter()->join(' • ') }}</span>
                     @if($movie->rating_age !== null && file_exists(public_path('img/fsk/fsk-' . $movie->rating_age . '.svg')))
                         <img src="{{ asset('img/fsk/fsk-' . $movie->rating_age . '.svg') }}"
                              alt="FSK {{ $movie->rating_age }}"
@@ -216,9 +216,8 @@
                         {{ __('Storyline') }}
                         <div class="h-1 w-12 bg-red-600 rounded-full"></div>
                     </h3>
-                    <div class="text-lg md:text-xl text-white/80 leading-relaxed font-medium prose-movie" style="white-space: pre-wrap !important;">
-                        {!! \App\Services\ShortcodeService::parse($movie->overview) ?: __('No description available for this cinematic piece.') !!}
-                    </div>
+                    {{-- Inhalt ohne Leerraum davor: pre-wrap wuerde die Einrueckung des Templates anzeigen. --}}
+                    <div class="text-lg md:text-xl text-white/80 leading-relaxed font-medium prose-movie" style="white-space: pre-wrap !important;">{!! trim(\App\Services\ShortcodeService::parse($movie->overview)) ?: __('No description available for this cinematic piece.') !!}</div>
                     
                     <div class="mt-12 grid grid-cols-2 md:grid-cols-3 gap-8 border-t border-white/5 pt-8">
                          @php
@@ -251,7 +250,7 @@
                             <p class="text-white font-bold">{{ $genre }}</p>
                          </div>
                          @endif
-                         
+
                          <div>
                             <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-1">{{ __('Added') }}</p>
                             <p class="text-white font-bold">{{ $movie->created_at->format('d.m.Y') }}</p>
@@ -508,21 +507,7 @@
                          </div>
                      </div>
 
-                     {{-- Bonus Details Card --}}
-                     <div class="mt-8 glass p-6 rounded-3xl border border-white/10 flex items-center justify-between">
-                         <div class="text-center flex-1 border-r border-white/5">
-                             <p class="text-[10px] font-black text-white/40 uppercase mb-1">{{ __('Runtime') }}</p>
-                             <p class="text-sm font-black text-white">{{ $movie->runtime ?: 'N/A' }}m</p>
-                         </div>
-                         <div class="text-center flex-1 border-r border-white/5">
-                             <p class="text-[10px] font-black text-white/40 uppercase mb-1">{{ __('TMDB') }}</p>
-                             <p class="text-sm font-black text-white">{{ $movie->rating ? number_format($movie->rating, 1) . '/10' : 'N/A' }}</p>
-                         </div>
-                         <div class="text-center flex-1">
-                             <p class="text-[10px] font-black text-white/40 uppercase mb-1">{{ __('Year') }}</p>
-                             <p class="text-sm font-black text-white">{{ $movie->year ?: 'N/A' }}</p>
-                         </div>
-                     </div>
+                     {{-- Laufzeit und Jahr stehen schon unter dem Titel; die TMDb-Bewertung ebenfalls dort. --}}
 
                  </div>
             </div>
