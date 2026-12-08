@@ -42,7 +42,7 @@
                         <input type="checkbox" name="full_sync" id="full_sync" value="1" form="xml-import-form" class="mt-1 rounded border-white/20 bg-white/5 text-rose-500 focus:ring-rose-500/40">
                         <span>
                             <span class="block text-sm font-black text-white tracking-wide">Vollabgleich</span>
-                            <span class="block text-xs text-white/40 mt-1">Filme, die nicht in der Datei stehen, werden ausgeblendet. Nur aktivieren, wenn die Datei die komplette Sammlung enthält.</span>
+                            <span class="block text-xs text-white/40 mt-1">Filme aus einem früheren DVD-Profiler-Import, die <strong>nicht mehr</strong> in der Datei stehen, werden gesperrt – nicht gelöscht, unter Filme → „Gesperrte anzeigen“ wiederherstellbar. Filme, die du in MovieShelf angelegt hast (z.&nbsp;B. per TMDb), bleiben unberührt. Nur aktivieren, wenn die Datei deine komplette Sammlung enthält.</span>
                         </span>
                     </label>
 
@@ -69,7 +69,7 @@
                             </li>
                             <li class="flex gap-4">
                                 <i class="bi bi-arrow-repeat text-rose-500"></i>
-                                <span>Bestehende Filme (gleiche Sammlungsnummer) werden mit neuen Metadaten überschrieben. Ohne Vollabgleich bleiben alle anderen Filme unverändert.</span>
+                                <span>Bereits importierte Titel werden aktualisiert. Gibt es einen Film mit gleichem Titel und Jahr schon (z.&nbsp;B. aus TMDb), wird er verknüpft statt doppelt angelegt – Beschreibung, Cover und Besetzung aus TMDb bleiben dabei erhalten. Ohne Vollabgleich bleiben alle anderen Filme unverändert.</span>
                             </li>
                         </ul>
                     </div>
