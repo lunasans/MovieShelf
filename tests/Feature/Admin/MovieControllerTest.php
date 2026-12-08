@@ -131,4 +131,25 @@ class MovieControllerTest extends TestCase
 
         $this->assertDatabaseHas('movies', ['id' => $movie->id, 'received_as_gift' => true, 'gift_from' => 'Max Mustermann']);
     }
+
+    public function test_update_saves_purchase_and_ownership_fields_and_rejects_bad_url()
+    {
+        $movie = Movie::factory()->create();
+        $base = ['title' => $movie->title, 'year' => 2000, 'collection_type' => 'Film'];
+
+        $this->actingAs($this->admin)->put(route('admin.movies.update', $movie), $base + [
+            'srp' => '19.99', 'srp_currency' => 'USD', 'case_type' => 'Digipak',
+            'upc' => '012345678905', 'count_as' => '3', 'purchase_place_url' => 'https://shop.example',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('movies', [
+            'id' => $movie->id, 'srp_currency' => 'USD', 'case_type' => 'Digipak',
+            'upc' => '012345678905', 'count_as' => 3, 'purchase_place_url' => 'https://shop.example',
+        ]);
+        $this->assertSame('19,99 $', $movie->fresh()->formattedSrp());
+
+        $this->actingAs($this->admin)->put(route('admin.movies.update', $movie), $base + [
+            'purchase_place_url' => 'javascript:alert(1)',
+        ])->assertSessionHasErrors('purchase_place_url');
+    }
 }

@@ -154,7 +154,8 @@
 
                     @php
                         $conditionLabels = ['new' => 'Neu', 'like_new' => 'Wie neu', 'good' => 'Gut', 'acceptable' => 'Akzeptabel', 'damaged' => 'Beschädigt'];
-                        $hasPhysical = $movie->edition || $movie->region_code || $movie->disc_location || $movie->purchase_date || $movie->purchase_price !== null || $movie->purchase_place || $movie->condition;
+                        $hasPhysical = $movie->edition || $movie->region_code || $movie->disc_location || $movie->purchase_date || $movie->purchase_price !== null || $movie->purchase_place || $movie->condition
+                            || $movie->srp !== null || $movie->case_type || $movie->upc || $movie->count_as > 1;
                         // Geschenk-Angabe nennt eine Privatperson: nur fuer angemeldete Nutzer.
                         $showGift = auth()->check() && $movie->received_as_gift;
                         $hasPhysical = $hasPhysical || $showGift;
@@ -180,7 +181,23 @@
                                 <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-tag-fill text-rose-400"></i>{{ $movie->formattedPurchasePrice() }}</span>
                             @endif
                             @if($movie->purchase_place)
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-shop text-rose-400"></i>{{ $movie->purchase_place }}</span>
+                                @if($movie->purchasePlaceLink())
+                                    <a href="{{ $movie->purchasePlaceLink() }}" target="_blank" rel="noopener noreferrer nofollow" @click.stop class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70 hover:text-rose-400 transition-colors"><i class="bi bi-shop text-rose-400"></i>{{ $movie->purchase_place }}<i class="bi bi-box-arrow-up-right text-white/30"></i></a>
+                                @else
+                                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-shop text-rose-400"></i>{{ $movie->purchase_place }}</span>
+                                @endif
+                            @endif
+                            @if($movie->srp !== null)
+                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70" title="Unverbindliche Preisempfehlung"><i class="bi bi-receipt text-rose-400"></i>UVP {{ $movie->formattedSrp() }}</span>
+                            @endif
+                            @if($movie->case_type)
+                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-box text-rose-400"></i>{{ $movie->case_type }}</span>
+                            @endif
+                            @if($movie->count_as > 1)
+                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-collection text-rose-400"></i>Zählt als {{ $movie->count_as }}</span>
+                            @endif
+                            @if($movie->upc)
+                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70 font-mono" title="UPC / EAN"><i class="bi bi-upc text-rose-400"></i>{{ $movie->upc }}</span>
                             @endif
                             @if($showGift)
                                 <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-white/70"><i class="bi bi-gift-fill text-rose-400"></i>{{ $movie->gift_from ? 'Geschenk von '.$movie->gift_from : 'Geschenk' }}</span>

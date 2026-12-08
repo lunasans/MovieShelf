@@ -37,6 +37,12 @@ class MovieResource extends JsonResource
             'purchase_price' => $this->purchase_price !== null ? (float) $this->purchase_price : null,
             'purchase_currency' => $this->purchase_price !== null ? ($this->purchase_currency ?: 'EUR') : null,
             'purchase_place' => $this->purchase_place,
+            'purchase_place_url' => $this->purchase_place_url,
+            'upc' => $this->upc,
+            'case_type' => $this->case_type,
+            'srp' => $this->srp !== null ? (float) $this->srp : null,
+            'srp_currency' => $this->srp !== null ? ($this->srp_currency ?: 'EUR') : null,
+            'count_as' => $this->count_as,
             // Der Name nennt eine Privatperson: nur fuer angemeldete Clients.
             'received_as_gift' => $this->when(auth()->check(), fn () => (bool) $this->received_as_gift),
             'gift_from' => $this->when(auth()->check(), fn () => $this->gift_from),

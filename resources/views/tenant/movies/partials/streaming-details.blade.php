@@ -286,7 +286,11 @@
                             ['bi-patch-check-fill', $movie->condition ? ($conditionLabels[$movie->condition] ?? $movie->condition) : null],
                             ['bi-calendar-check', $movie->purchase_date?->format('d.m.Y')],
                             ['bi-tag-fill', $movie->formattedPurchasePrice()],
-                            ['bi-shop', $movie->purchase_place],
+                            ['bi-shop', $movie->purchase_place, $movie->purchasePlaceLink()],
+                            ['bi-receipt', $movie->srp !== null ? 'UVP '.$movie->formattedSrp() : null],
+                            ['bi-box', $movie->case_type],
+                            ['bi-collection', $movie->count_as > 1 ? 'Zählt als '.$movie->count_as : null],
+                            ['bi-upc', $movie->upc],
                             // Geschenk-Angabe nennt eine Privatperson: nur fuer angemeldete Nutzer.
                             ['bi-gift-fill', auth()->check() && $movie->received_as_gift ? ($movie->gift_from ? 'Geschenk von '.$movie->gift_from : 'Geschenk') : null],
                         ], fn ($chip) => filled($chip[1]));
@@ -295,8 +299,12 @@
                         <div class="mt-8 border-t border-white/5 pt-8">
                             <p class="text-white/40 text-[10px] font-black uppercase tracking-widest mb-3">{{ __('Collection') }}</p>
                             <div class="flex flex-wrap gap-2">
-                                @foreach($physical as [$icon, $label])
-                                    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-xs font-bold"><i class="bi {{ $icon }} text-red-500"></i>{{ $label }}</span>
+                                @foreach($physical as $chip)
+                                    @if($chip[2] ?? null)
+                                        <a href="{{ $chip[2] }}" target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-red-500/50 text-white text-xs font-bold transition-colors"><i class="bi {{ $chip[0] }} text-red-500"></i>{{ $chip[1] }}<i class="bi bi-box-arrow-up-right text-white/30"></i></a>
+                                    @else
+                                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-xs font-bold"><i class="bi {{ $chip[0] }} text-red-500"></i>{{ $chip[1] }}</span>
+                                    @endif
                                 @endforeach
                             </div>
                         </div>

@@ -46,6 +46,12 @@ class Movie extends Model
         'purchase_price',
         'purchase_currency',
         'purchase_place',
+        'purchase_place_url',
+        'upc',
+        'case_type',
+        'srp',
+        'srp_currency',
+        'count_as',
         'received_as_gift',
         'gift_from',
         'media_company',
@@ -69,6 +75,8 @@ class Movie extends Model
         'in_collection' => 'boolean',
         'purchase_date' => 'date',
         'purchase_price' => 'decimal:2',
+        'srp' => 'decimal:2',
+        'count_as' => 'integer',
         'received_as_gift' => 'boolean',
     ];
 
@@ -227,13 +235,33 @@ class Movie extends Model
     /** Kaufpreis mit Waehrungszeichen, z.B. "19,99 €" oder "24,99 $"; ohne Preis null. */
     public function formattedPurchasePrice(): ?string
     {
-        if ($this->purchase_price === null) {
+        return self::formatMoney($this->purchase_price, $this->purchase_currency);
+    }
+
+    /** Unverbindliche Preisempfehlung (DVD Profiler: SRP), formatiert wie der Kaufpreis. */
+    public function formattedSrp(): ?string
+    {
+        return self::formatMoney($this->srp, $this->srp_currency);
+    }
+
+    /** Betrag mit Waehrungszeichen; ohne Waehrung gilt Euro, ohne Betrag null. */
+    public static function formatMoney($amount, ?string $currency): ?string
+    {
+        if ($amount === null) {
             return null;
         }
 
-        $code = $this->purchase_currency ?: 'EUR';
+        $code = $currency ?: 'EUR';
 
-        return number_format((float) $this->purchase_price, 2, ',', '.').' '.(self::CURRENCIES[$code] ?? $code);
+        return number_format((float) $amount, 2, ',', '.').' '.(self::CURRENCIES[$code] ?? $code);
+    }
+
+    /** Website des Kauforts nur, wenn es eine http(s)-Adresse ist (kein javascript: o.ae.). */
+    public function purchasePlaceLink(): ?string
+    {
+        $url = trim((string) $this->purchase_place_url);
+
+        return preg_match('#^https?://[^\s]+$#i', $url) ? $url : null;
     }
 
     public function getCoverUrlAttribute()

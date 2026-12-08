@@ -104,6 +104,13 @@
                                 </form>
                             </div>
 
+                            @if($movie->item_type === 'external' && $movie->wish_priority)
+                                {{-- Prioritaet aus DVD Profiler: 1 = am dringendsten --}}
+                                <div class="absolute top-2 left-2" title="Priorität {{ $movie->wish_priority }} von 5 (1 = am wichtigsten)">
+                                    <span class="px-2 py-0.5 bg-amber-500/90 backdrop-blur-sm rounded-full text-[9px] font-black text-black uppercase tracking-widest"><i class="bi bi-flag-fill"></i> {{ $movie->wish_priority }}</span>
+                                </div>
+                            @endif
+
                             <div class="absolute top-2 right-2">
                                 @if($movie->item_type === 'movie')
                                     <span class="px-2 py-0.5 bg-green-500/80 backdrop-blur-sm rounded-full text-[9px] font-black text-white uppercase tracking-widest">{{ __('Collection') }}</span>

@@ -195,4 +195,46 @@ class MovieControllerTest extends TestCase
                 ->assertDontSee('Erika Musterfrau');
         }
     }
+
+    public function test_details_show_srp_case_upc_count_and_shop_link_in_both_layouts()
+    {
+        $movie = Movie::forceCreate([
+            'title' => 'Event Horizon',
+            'year' => 1997,
+            'collection_type' => 'Film',
+            'user_id' => $this->user->id,
+            'is_deleted' => false,
+            'in_collection' => true,
+            'purchase_place' => 'Amazon',
+            'purchase_place_url' => 'https://amazon.de',
+            'srp' => 24.99,
+            'srp_currency' => 'EUR',
+            'case_type' => 'Steelbook',
+            'upc' => '4-012345-678901',
+            'count_as' => 2,
+        ]);
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+
+            $this->actingAs($this->user)->get(route('movies.show', $movie))
+                ->assertOk()
+                ->assertSee('UVP 24,99 €')
+                ->assertSee('Steelbook')
+                ->assertSee('4-012345-678901')
+                ->assertSee('Zählt als 2')
+                ->assertSee('href="https://amazon.de"', false);
+        }
+    }
+
+    public function test_list_shows_wish_priority_badge()
+    {
+        $list = \App\Models\MovieList::create(['user_id' => $this->user->id, 'name' => 'Wunschliste']);
+        $wish = \App\Models\ExternalMovie::create(['user_id' => $this->user->id, 'title' => 'Wunschfilm', 'wish_priority' => 1]);
+        $list->externalMovies()->attach($wish->id, ['added_at' => now()]);
+
+        $this->actingAs($this->user)->get(route('lists.show', $list))
+            ->assertOk()
+            ->assertSee('Priorität 1 von 5');
+    }
 }
