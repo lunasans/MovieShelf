@@ -37,6 +37,7 @@ class AdminMovieController extends Controller
             'disc_location'   => 'nullable|string|max:120',
             'purchase_date'   => 'nullable|date',
             'purchase_price'  => 'nullable|numeric|min:0|max:999999',
+            'purchase_place'  => 'nullable|string|max:120',
             'condition'       => 'nullable|in:new,like_new,good,acceptable,damaged',
         ]);
 
@@ -72,6 +73,7 @@ class AdminMovieController extends Controller
             'disc_location'   => 'nullable|string|max:120',
             'purchase_date'   => 'nullable|date',
             'purchase_price'  => 'nullable|numeric|min:0|max:999999',
+            'purchase_place'  => 'nullable|string|max:120',
             'condition'       => 'nullable|in:new,like_new,good,acceptable,damaged',
         ]);
 

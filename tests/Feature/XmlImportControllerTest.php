@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\ExternalMovie;
 use App\Models\Movie;
+use App\Models\MovieList;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -144,6 +146,72 @@ class XmlImportControllerTest extends TestCase
         $this->upload('<Collection>'.$this->dvd(3, 'Serie').'</Collection>');
 
         $this->assertDatabaseHas('movies', ['id' => 3, 'collection_type' => 'Serie', 'edition' => 'Erstauflage']);
+    }
+
+    public function test_import_maps_purchase_place()
+    {
+        Storage::fake('local');
+
+        $inner = '<PurchaseInfo><Price>9.99</Price><Place>Saturn</Place><Date>2020-01-02</Date></PurchaseInfo>';
+        $this->upload('<Collection>'.$this->dvd(4, 'Kauf', $inner).'</Collection>')->assertSessionHas('success');
+
+        $this->assertDatabaseHas('movies', ['id' => 4, 'purchase_place' => 'Saturn']);
+    }
+
+    private function wish(string $id, string $title, string $type = 'Wish List'): string
+    {
+        return "<DVD><ID>{$id}</ID><CollectionNumber></CollectionNumber><CollectionType>{$type}</CollectionType><Title>{$title}</Title><ProductionYear>2024</ProductionYear></DVD>";
+    }
+
+    public function test_wish_list_and_ordered_titles_land_in_lists()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->wish('W1', 'Wunsch').$this->wish('O1', 'Bestellt', 'Ordered').'</Collection>')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseCount('movies', 0);
+
+        $wish = MovieList::where('user_id', $this->admin->id)->where('name', 'Wunschliste')->firstOrFail();
+        $this->assertSame(['Wunsch'], $wish->externalMovies->pluck('title')->all());
+        $this->assertSame(2024, $wish->externalMovies->first()->year);
+
+        $ordered = MovieList::where('user_id', $this->admin->id)->where('name', 'Bestellt')->firstOrFail();
+        $this->assertSame(['Bestellt'], $ordered->externalMovies->pluck('title')->all());
+    }
+
+    public function test_reimport_does_not_duplicate_wishes()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->wish('W1', 'Wunsch').'</Collection>');
+        $this->upload('<Collection>'.$this->wish('W1', 'Wunsch (neu)').'</Collection>');
+
+        $this->assertSame(1, ExternalMovie::count());
+        $this->assertSame(1, MovieList::where('name', 'Wunschliste')->count());
+        $this->assertDatabaseHas('external_movies', ['cover_id' => 'W1', 'title' => 'Wunsch (neu)']);
+    }
+
+    public function test_bought_wish_moves_into_collection()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->wish('ID5', 'Endlich').'</Collection>');
+        $this->upload('<Collection>'.$this->dvd(5, 'Endlich').'</Collection>');
+
+        $this->assertDatabaseHas('movies', ['id' => 5, 'title' => 'Endlich']);
+        $this->assertSame(0, ExternalMovie::count());
+        $this->assertDatabaseMissing('list_items', ['item_type' => 'external']);
+    }
+
+    public function test_titles_without_number_and_unknown_type_are_skipped()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->wish('X1', 'Unbekannt', 'Loaned').'</Collection>');
+
+        $this->assertSame(0, ExternalMovie::count());
+        $this->assertSame(0, MovieList::count());
     }
 
     public function test_upload_limit_allows_files_above_8_mb()

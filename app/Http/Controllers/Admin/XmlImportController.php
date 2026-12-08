@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Actor;
+use App\Models\ExternalMovie;
 use App\Models\Movie;
+use App\Models\MovieList;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -149,7 +151,7 @@ class XmlImportController extends Controller
 
     private function performImport(array $dvdElements, bool $fullSync = false)
     {
-        $stats = ['imported' => 0, 'updated' => 0];
+        $stats = ['imported' => 0, 'updated' => 0, 'wished' => 0];
 
         DB::beginTransaction();
         try {
@@ -170,6 +172,8 @@ class XmlImportController extends Controller
                     $stats['imported']++;
                 } elseif ($result === 'updated') {
                     $stats['updated']++;
+                } elseif ($result === 'wished') {
+                    $stats['wished']++;
                 }
             }
 
@@ -177,9 +181,14 @@ class XmlImportController extends Controller
             $linkCount = $this->linkBoxsets($idMapping, $parentChildRelations);
 
             DB::commit();
-            Log::info("Import fertig: {$stats['imported']} neu, {$stats['updated']} aktualisiert.");
+            Log::info("Import fertig: {$stats['imported']} neu, {$stats['updated']} aktualisiert, {$stats['wished']} auf Listen.");
 
-            return back()->with('success', "Import abgeschlossen: {$stats['imported']} neu, {$stats['updated']} aktualisiert. $linkCount BoxSets verknüpft.");
+            $message = "Import abgeschlossen: {$stats['imported']} neu, {$stats['updated']} aktualisiert. $linkCount BoxSets verknüpft.";
+            if ($stats['wished'] > 0) {
+                $message .= " {$stats['wished']} Titel auf Wunschliste/Bestellt.";
+            }
+
+            return back()->with('success', $message);
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Import Loop Error: '.$e->getMessage());
@@ -219,7 +228,8 @@ class XmlImportController extends Controller
     {
         $id = (int) $dvd->CollectionNumber;
         if ($id <= 0) {
-            return 'skipped';
+            // Ohne Sammlungsnummer besitzt man den Titel (noch) nicht.
+            return $this->importWish($dvd);
         }
 
         $originalId = trim((string) $dvd->ID);
@@ -252,13 +262,84 @@ class XmlImportController extends Controller
             'disc_location' => $this->discLocation($dvd),
             'purchase_date' => $this->purchaseDate($dvd),
             'purchase_price' => $this->purchasePrice($dvd),
+            'purchase_place' => ($p = $this->text($dvd->PurchaseInfo->Place ?? null)) !== null ? Str::limit($p, 120, '') : null,
         ];
         $data += array_filter($physical, fn ($v) => $v !== null);
 
         $movie = Movie::updateOrCreate(['id' => $id], $data);
         $this->syncActors($movie, $dvd);
 
+        // Stand der Titel frueher auf der Wunschliste und ist jetzt gekauft,
+        // gehoert er nur noch in die Sammlung.
+        $this->removeWish($originalId);
+
         return $existing ? 'updated' : 'imported';
+    }
+
+    /**
+     * DVD Profilers CollectionType ohne eigene Sammlungsnummer -> Name der
+     * MovieShelf-Liste, in der der Titel als externer Film landet.
+     */
+    private const WISH_LISTS = [
+        'wish list' => 'Wunschliste',
+        'ordered' => 'Bestellt',
+    ];
+
+    /**
+     * Nicht besessene Titel (Wunschliste/Bestellt) als externe Filme in die
+     * gleichnamige Liste des importierenden Nutzers legen. Wiedererkannt
+     * werden sie an der DVD-Profiler-ID, ein erneuter Import legt also keine
+     * Duplikate an.
+     */
+    private function importWish($dvd): string
+    {
+        $type = strtolower(trim((string) ($dvd->CollectionType ?? '')));
+        $listName = self::WISH_LISTS[$type] ?? null;
+        $originalId = trim((string) $dvd->ID);
+        $title = trim((string) $dvd->Title);
+
+        if ($listName === null || $originalId === '' || $title === '' || ! auth()->check()) {
+            return 'skipped';
+        }
+
+        $userId = auth()->id();
+
+        $data = [
+            'title' => $title,
+            'year' => (int) $dvd->ProductionYear ?: null,
+            'genre' => $this->text($dvd->Genres->Genre[0] ?? null),
+            'runtime' => (int) $dvd->RunningTime ?: null,
+            'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
+            'overview' => $this->text($dvd->Overview ?? null),
+            'collection_type' => 'Film',
+        ];
+
+        $external = ExternalMovie::firstOrNew(['user_id' => $userId, 'cover_id' => $originalId]);
+        $external->fill($data)->save();
+
+        $list = MovieList::firstOrCreate(['user_id' => $userId, 'name' => $listName]);
+        $list->externalMovies()->syncWithoutDetaching([$external->id => ['added_at' => now()]]);
+
+        return 'wished';
+    }
+
+    /** Externen Film zu einer DVD-Profiler-ID samt Listeneintraegen entfernen. */
+    private function removeWish(string $originalId): void
+    {
+        if ($originalId === '' || ! auth()->check()) {
+            return;
+        }
+
+        $ids = ExternalMovie::where('user_id', auth()->id())
+            ->where('cover_id', $originalId)
+            ->pluck('id');
+
+        if ($ids->isEmpty()) {
+            return;
+        }
+
+        DB::table('list_items')->where('item_type', 'external')->whereIn('item_id', $ids)->delete();
+        ExternalMovie::whereIn('id', $ids)->delete();
     }
 
     private function text($value): ?string
