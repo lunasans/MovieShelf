@@ -29,7 +29,7 @@
         </div>
 
         <!-- Log Terminal -->
-        <div class="glass rounded-[3.5rem] border-white/5 shadow-2xl overflow-hidden bg-[#0a0a0c]">
+        <div class="glass rounded-[3.5rem] border-white/5 shadow-2xl overflow-hidden bg-(--ms-deep)">
             <div class="h-16 flex items-center justify-between px-10 bg-white/[0.02] border-b border-white/10">
                 <div class="flex items-center gap-4">
                     <div class="flex gap-2">

@@ -150,7 +150,7 @@
 
     <!-- Terminal Modal -->
     <div id="logsModal" class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/90 backdrop-blur-2xl hidden opacity-0 transition-all duration-500">
-        <div class="glass border-white/20 w-full max-w-6xl h-[85vh] rounded-[2.5rem] flex flex-col overflow-hidden transform scale-95 transition-all duration-500 shadow-3xl bg-[#0a0a0c]">
+        <div class="glass border-white/20 w-full max-w-6xl h-[85vh] rounded-[2.5rem] flex flex-col overflow-hidden transform scale-95 transition-all duration-500 shadow-3xl bg-(--ms-deep)">
             <!-- Terminal Header -->
             <div class="h-16 flex items-center justify-between px-8 shrink-0 bg-white/[0.02] border-b border-white/10">
                 <div class="flex gap-2">

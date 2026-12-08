@@ -9,12 +9,12 @@
         {{-- High-End Immersive Profile --}}
         <div class="relative mb-16 rounded-[3rem] overflow-hidden group shadow-2xl border border-white/10 min-h-[500px]">
              <!-- Large Portrait Backdrop -->
-             <div class="absolute inset-0 bg-[#0c0c0e]">
+             <div class="absolute inset-0 bg-(--ms-base)">
                 @if($actor->profile_url)
                     <img src="{{ $actor->profile_url }}" alt="{{ $actor->full_name }}" 
                          class="w-full h-full object-cover opacity-40 blur-[80px] scale-110">
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/40 to-transparent"></div>
-                    <div class="absolute inset-0 bg-gradient-to-r from-[#0c0c0e] via-transparent to-[#0c0c0e]/40"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-(--ms-base)/40 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-(--ms-base) via-transparent to-(--ms-base)/40"></div>
                 @else
                     <div class="absolute inset-0 bg-gradient-to-br from-rose-600/10 to-purple-600/10 opacity-30"></div>
                 @endif
@@ -27,7 +27,7 @@
                     @if($actor->profile_url)
                         <img src="{{ $actor->profile_url }}" alt="{{ $actor->full_name }}" class="w-full h-full object-cover">
                     @else
-                        <div class="w-full h-full bg-[#1a1a1f] flex items-center justify-center">
+                        <div class="w-full h-full bg-(--ms-raised) flex items-center justify-center">
                             <i class="bi bi-person text-white/5 text-8xl"></i>
                         </div>
                     @endif
@@ -137,11 +137,11 @@
                         @if ($movie->cover_url)
                             <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover duration-[1.5s] group-hover:scale-110">
                         @else
-                            <div class="w-full h-full bg-[#1a1a1f] flex items-center justify-center">
+                            <div class="w-full h-full bg-(--ms-raised) flex items-center justify-center">
                                 <i class="bi bi-film text-white/5 text-4xl"></i>
                             </div>
                         @endif
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity"></div>
                         
                         {{-- Hover Role Overlay --}}
                         <div class="absolute inset-0 flex flex-col justify-end p-6 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">

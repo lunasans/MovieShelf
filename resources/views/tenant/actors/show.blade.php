@@ -19,7 +19,7 @@
         @if($layoutMode === 'streaming')
             {{-- Background Elements --}}
             <div class="fixed inset-0 z-0 pointer-events-none">
-                <div class="absolute inset-0 bg-[#0c0c0e]"></div>
+                <div class="absolute inset-0 bg-(--ms-base)"></div>
                 @if($actor->profile_url)
                     <img src="{{ $actor->profile_url }}" class="absolute inset-0 w-full h-full object-cover opacity-20 blur-[100px] scale-110">
                 @endif
@@ -47,7 +47,7 @@
                                 @if($actor->profile_url)
                                     <img src="{{ $actor->profile_url }}" alt="{{ $actor->full_name }}" class="w-full h-full object-cover">
                                 @else
-                                    <div class="w-full h-full bg-[#1a1a1f] flex items-center justify-center">
+                                    <div class="w-full h-full bg-(--ms-raised) flex items-center justify-center">
                                         <i class="bi bi-person-fill text-9xl text-white/5"></i>
                                     </div>
                                 @endif
@@ -132,7 +132,7 @@
                                             @if($movie->cover_url)
                                                 <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110">
                                             @else
-                                                <div class="w-full h-full bg-[#1a1a1f] flex items-center justify-center">
+                                                <div class="w-full h-full bg-(--ms-raised) flex items-center justify-center">
                                                     <i class="bi bi-film text-4xl text-white/5"></i>
                                                 </div>
                                             @endif

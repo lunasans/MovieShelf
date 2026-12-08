@@ -42,7 +42,7 @@
             </button>
 
             <div x-show="langOpen" x-cloak
-                 class="absolute right-0 mt-2 min-w-[10rem] rounded-xl border border-white/10 bg-[#0d0f13] shadow-2xl p-1 z-50">
+                 class="absolute right-0 mt-2 min-w-[10rem] rounded-xl border border-white/10 bg-(--ms-popover) shadow-2xl p-1 z-50">
                 @foreach($locales as $code => $label)
                     @if($code === $current)
                         <span aria-current="true"

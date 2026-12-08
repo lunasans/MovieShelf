@@ -651,7 +651,7 @@
                 </template>
                 
                 {{-- Global Streaming Loading State --}}
-                <div x-show="loading" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#0c0c0e]/80 backdrop-blur-xl">
+                <div x-show="loading" class="fixed inset-0 z-[100] flex items-center justify-center bg-(--ms-base)/80 backdrop-blur-xl">
                     <div class="flex flex-col items-center gap-6">
                         <div class="relative w-20 h-20">
                             <div class="absolute inset-0 border-4 border-rose-500/20 rounded-full"></div>

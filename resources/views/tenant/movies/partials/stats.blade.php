@@ -7,7 +7,7 @@
     @if($layoutMode === 'streaming')
         {{-- Background Elements --}}
         <div class="fixed inset-0 z-0 pointer-events-none">
-            <div class="absolute inset-0 bg-[#0c0c0e]"></div>
+            <div class="absolute inset-0 bg-(--ms-base)"></div>
             <div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-rose-600/10 rounded-full blur-[120px]"></div>
             <div class="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-600/10 rounded-full blur-[120px]"></div>
         </div>

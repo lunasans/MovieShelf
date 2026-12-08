@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark" data-theme="{{ session('theme', \App\Models\Setting::get('theme', 'default')) }}"
-    style="background-color: #020617;">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark" data-theme="{{ session('theme', \App\Models\Setting::get('theme', 'light')) }}"
+    style="background-color: var(--ms-admin-bg);">
 
 <head>
     <meta charset="utf-8">
@@ -70,6 +70,28 @@
             padding: 10px !important;
         }
 
+        /* Helles Theme: die Layout-eigenen Flaechen (Sidebar, Kopfzeile, Selects)
+           sind hier fest dunkel und brauchen ein helles Gegenstueck. */
+        [data-theme="light"] .glass-sidebar {
+            background: rgba(255, 255, 255, 0.9);
+            border-right-color: rgba(41, 37, 36, 0.08);
+            box-shadow: 1px 0 0 rgba(41, 37, 36, 0.04), 8px 0 32px rgba(41, 37, 36, 0.05);
+        }
+        [data-theme="light"] .sidebar-link-active { color: #be123c !important; }
+        [data-theme="light"] .sidebar-link:hover { background: rgba(41, 37, 36, 0.04); }
+        [data-theme="light"] .header-glass {
+            background: rgba(255, 255, 255, 0.75);
+            border-bottom-color: rgba(41, 37, 36, 0.08);
+        }
+        [data-theme="light"] select {
+            background-color: #ffffff !important;
+            color: #1f1c1a !important;
+        }
+        [data-theme="light"] select option {
+            background-color: #ffffff !important;
+            color: #1f1c1a !important;
+        }
+
         /* Scrollbar styles */
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
@@ -91,9 +113,9 @@
 <body class="font-sans antialiased text-white min-h-screen relative overflow-x-hidden selection:bg-rose-500/30" x-data="{ sidebarOpen: false }">
 
     <!-- Premium Cinematic background -->
-    <div class="fixed inset-0 z-0 bg-[#020617] pointer-events-none overflow-hidden">
+    <div class="fixed inset-0 z-0 bg-(--ms-admin-bg) pointer-events-none overflow-hidden">
         <!-- Main Dark Gradient -->
-        <div class="absolute inset-0 bg-gradient-to-br from-[#020617] via-[#0a0f1e] to-[#020617]"></div>
+        <div class="absolute inset-0 bg-gradient-to-br from-(--ms-admin-bg) via-(--ms-admin-bg-2) to-(--ms-admin-bg)"></div>
         
         <!-- Animated Blobs -->
         <div class="absolute top-[10%] -left-[10%] w-[50%] h-[50%] bg-rose-600/10 rounded-full blur-[120px] animate-pulse"></div>

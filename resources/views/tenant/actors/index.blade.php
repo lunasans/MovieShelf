@@ -63,7 +63,7 @@
         @if($layoutMode === 'streaming')
             {{-- Background Elements --}}
             <div class="fixed inset-0 z-0 pointer-events-none">
-                <div class="absolute inset-0 bg-[#0c0c0e]"></div>
+                <div class="absolute inset-0 bg-(--ms-base)"></div>
                 <div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-rose-600/10 rounded-full blur-[120px]"></div>
                 <div class="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-600/10 rounded-full blur-[120px]"></div>
             </div>
@@ -101,7 +101,7 @@
                             <div class="absolute -inset-1 bg-gradient-to-r from-rose-600 to-purple-600 rounded-2xl blur opacity-20 group-focus-within:opacity-50 transition duration-500"></div>
                             <input type="text" name="q" value="{{ request('q') }}"
                                 placeholder="{{ __('Search actors...') }}"
-                                class="relative w-full bg-[#0c0c0e]/80 border border-white/10 rounded-2xl px-6 py-5 pl-14 focus:ring-0 focus:border-white/30 text-white transition-all outline-none placeholder:text-white/20 backdrop-blur-xl">
+                                class="relative w-full bg-(--ms-base)/80 border border-white/10 rounded-2xl px-6 py-5 pl-14 focus:ring-0 focus:border-white/30 text-white transition-all outline-none placeholder:text-white/20 backdrop-blur-xl">
                             <i class="bi bi-search absolute left-6 top-1/2 -translate-y-1/2 text-white/30 text-xl group-focus-within:text-rose-500 transition-colors"></i>
                         </form>
                     </div>

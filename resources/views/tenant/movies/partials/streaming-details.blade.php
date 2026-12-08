@@ -126,8 +126,8 @@
     {{-- Fullscreen Backdrop --}}
     <div class="fixed inset-0 z-0">
         <img src="{{ $movie->backdrop_url ?: $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover opacity-60">
-        <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/60 to-[#0c0c0e]/30"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0c0c0e] via-transparent to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-(--ms-base)/60 to-(--ms-base)/30"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-(--ms-base) via-transparent to-transparent"></div>
     </div>
 
     {{-- Content --}}
@@ -358,7 +358,7 @@
                                    class="group/child">
                                     <div class="relative aspect-[2/3] rounded-[2rem] overflow-hidden glass border border-white/5 transition-all duration-700 group-hover/child:scale-105 group-hover/child:border-amber-500/50 shadow-2xl mb-4">
                                         <img src="{{ $child->cover_url }}" alt="{{ $child->title }}" class="w-full h-full object-cover duration-[1.5s] group-hover/child:scale-110">
-                                        <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-transparent to-transparent opacity-60"></div>
+                                        <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-transparent to-transparent opacity-60"></div>
                                     </div>
                                     <div class="px-2">
                                         <p class="text-[9px] font-black text-amber-500 uppercase tracking-widest mb-1 italic">{{ $child->year }}</p>
@@ -443,7 +443,7 @@
                              class="group w-[180px] md:w-[220px] shrink-0">
                             <div class="w-full aspect-[2/3] rounded-[2rem] overflow-hidden glass border border-white/10 group-hover:border-emerald-500 group-hover:shadow-[0_0_40px_rgba(16,185,129,0.2)] transition-all duration-700 mb-4 relative shadow-2xl hover:scale-105">
                                 <img src="{{ $similar->cover_url }}" alt="{{ $similar->title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[1.5s]">
-                                <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-transparent to-transparent opacity-60"></div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-transparent to-transparent opacity-60"></div>
                             </div>
                             <p class="text-[9px] font-black text-emerald-500 uppercase tracking-widest mb-1 italic">{{ $similar->year }}</p>
                             <p class="text-sm font-black text-white truncate px-2 group-hover:text-emerald-400 transition-colors uppercase tracking-tight italic">{{ $similar->title }}</p>

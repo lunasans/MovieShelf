@@ -18,7 +18,7 @@
 --}}
 @php
     $shelfTitle = \App\Models\Setting::get('site_title', config('app.name', 'MovieShelf'));
-    $shelfTheme = session('theme', \App\Models\Setting::get('theme', 'default'));
+    $shelfTheme = session('theme', \App\Models\Setting::get('theme', 'light'));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ $shelfTheme }}">
@@ -233,6 +233,29 @@
         }
         .hint a { color: var(--auth-accent); text-decoration: none; }
         .hint a:hover { text-decoration: underline; }
+
+        /* Helles Theme: gleiche Karte auf hellem Papier. */
+        [data-theme="light"] body,
+        [data-theme="light"] .mesh-bg { background: #f7f6f3; color: #1f1c1a; }
+        [data-theme="light"] .mesh-circle { opacity: .10; }
+        [data-theme="light"] .card {
+            background: #ffffff;
+            border-color: rgba(41, 37, 36, .08);
+            box-shadow: 0 1px 2px rgba(41, 37, 36, .04), 0 16px 48px rgba(41, 37, 36, .08);
+        }
+        [data-theme="light"] :is(.lead, label, .remember span, .link-muted) { color: #6f6863; }
+        [data-theme="light"] .link-muted:hover { color: #1f1c1a; }
+        [data-theme="light"] :is(input[type="email"], input[type="password"], input[type="text"]) {
+            background: #faf9f7;
+            border-color: rgba(41, 37, 36, .14);
+            color: #1f1c1a;
+        }
+        [data-theme="light"] input::placeholder { color: #a8a29e; }
+        [data-theme="light"] .btn-ghost { background: rgba(41, 37, 36, .04); border-color: rgba(41, 37, 36, .1); color: #57534e; }
+        [data-theme="light"] .btn-ghost:hover { background: rgba(41, 37, 36, .07); color: #1f1c1a; }
+        [data-theme="light"] .hint { border-top-color: rgba(41, 37, 36, .08); color: #6f6863; }
+        [data-theme="light"] .notice-error { background: rgba(225, 29, 72, .06); color: #be123c; }
+        [data-theme="light"] .notice-success { background: rgba(16, 185, 129, .08); color: #047857; }
 
         @media (max-width: 480px) {
             .card { padding: 2rem 1.5rem; border-radius: 20px; }

@@ -23,9 +23,9 @@
             <!-- Hero Backdrop -->
             <div class="absolute inset-0 overflow-hidden rounded-b-[3rem]">
                 <img src="{{ $movie->backdrop_url ?: $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover transition-transform duration-[20s] ease-linear group-hover:scale-110">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/60 to-transparent"></div>
-                <div class="absolute inset-0 bg-gradient-to-b from-[#0c0c0e] via-[#0c0c0e]/20 to-transparent"></div>
-                <div class="absolute inset-0 bg-gradient-to-r from-[#0c0c0e] via-transparent to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-(--ms-base)/60 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-(--ms-base) via-(--ms-base)/20 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-(--ms-base) via-transparent to-transparent"></div>
             </div>
 
             <!-- Hero Content -->

@@ -5,8 +5,8 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" 
       class="{{ $isStreaming ? 'dark' : '' }}"
-      data-theme="{{ $isStreaming ? 'dark' : session('theme', \App\Models\Setting::get('theme', 'default')) }}" 
-      style="background-color: #0c0c0e;">
+      data-theme="{{ $isStreaming ? 'dark' : session('theme', \App\Models\Setting::get('theme', 'light')) }}" 
+      style="background-color: var(--ms-base);">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,7 +61,7 @@
             <div class="absolute inset-0 bg-gray-950/40 backdrop-blur-[100px]"></div>
             
             <!-- Dark Vignette -->
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-transparent to-[#0c0c0e]/50"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-transparent to-(--ms-base)/50"></div>
         </div>
 
         {{-- Impersonation Banner --}}
