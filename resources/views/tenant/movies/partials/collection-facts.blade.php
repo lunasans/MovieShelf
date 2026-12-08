@@ -21,7 +21,6 @@
             ['Edition', $movie->edition],
             ['Medium · Hülle', collect([$mediaLabels[$movie->tag] ?? $movie->tag, $movie->case_type])->filter()->join(' · ')],
             ['Region', $movie->region_code],
-            ['Zählt als', $movie->count_as > 1 ? $movie->count_as.' Titel' : null],
             ['UPC / EAN', $movie->upc, null, 'mono'],
         ],
         'Kauf' => [

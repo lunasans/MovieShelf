@@ -196,7 +196,7 @@ class MovieControllerTest extends TestCase
         }
     }
 
-    public function test_details_show_srp_case_upc_count_and_shop_link_in_both_layouts()
+    public function test_details_show_srp_case_upc_and_shop_link_but_not_count_as()
     {
         $movie = Movie::forceCreate([
             'title' => 'Event Horizon',
@@ -222,7 +222,7 @@ class MovieControllerTest extends TestCase
                 ->assertSee('UVP 24,99 €')
                 ->assertSee('Steelbook')
                 ->assertSee('4-012345-678901')
-                ->assertSeeInOrder(['Zählt als', '2 Titel'])
+                ->assertDontSee('Zählt als')
                 ->assertSee('href="https://amazon.de"', false);
         }
     }
