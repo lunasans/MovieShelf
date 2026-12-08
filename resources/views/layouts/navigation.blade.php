@@ -17,8 +17,41 @@
     activeMovieTitle: '',
     activeMovieCover: '',
     showMovieTitle: false,
-}" 
-x-init="window.addEventListener('scroll', () => { scrolled = window.pageYOffset > 20 })"
+    marqueeRunning: false,
+    marqueeTimer: null,
+    {{-- Lange Filmtitel im Header: nur mobil einmal durchlaufen lassen, dann wieder
+         mit ... stehen bleiben; Antippen startet erneut. Respektiert "Bewegung reduzieren". --}}
+    runMarquee() {
+        const mobile = window.matchMedia('(max-width: 1023px)').matches;
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!mobile || calm || this.marqueeRunning || !this.showMovieTitle) return;
+        // Laenge am Container messen: so bleiben bis zum Start die drei Punkte stehen.
+        const box = this.$refs.navTitle;
+        const dist = box.scrollWidth - box.clientWidth;
+        if (dist <= 4) return;
+        const secs = Math.max(2, dist / 50);
+        this.marqueeRunning = true;
+        this.$nextTick(() => {
+            const text = this.$refs.navTitleText;
+            text.style.transition = 'none';
+            text.style.transform = 'translateX(0)';
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                text.style.transition = `transform ${secs}s linear`;
+                text.style.transform = `translateX(-${dist}px)`;
+            }));
+            this.marqueeTimer = setTimeout(() => this.stopMarquee(), (secs + 1.5) * 1000);
+        });
+    },
+    stopMarquee() {
+        clearTimeout(this.marqueeTimer);
+        const text = this.$refs.navTitleText;
+        if (text) { text.style.transition = 'none'; text.style.transform = ''; }
+        this.marqueeRunning = false;
+    },
+}"
+x-init="window.addEventListener('scroll', () => { scrolled = window.pageYOffset > 20 });
+        $watch('showMovieTitle', v => v ? setTimeout(() => runMarquee(), 1500) : stopMarquee());
+        $watch('activeMovieTitle', () => stopMarquee())"
 x-on:layout-change.window="if ($event.detail !== layoutMode) layoutMode = $event.detail"
 x-on:set-active-movie.window="activeMovieTitle = $event.detail.title; activeMovieCover = $event.detail.cover"
 x-on:toggle-movie-title.window="showMovieTitle = $event.detail.show"
@@ -70,8 +103,14 @@ class="z-50 px-4 py-4 sm:px-8 sm:py-6 transition-all duration-500 rounded-b-[2re
                                 </div>
                             </template>
                         </div>
-                        <h2 class="text-lg sm:text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none truncate min-w-0 max-w-full md:max-w-[600px] lg:max-w-[800px] italic bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60 pr-6">
-                            <span x-text="activeMovieTitle"></span>
+                        {{-- Im Ruhezustand inline (damit "..." greift), waehrend des Laufens
+                             inline-block (damit transform greift). --}}
+                        <h2 x-ref="navTitle" @click="runMarquee()"
+                            class="text-lg sm:text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none overflow-hidden whitespace-nowrap min-w-0 max-w-full md:max-w-[600px] lg:max-w-[800px] italic pr-6 py-1"
+                            :class="marqueeRunning ? '' : 'text-ellipsis'">
+                            <span x-ref="navTitleText" x-text="activeMovieTitle"
+                                  class="bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60 will-change-transform"
+                                  :class="marqueeRunning ? 'inline-block' : 'inline'"></span>
                         </h2>
                     </div>
                 </div>
