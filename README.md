@@ -128,6 +128,11 @@ Two volumes hold everything that has to survive a restart:
 Backing up both is a complete backup of the instance. With MariaDB, back up its
 volume instead of `movieshelf-database`.
 
+Host folders (bind mounts, as is common on Synology or Unraid) work for both
+paths. The `database` folder also holds the migrations; the container copies the
+current ones from the image into it on every start, so an empty host folder or
+one left over from an older version is fine.
+
 ---
 
 ## Updating

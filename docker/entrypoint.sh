@@ -12,6 +12,17 @@ log() { echo "[entrypoint] $*"; }
 
 as_www() { su -s /bin/sh -c "$*" www-data; }
 
+# Wie as_www, aber still - ausser es schlaegt fehl. Laravel schreibt Fehler nach
+# stdout; einfach nach /dev/null umzuleiten hiesse, dass der Container bei
+# z.B. "no such table: cache" ohne jede Meldung in die Neustart-Schleife geht.
+as_www_quiet() {
+    if ! out="$(as_www "$*" 2>&1)"; then
+        echo "$out"
+        log "Fehlgeschlagen: $*"
+        exit 1
+    fi
+}
+
 # --------------------------------------------------------------- APP_KEY ---
 # Der Container arbeitet ohne .env-Datei - alle Einstellungen kommen als
 # Umgebungsvariablen aus dem compose-File. Nur der APP_KEY muss erhalten
@@ -31,6 +42,23 @@ if [ -z "${APP_KEY:-}" ]; then
     APP_KEY="$(cat "$KEY_FILE")"
     export APP_KEY
     log "APP_KEY aus $KEY_FILE geladen"
+fi
+
+# ------------------------------------------------------ database/-Code ---
+# database/ ist ein Volume fuer die SQLite-Datei, enthaelt aber auch Code:
+# Migrationen, Seeder, Factories. Das Volume verdeckt die Version aus dem
+# Image - ein Bind-Mount von Anfang an, ein named volume ab dem ersten Update.
+# Ohne diesen Schritt meldet migrate "Nothing to migrate" bzw. laeuft neue
+# Migrationen nie. Daher bei jedem Start den Stand aus dem Image einspielen.
+CODE_SRC=/opt/movieshelf/database
+if [ -d "$CODE_SRC" ]; then
+    log "Spiele Migrationen, Seeder und Factories aus dem Image nach database/"
+    mkdir -p "$APP_DIR/database"
+    for dir in migrations seeders factories; do
+        [ -d "$CODE_SRC/$dir" ] || continue
+        rm -rf "$APP_DIR/database/$dir"
+        cp -a "$CODE_SRC/$dir" "$APP_DIR/database/$dir"
+    done
 fi
 
 # --------------------------------------------------------------- SQLite ---
@@ -95,12 +123,12 @@ fi
 # Im Build uebersprungen (dort fehlt pdo_mysql fuer config/database.php),
 # deshalb hier nachholen - sonst fehlen die Service-Provider der Pakete.
 log "Ermittle Paket-Provider"
-as_www "php artisan package:discover --no-interaction" >/dev/null
+as_www_quiet "php artisan package:discover --no-interaction"
 
 # --------------------------------------------------------------- Caches ---
 # Erst hier cachen, nicht im Build: die Config haengt an den Laufzeit-Env-Werten.
 log "Baue Config-, Route- und View-Cache"
-as_www "php artisan optimize:clear" >/dev/null
+as_www_quiet "php artisan optimize:clear"
 as_www "php artisan config:cache"
 as_www "php artisan route:cache"
 as_www "php artisan view:cache"

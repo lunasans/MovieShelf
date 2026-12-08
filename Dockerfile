@@ -120,6 +120,14 @@ COPY --chown=www-data:www-data . .
 COPY --from=vendor --chown=www-data:www-data /app/vendor ./vendor
 COPY --from=assets --chown=www-data:www-data /app/public/build ./public/build
 
+# database/ ist ein Volume - es verdeckt die Migrationen aus dem Image. Ein
+# named volume bekommt sie nur beim allerersten Anlegen, ein Bind-Mount nie.
+# Deshalb liegt hier eine unveraenderte Kopie, die der Entrypoint bei jedem
+# Start nach database/ zurueckspielt.
+RUN mkdir -p /opt/movieshelf \
+    && cp -a database /opt/movieshelf/database \
+    && find /opt/movieshelf/database -maxdepth 1 -type f -delete
+
 # Verzeichnisse, die zur Laufzeit beschreibbar sein muessen. Die .env-Datei wird
 # vom Entrypoint angelegt, wenn keine gemountet ist.
 RUN rm -f .env \
