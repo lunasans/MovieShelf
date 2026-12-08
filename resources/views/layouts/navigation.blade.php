@@ -109,7 +109,7 @@ class="z-50 px-4 py-4 sm:px-8 sm:py-6 transition-all duration-500 rounded-b-[2re
                             class="text-lg sm:text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none overflow-hidden whitespace-nowrap min-w-0 max-w-full md:max-w-[600px] lg:max-w-[800px] italic pr-6 py-1"
                             :class="marqueeRunning ? '' : 'text-ellipsis'">
                             <span x-ref="navTitleText" x-text="activeMovieTitle"
-                                  class="bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60 will-change-transform"
+                                  class="text-white will-change-transform"
                                   :class="marqueeRunning ? 'inline-block' : 'inline'"></span>
                         </h2>
                     </div>
