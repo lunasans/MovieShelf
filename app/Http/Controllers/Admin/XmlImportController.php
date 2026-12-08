@@ -151,42 +151,47 @@ class XmlImportController extends Controller
 
     private function performImport(array $dvdElements, bool $fullSync = false)
     {
-        $stats = ['imported' => 0, 'updated' => 0, 'wished' => 0];
+        $stats = ['imported' => 0, 'updated' => 0, 'linked' => 0, 'wished' => 0, 'hidden' => 0];
 
         DB::beginTransaction();
         try {
-            // Nur beim Vollabgleich alles ausblenden, was nicht in der Datei
-            // steht. Standardmaessig wird nur hinzugefuegt/aktualisiert - sonst
-            // blendet jeder Teil-Import den restlichen Bestand aus.
-            if ($fullSync) {
-                Movie::where('is_deleted', false)->update(['is_deleted' => true]);
-            }
+            $relations = $this->buildBoxsetRelations($dvdElements);
 
-            // Phase 1: Mapping
-            [$idMapping, $parentChildRelations] = $this->buildMappings($dvdElements);
+            // DVD-Profiler-ID -> Film-ID der in dieser Datei gefundenen Titel.
+            $idMapping = [];
 
-            // Phase 2: Import Movies
             foreach ($dvdElements as $dvd) {
-                $result = $this->importMovie($dvd);
-                if ($result === 'imported') {
-                    $stats['imported']++;
-                } elseif ($result === 'updated') {
-                    $stats['updated']++;
-                } elseif ($result === 'wished') {
-                    $stats['wished']++;
+                [$result, $movieId] = $this->importMovie($dvd);
+                $stats[$result] = ($stats[$result] ?? 0) + 1;
+                if ($movieId !== null) {
+                    $idMapping[trim((string) $dvd->ID)] = $movieId;
                 }
             }
 
-            // Phase 3: Relations
-            $linkCount = $this->linkBoxsets($idMapping, $parentChildRelations);
+            $linkCount = $this->linkBoxsets($idMapping, $relations);
+
+            // Vollabgleich: nur Filme aus einem frueheren DVD-Profiler-Import,
+            // die nicht mehr in der Datei stehen. Was in MovieShelf selbst
+            // angelegt wurde (TMDb, von Hand), hat keine DVD-Profiler-ID und
+            // bleibt unberuehrt.
+            if ($fullSync) {
+                $stats['hidden'] = $this->hideMissing(array_keys($idMapping));
+            }
 
             DB::commit();
-            Log::info("Import fertig: {$stats['imported']} neu, {$stats['updated']} aktualisiert, {$stats['wished']} auf Listen.");
 
-            $message = "Import abgeschlossen: {$stats['imported']} neu, {$stats['updated']} aktualisiert. $linkCount BoxSets verknüpft.";
+            $message = "Import abgeschlossen: {$stats['imported']} neu, {$stats['updated']} aktualisiert";
+            if ($stats['linked'] > 0) {
+                $message .= ", {$stats['linked']} mit vorhandenen Filmen verknüpft";
+            }
+            $message .= ". $linkCount BoxSets verknüpft.";
             if ($stats['wished'] > 0) {
                 $message .= " {$stats['wished']} Titel auf Wunschliste/Bestellt.";
             }
+            if ($fullSync) {
+                $message .= " Vollabgleich: {$stats['hidden']} nicht mehr enthaltene Filme gesperrt.";
+            }
+            Log::info($message);
 
             return back()->with('success', $message);
         } catch (Exception $e) {
@@ -197,20 +202,14 @@ class XmlImportController extends Controller
         }
     }
 
-    private function buildMappings(array $dvdElements): array
+    private function buildBoxsetRelations(array $dvdElements): array
     {
-        $idMapping = [];
         $relations = [];
 
         foreach ($dvdElements as $dvd) {
-            $collNum = (int) $dvd->CollectionNumber;
             $origId = trim((string) $dvd->ID);
 
-            if ($collNum > 0 && ! empty($origId)) {
-                $idMapping[$origId] = $collNum;
-            }
-
-            if (isset($dvd->BoxSet->Contents->Content)) {
+            if ($origId !== '' && isset($dvd->BoxSet->Contents->Content)) {
                 $children = [];
                 foreach ($dvd->BoxSet->Contents->Content as $content) {
                     $children[] = trim((string) $content);
@@ -221,37 +220,93 @@ class XmlImportController extends Controller
             }
         }
 
-        return [$idMapping, $relations];
+        return $relations;
     }
 
-    private function importMovie($dvd): string
+    /**
+     * Sperrt Filme mit DVD-Profiler-ID, die nicht in der Datei stehen - wie das
+     * manuelle Sperren mit deleted_at, damit Frist und Delta-Sync greifen.
+     */
+    private function hideMissing(array $profilerIdsInFile): int
     {
-        $id = (int) $dvd->CollectionNumber;
-        if ($id <= 0) {
-            // Ohne Sammlungsnummer besitzt man den Titel (noch) nicht.
-            return $this->importWish($dvd);
+        $inFile = array_flip($profilerIdsInFile);
+
+        $ids = Movie::whereNotNull('dvdprofiler_id')
+            ->where('is_deleted', false)
+            ->pluck('dvdprofiler_id', 'id')
+            ->reject(fn ($profilerId) => isset($inFile[$profilerId]))
+            ->keys();
+
+        foreach ($ids->chunk(500) as $chunk) {
+            Movie::whereIn('id', $chunk)->update(['is_deleted' => true, 'deleted_at' => now()]);
         }
 
-        $originalId = trim((string) $dvd->ID);
-        $existing = Movie::find($id);
+        return $ids->count();
+    }
 
-        $data = [
-            'collection_no' => $id,
-            'title' => trim((string) $dvd->Title),
-            'year' => (int) $dvd->ProductionYear ?: null,
+    /**
+     * @return array{0: string, 1: int|null} Ergebnis und Film-ID
+     */
+    private function importMovie($dvd): array
+    {
+        $collectionNo = (int) $dvd->CollectionNumber;
+        if ($collectionNo <= 0) {
+            // Ohne Sammlungsnummer besitzt man den Titel (noch) nicht.
+            return [$this->importWish($dvd), null];
+        }
+
+        $profilerId = trim((string) $dvd->ID);
+        $title = trim((string) $dvd->Title);
+        if ($profilerId === '' || $title === '') {
+            return ['skipped', null];
+        }
+        $year = (int) $dvd->ProductionYear ?: null;
+
+        // 1. Schon einmal importiert?  2. Gleicher Film aus TMDb/von Hand?
+        $movie = Movie::where('dvdprofiler_id', $profilerId)->first();
+        $result = 'updated';
+        if (! $movie) {
+            $movie = $this->findLinkCandidate($title, $year);
+            $result = $movie ? 'linked' : 'imported';
+        }
+
+        $descriptive = [
+            'title' => $title,
+            'year' => $year,
             'genre' => trim((string) ($dvd->Genres->Genre[0] ?? '')),
             'runtime' => (int) $dvd->RunningTime ?: null,
             'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
             'overview' => trim((string) ($dvd->Overview ?? '')),
-            'cover_id' => $originalId,
+            'cover_id' => $profilerId,
+        ];
+
+        // Filme mit TMDb-Anbindung haben dort meist bessere Beschreibung und
+        // Cover. Bei ihnen fuellt der Import nur leere Felder.
+        if ($movie && $movie->tmdb_id) {
+            $descriptive = array_filter(
+                $descriptive,
+                fn ($value, $key) => $value !== null && $value !== '' && blank($movie->{$key}),
+                ARRAY_FILTER_USE_BOTH
+            );
+        }
+
+        $data = $descriptive + [
+            'dvdprofiler_id' => $profilerId,
             // DVD Profilers CollectionType (Owned/Ordered/Wish List) ist kein
             // collection_type im Sinne von MovieShelf (Film|Serie). Eine von
             // Hand gesetzte Serie bleibt beim erneuten Import erhalten.
-            'collection_type' => $existing && $existing->collection_type === 'Serie' ? 'Serie' : 'Film',
+            'collection_type' => $movie && $movie->collection_type === 'Serie' ? 'Serie' : 'Film',
             'in_collection' => true,
-            'user_id' => auth()->id(),
             'is_deleted' => false,
+            'deleted_at' => null,
         ];
+
+        // Die Sammlungsnummer ist eindeutig. Haelt sie schon ein anderer Film,
+        // bleibt sie bei dem - der Import ueberschreibt nichts Fremdes.
+        $holder = Movie::where('collection_no', $collectionNo)->value('id');
+        if ($holder === null || ($movie && $holder === $movie->id)) {
+            $data['collection_no'] = $collectionNo;
+        }
 
         // Physische Sammlungsdaten: nur uebernehmen, was im Export steht, damit
         // ein Re-Import keine in MovieShelf gepflegten Werte leert.
@@ -266,14 +321,50 @@ class XmlImportController extends Controller
         ];
         $data += array_filter($physical, fn ($v) => $v !== null);
 
-        $movie = Movie::updateOrCreate(['id' => $id], $data);
-        $this->syncActors($movie, $dvd);
+        if ($movie) {
+            $movie->fill($data)->save();
+        } else {
+            $movie = new Movie($data + ['user_id' => auth()->id()]);
+            // Wie bisher: ist die ID mit der Sammlungsnummer frei, bekommt der
+            // Film sie - sonst die naechste freie.
+            if (! Movie::whereKey($collectionNo)->exists()) {
+                $movie->id = $collectionNo;
+            }
+            $movie->save();
+        }
+
+        // Darsteller aus DVD Profiler nur, wenn der Film noch keine hat oder
+        // nicht aus TMDb stammt - TMDb-Besetzungen bleiben erhalten.
+        if (! $movie->tmdb_id || ! $movie->actors()->exists()) {
+            $this->syncActors($movie, $dvd);
+        }
 
         // Stand der Titel frueher auf der Wunschliste und ist jetzt gekauft,
         // gehoert er nur noch in die Sammlung.
-        $this->removeWish($originalId);
+        $this->removeWish($profilerId);
 
-        return $existing ? 'updated' : 'imported';
+        return [$result, $movie->id];
+    }
+
+    /**
+     * Vorhandener Film ohne DVD-Profiler-ID mit gleichem Titel und Jahr.
+     * Mehrdeutige Treffer werden nicht verknuepft - lieber ein Duplikat als
+     * ein falsch zusammengelegter Film.
+     */
+    private function findLinkCandidate(string $title, ?int $year): ?Movie
+    {
+        if ($year === null) {
+            return null;
+        }
+
+        // Titelvergleich in PHP: LOWER() kennt in SQLite nur ASCII ("Amélie").
+        $needle = mb_strtolower(trim($title));
+        $candidates = Movie::whereNull('dvdprofiler_id')
+            ->where('year', $year)
+            ->get(['id', 'title'])
+            ->filter(fn ($m) => mb_strtolower(trim((string) $m->title)) === $needle);
+
+        return $candidates->count() === 1 ? Movie::find($candidates->first()->id) : null;
     }
 
     /**
@@ -416,22 +507,40 @@ class XmlImportController extends Controller
             return;
         }
 
-        $movie->actors()->detach();
-        foreach ($dvd->Actors->Actor as $actorXml) {
-            $firstName = trim((string) ($actorXml->FirstName ?? ''));
-            $lastName = trim((string) ($actorXml->LastName ?? ''));
+        // DVD Profiler exportiert Darsteller als Attribute
+        // (<Actor FirstName="…" LastName="…" Role="…"/>); Kind-Elemente werden
+        // als Rueckfall weiter gelesen.
+        $field = fn ($xml, string $name) => trim((string) ($xml[$name] ?? $xml->{$name} ?? ''));
 
-            if ($firstName || $lastName) {
-                $actor = Actor::firstOrCreate(
-                    ['first_name' => $firstName, 'last_name' => $lastName],
-                    ['tmdb_id' => null]
-                );
-                $movie->actors()->attach($actor->id, [
-                    'role' => trim((string) ($actorXml->Role ?? '')),
-                    'is_main_role' => false,
-                    'sort_order' => 0,
-                ]);
+        $cast = [];
+        foreach ($dvd->Actors->Actor as $actorXml) {
+            $firstName = $field($actorXml, 'FirstName');
+            $lastName = $field($actorXml, 'LastName');
+            if ($firstName !== '' || $lastName !== '') {
+                $cast[] = [$firstName, $lastName, $field($actorXml, 'Role')];
             }
+        }
+
+        // Ohne verwertbare Darsteller bleibt die bisherige Besetzung stehen.
+        if ($cast === []) {
+            return;
+        }
+
+        $movie->actors()->detach();
+        foreach ($cast as $i => [$firstName, $lastName, $role]) {
+            $actor = Actor::firstOrCreate(
+                ['first_name' => $firstName, 'last_name' => $lastName],
+                ['tmdb_id' => null]
+            );
+            // Ein Darsteller kann mehrere Rollen haben; der Pivot kennt nur eine.
+            if ($movie->actors()->whereKey($actor->id)->exists()) {
+                continue;
+            }
+            $movie->actors()->attach($actor->id, [
+                'role' => $role,
+                'is_main_role' => false,
+                'sort_order' => $i,
+            ]);
         }
     }
 

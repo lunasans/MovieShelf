@@ -214,6 +214,139 @@ class XmlImportControllerTest extends TestCase
         $this->assertSame(0, MovieList::count());
     }
 
+    public function test_import_does_not_overwrite_tmdb_movie_holding_the_same_id()
+    {
+        Storage::fake('local');
+        $heat = Movie::factory()->create(['id' => 5, 'title' => 'Heat', 'year' => 1995, 'tmdb_id' => 949, 'user_id' => $this->admin->id]);
+
+        $this->upload('<Collection>'.$this->dvd(5, 'Alien', '<ProductionYear>1979</ProductionYear>').'</Collection>')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('movies', ['id' => 5, 'title' => 'Heat', 'dvdprofiler_id' => null]);
+        $alien = Movie::where('dvdprofiler_id', 'ID5')->firstOrFail();
+        $this->assertNotSame($heat->id, $alien->id);
+        $this->assertSame('Alien', $alien->title);
+        $this->assertSame(5, $alien->collection_no);
+    }
+
+    public function test_import_links_existing_tmdb_movie_instead_of_duplicating()
+    {
+        Storage::fake('local');
+        $existing = Movie::factory()->create([
+            'title' => 'Amélie', 'year' => 2001, 'tmdb_id' => 194,
+            'overview' => 'Beschreibung aus TMDb', 'cover_id' => 'covers/tmdb.jpg',
+            'user_id' => $this->admin->id,
+        ]);
+
+        $inner = '<ProductionYear>2001</ProductionYear><Overview>Text aus DVD Profiler</Overview><Edition>Steelbook</Edition>';
+        $this->upload('<Collection>'.$this->dvd(40, 'amélie', $inner).'</Collection>')
+            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 mit vorhandenen Filmen verknüpft'));
+
+        $this->assertSame(1, Movie::count());
+        $existing->refresh();
+        $this->assertSame('ID40', $existing->dvdprofiler_id);
+        $this->assertSame('Beschreibung aus TMDb', $existing->overview);
+        $this->assertSame('covers/tmdb.jpg', $existing->cover_id);
+        $this->assertSame('Steelbook', $existing->edition);
+        $this->assertSame(40, $existing->collection_no);
+    }
+
+    public function test_ambiguous_title_match_creates_new_movie()
+    {
+        Storage::fake('local');
+        Movie::factory()->count(2)->create(['title' => 'Alien', 'year' => 1979, 'user_id' => $this->admin->id]);
+
+        $this->upload('<Collection>'.$this->dvd(9, 'Alien', '<ProductionYear>1979</ProductionYear>').'</Collection>');
+
+        $this->assertSame(3, Movie::count());
+        $this->assertSame(1, Movie::whereNotNull('dvdprofiler_id')->count());
+    }
+
+    public function test_reimport_updates_by_dvdprofiler_id()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->dvd(3, 'Alt').'</Collection>');
+        $this->upload('<Collection>'.$this->dvd(3, 'Neu').'</Collection>');
+
+        $this->assertSame(1, Movie::count());
+        $this->assertDatabaseHas('movies', ['dvdprofiler_id' => 'ID3', 'title' => 'Neu']);
+    }
+
+    public function test_full_sync_leaves_tmdb_movies_alone_and_sets_deleted_at()
+    {
+        Storage::fake('local');
+        $tmdb = Movie::factory()->create(['title' => 'Nur TMDb', 'tmdb_id' => 1, 'user_id' => $this->admin->id]);
+
+        $this->upload('<Collection>'.$this->dvd(1, 'Eins').$this->dvd(2, 'Zwei').'</Collection>');
+        $this->upload('<Collection>'.$this->dvd(2, 'Zwei').'</Collection>', ['full_sync' => '1'])
+            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 nicht mehr enthaltene Filme gesperrt'));
+
+        $this->assertDatabaseHas('movies', ['id' => $tmdb->id, 'is_deleted' => false]);
+        $eins = Movie::where('dvdprofiler_id', 'ID1')->firstOrFail();
+        $this->assertTrue((bool) $eins->is_deleted);
+        $this->assertNotNull($eins->deleted_at);
+        $this->assertDatabaseHas('movies', ['dvdprofiler_id' => 'ID2', 'is_deleted' => false]);
+    }
+
+    public function test_reimport_unlocks_movie_and_clears_deleted_at()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->dvd(1, 'Eins').'</Collection>');
+        Movie::where('dvdprofiler_id', 'ID1')->update(['is_deleted' => true, 'deleted_at' => now()]);
+        $this->upload('<Collection>'.$this->dvd(1, 'Eins').'</Collection>');
+
+        $this->assertDatabaseHas('movies', ['dvdprofiler_id' => 'ID1', 'is_deleted' => false, 'deleted_at' => null]);
+    }
+
+    public function test_tmdb_cast_is_kept_when_linking()
+    {
+        Storage::fake('local');
+        $movie = Movie::factory()->create(['title' => 'Heat', 'year' => 1995, 'tmdb_id' => 949, 'user_id' => $this->admin->id]);
+        $actor = \App\Models\Actor::factory()->create(['first_name' => 'Al', 'last_name' => 'Pacino']);
+        $movie->actors()->attach($actor->id);
+
+        $inner = '<ProductionYear>1995</ProductionYear><Actors><Actor FirstName="Jemand" LastName="Anderes" Role="X"/></Actors>';
+        $this->upload('<Collection>'.$this->dvd(7, 'Heat', $inner).'</Collection>');
+
+        $this->assertSame([$actor->id], $movie->fresh()->actors()->pluck('actors.id')->all());
+    }
+
+    public function test_import_reads_actor_attributes_from_dvd_profiler()
+    {
+        Storage::fake('local');
+
+        $inner = '<Actors><Actor FirstName="Sigourney" MiddleName="" LastName="Weaver" Role="Ripley"/><Actor FirstName="Tom" LastName="Skerritt" Role="Dallas"/></Actors>';
+        $this->upload('<Collection>'.$this->dvd(8, 'Alien', $inner).'</Collection>');
+
+        $movie = Movie::where('dvdprofiler_id', 'ID8')->firstOrFail();
+        $this->assertEqualsCanonicalizing(['Weaver', 'Skerritt'], $movie->actors()->pluck('last_name')->all());
+        $this->assertSame('Ripley', $movie->actors()->where('last_name', 'Weaver')->first()->pivot->role);
+    }
+
+    public function test_import_without_usable_actors_keeps_existing_cast()
+    {
+        Storage::fake('local');
+
+        $this->upload('<Collection>'.$this->dvd(8, 'Alien', '<Actors><Actor FirstName="Sigourney" LastName="Weaver"/></Actors>').'</Collection>');
+        $this->upload('<Collection>'.$this->dvd(8, 'Alien', '<Actors><Divider Caption="Gast"/></Actors>').'</Collection>');
+
+        $this->assertSame(1, Movie::where('dvdprofiler_id', 'ID8')->firstOrFail()->actors()->count());
+    }
+
+    public function test_migration_backfills_dvdprofiler_id_from_cover_id()
+    {
+        $old = Movie::factory()->create(['cover_id' => '4010232012345.4', 'user_id' => $this->admin->id]);
+        $tmdb = Movie::factory()->create(['cover_id' => 'covers/abc.jpg', 'user_id' => $this->admin->id]);
+
+        $migration = require database_path('migrations/2026_12_08_130000_add_dvdprofiler_id_to_movies.php');
+        $migration->up();
+
+        $this->assertSame('4010232012345.4', $old->fresh()->dvdprofiler_id);
+        $this->assertNull($tmdb->fresh()->dvdprofiler_id);
+    }
+
     public function test_upload_limit_allows_files_above_8_mb()
     {
         Storage::fake('local');

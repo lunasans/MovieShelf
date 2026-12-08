@@ -16,6 +16,7 @@ class Movie extends Model
     protected $fillable = [
         'id',
         'collection_no',
+        'dvdprofiler_id',
         'title',
         'year',
         'rating',
