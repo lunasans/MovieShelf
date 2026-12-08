@@ -227,7 +227,7 @@
                     <div>
                         <label for="purchase_price" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Kaufpreis</label>
                         @php
-                            $currencies = array_keys(\App\Models\Movie::CURRENCIES);
+                            $currencies = array_keys(\App\Models\Movie::CURRENCY_NAMES);
                             $currentCurrency = old('purchase_currency', $movie->purchase_currency ?: 'EUR');
                             if (! in_array($currentCurrency, $currencies, true)) {
                                 $currencies[] = $currentCurrency; // z.B. aus dem DVD-Profiler-Import
@@ -237,9 +237,9 @@
                             <input type="number" step="0.01" min="0" name="purchase_price" id="purchase_price" x-model="formData.purchase_price" placeholder="0,00"
                                    class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                             <select name="purchase_currency" id="purchase_currency" aria-label="Währung"
-                                    class="w-28 bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
+                                    class="w-48 shrink-0 truncate bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
                                 @foreach($currencies as $code)
-                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentCurrency)>{{ $code }}</option>
+                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentCurrency)>{{ $code }}{{ isset(\App\Models\Movie::CURRENCY_NAMES[$code]) ? ' – '.\App\Models\Movie::CURRENCY_NAMES[$code] : '' }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -265,7 +265,7 @@
                     <div>
                         <label for="srp" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">UVP</label>
                         @php
-                            $srpCurrencies = array_keys(\App\Models\Movie::CURRENCIES);
+                            $srpCurrencies = array_keys(\App\Models\Movie::CURRENCY_NAMES);
                             $currentSrpCurrency = old('srp_currency', $movie->srp_currency ?: 'EUR');
                             if (! in_array($currentSrpCurrency, $srpCurrencies, true)) {
                                 $srpCurrencies[] = $currentSrpCurrency;
@@ -276,9 +276,9 @@
                                    value="{{ old('srp', $movie->srp) }}"
                                    class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                             <select name="srp_currency" id="srp_currency" aria-label="Währung der UVP"
-                                    class="w-28 bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
+                                    class="w-48 shrink-0 truncate bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
                                 @foreach($srpCurrencies as $code)
-                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentSrpCurrency)>{{ $code }}</option>
+                                    <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentSrpCurrency)>{{ $code }}{{ isset(\App\Models\Movie::CURRENCY_NAMES[$code]) ? ' – '.\App\Models\Movie::CURRENCY_NAMES[$code] : '' }}</option>
                                 @endforeach
                             </select>
                         </div>

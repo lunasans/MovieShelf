@@ -318,6 +318,32 @@ class XmlImportControllerTest extends TestCase
         $this->assertSame('Original', $movie->original_title);
     }
 
+    public function test_all_profiler_standard_currencies_are_recognised()
+    {
+        Storage::fake('local');
+
+        $price = fn (string $attrs, string $value = '1500') => '<PurchaseInfo><PurchasePrice '.$attrs.'>'.$value.'</PurchasePrice></PurchaseInfo>';
+        $this->upload('<Collection>'
+            .$this->dvd(50, 'Yen', $price('DenominationType="JPY" DenominationDesc="Japan (Yen)"'))
+            // Ohne Code: Waehrung aus der Beschreibung
+            .$this->dvd(51, 'Krone', $price('DenominationDesc="Sweden (Krona)"', '199.5'))
+            .$this->dvd(52, 'Lira', $price('DenominationDesc="Turkey (1 million Lira)"', '25'))
+            .$this->dvd(53, 'Bitcoin', $price('DenominationType="XBT" DenominationDesc="Bitcoin"', '0.25'))
+            // Rundet auf 0 -> nicht als 0,00 uebernehmen
+            .$this->dvd(54, 'Winzig', $price('DenominationType="BTC"', '0.0004'))
+            .'</Collection>');
+
+        $this->assertSame('1.500 ¥', Movie::find(50)->formattedPurchasePrice());
+        $this->assertSame('199,50 SEK', Movie::find(51)->formattedPurchasePrice());
+        $this->assertSame('25 TRL', Movie::find(52)->formattedPurchasePrice());
+        $this->assertSame('0,25 BTC', Movie::find(53)->formattedPurchasePrice());
+        $this->assertNull(Movie::find(54)->purchase_price);
+        $this->assertNull(Movie::find(54)->purchase_currency);
+
+        // Jede der 38 Standardwaehrungen hat einen Namen fuer das Formular
+        $this->assertCount(38, Movie::CURRENCY_NAMES);
+    }
+
     public function test_import_rejects_non_http_purchase_website_and_bad_count()
     {
         Storage::fake('local');

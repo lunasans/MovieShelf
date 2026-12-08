@@ -623,9 +623,38 @@ class XmlImportController extends Controller
         }
 
         $currency = strtoupper(trim((string) $node['DenominationType']));
+        // Fuer Bitcoin sind zwei Codes ueblich; gespeichert wird einer.
+        if ($currency === 'XBT') {
+            $currency = 'BTC';
+        }
+        if (! preg_match('/^[A-Z]{3}$/', $currency)) {
+            // Ohne Code hilft die Beschreibung, z.B. "Europe (Euro)".
+            $currency = self::PROFILER_CURRENCIES[strtolower(trim((string) $node['DenominationDesc']))] ?? 'EUR';
+        }
 
-        return [round((float) $price, 2), preg_match('/^[A-Z]{3}$/', $currency) ? $currency : 'EUR'];
+        // Gespeichert werden zwei Nachkommastellen. Was dabei auf 0 faellt
+        // (z.B. 0,0004 BTC), wird nicht als "0,00" uebernommen.
+        $amount = round((float) $price, 2);
+
+        return $amount > 0 ? [$amount, $currency] : [null, null];
     }
+
+    /** DenominationDesc der Standardwaehrungen von DVD Profiler => ISO-Code */
+    private const PROFILER_CURRENCIES = [
+        'argentina (peso)' => 'ARS', 'australia (dollar)' => 'AUD', 'bitcoin' => 'BTC', 'brazil (real)' => 'BRL',
+        'canada (dollar)' => 'CAD', 'chile (peso)' => 'CLP', 'china (renminbi)' => 'CNY',
+        'czech republic (koruna)' => 'CZK', 'denmark (krone)' => 'DKK', 'estonia (kroon)' => 'EEK',
+        'europe (euro)' => 'EUR', 'great britain (pound)' => 'GBP', 'hong kong (dollar)' => 'HKD',
+        'hungary (forint)' => 'HUF', 'iceland (krona)' => 'ISK', 'india (rupee)' => 'INR',
+        'indonesia (rupiah)' => 'IDR', 'israel (shekel)' => 'ILS', 'japan (yen)' => 'JPY',
+        'malaysia (ringgit)' => 'MYR', 'mexico (new peso)' => 'MXN', 'new zealand (dollar)' => 'NZD',
+        'norway (krone)' => 'NOK', 'philippines (peso)' => 'PHP', 'poland (zloty)' => 'PLN',
+        'romania (new leu)' => 'RON', 'russia (rouble)' => 'RUB', 'singapore (dollar)' => 'SGD',
+        'slovakia (koruna)' => 'SKK', 'south africa (rand)' => 'ZAR', 'south korea (won)' => 'KRW',
+        'sweden (krona)' => 'SEK', 'switzerland (franc)' => 'CHF', 'taiwan (dollar)' => 'TWD',
+        'thailand (baht)' => 'THB', 'turkey (1 million lira)' => 'TRL', 'united states (dollar)' => 'USD',
+        'vietnam (dong)' => 'VND',
+    ];
 
     private function syncActors(Movie $movie, $dvd)
     {

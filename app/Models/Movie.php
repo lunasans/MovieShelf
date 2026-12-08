@@ -236,8 +236,29 @@ class Movie extends Model
             ->withPivot('added_at');
     }
 
-    /** Waehrungen, die das Formular anbietet; der Import uebernimmt auch andere Codes. */
+    /**
+     * Alle Waehrungen, die DVD Profiler standardmaessig kennt (ISO-Code =>
+     * Name), haeufige zuerst. Das Formular bietet sie an; der Import
+     * uebernimmt auch andere dreistellige Codes.
+     */
+    public const CURRENCY_NAMES = [
+        'EUR' => 'Euro', 'USD' => 'US-Dollar', 'GBP' => 'Britisches Pfund', 'CHF' => 'Schweizer Franken',
+        'JPY' => 'Yen', 'ARS' => 'Argentinischer Peso', 'AUD' => 'Australischer Dollar', 'BRL' => 'Real',
+        'BTC' => 'Bitcoin', 'CAD' => 'Kanadischer Dollar', 'CLP' => 'Chilenischer Peso', 'CNY' => 'Renminbi',
+        'CZK' => 'Tschechische Krone', 'DKK' => 'Dänische Krone', 'EEK' => 'Estnische Krone',
+        'HKD' => 'Hongkong-Dollar', 'HUF' => 'Forint', 'IDR' => 'Rupiah', 'ILS' => 'Schekel',
+        'INR' => 'Indische Rupie', 'ISK' => 'Isländische Krone', 'KRW' => 'Won', 'MXN' => 'Mexikanischer Peso',
+        'MYR' => 'Ringgit', 'NOK' => 'Norwegische Krone', 'NZD' => 'Neuseeland-Dollar', 'PHP' => 'Philippinischer Peso',
+        'PLN' => 'Złoty', 'RON' => 'Rumänischer Leu', 'RUB' => 'Rubel', 'SEK' => 'Schwedische Krone',
+        'SGD' => 'Singapur-Dollar', 'SKK' => 'Slowakische Krone', 'THB' => 'Baht', 'TRL' => 'Türkische Lira (alt)',
+        'TWD' => 'Taiwan-Dollar', 'VND' => 'Dong', 'ZAR' => 'Rand',
+    ];
+
+    /** Eindeutige Waehrungszeichen; alle anderen Waehrungen zeigen ihren Code ("29,99 CAD"). */
     public const CURRENCIES = ['EUR' => '€', 'USD' => '$', 'GBP' => '£', 'CHF' => 'CHF', 'JPY' => '¥'];
+
+    /** Waehrungen ohne Nachkommastellen in der Anzeige ("1.500 ¥" statt "1.500,00 ¥"). */
+    private const ZERO_DECIMALS = ['JPY', 'KRW', 'VND', 'IDR', 'CLP', 'ISK', 'TRL'];
 
     /** Kaufpreis mit Waehrungszeichen, z.B. "19,99 €" oder "24,99 $"; ohne Preis null. */
     public function formattedPurchasePrice(): ?string
@@ -260,7 +281,9 @@ class Movie extends Model
 
         $code = $currency ?: 'EUR';
 
-        return number_format((float) $amount, 2, ',', '.').' '.(self::CURRENCIES[$code] ?? $code);
+        $decimals = in_array($code, self::ZERO_DECIMALS, true) ? 0 : 2;
+
+        return number_format((float) $amount, $decimals, ',', '.').' '.(self::CURRENCIES[$code] ?? $code);
     }
 
     /** Website des Kauforts nur, wenn es eine http(s)-Adresse ist (kein javascript: o.ae.). */
