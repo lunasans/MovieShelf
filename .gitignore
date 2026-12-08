@@ -26,8 +26,6 @@ Thumbs.db
 docker-compose-sonarqube.yml
 test_output.txt
 
-# Private Telemetry / Master-Instanz (nicht Teil der Standalone-Auslieferung)
-/app/Http/Controllers/Api/TelemetryStoreController.php
 /app/Http/Controllers/Admin/InstallationStatsController.php
 /resources/views/admin/installations/
 
