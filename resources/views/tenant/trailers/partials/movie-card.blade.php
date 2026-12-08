@@ -15,7 +15,7 @@
             <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" 
                  class="w-full h-full object-cover blur-sm opacity-40 group-hover/card:scale-110 group-hover/card:opacity-60 transition-all duration-1000">
         @else
-            <div class="w-full h-full bg-[#1a1a1f] flex items-center justify-center">
+            <div class="w-full h-full bg-(--ms-raised) flex items-center justify-center">
                 <i class="bi bi-film text-4xl text-white/5"></i>
             </div>
         @endif

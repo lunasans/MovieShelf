@@ -16,12 +16,12 @@
                     @if($actor->profile_url)
                         <img src="{{ $actor->profile_url }}" alt="{{ $actor->full_name }}" class="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-110">
                     @else
-                        <div class="w-full h-full bg-[#1a1a1f] flex items-center justify-center">
+                        <div class="w-full h-full bg-(--ms-raised) flex items-center justify-center">
                             <i class="bi bi-person-fill text-7xl text-white/5 group-hover:scale-110 transition-transform duration-700"></i>
                         </div>
                     @endif
                     
-                    <div class="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/60 to-transparent opacity-80 group-hover:opacity-100 transition-all duration-500"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-(--ms-base) via-(--ms-base)/60 to-transparent opacity-80 group-hover:opacity-100 transition-all duration-500"></div>
                     
                     <div class="absolute bottom-0 left-0 right-0 p-6 transform translate-y-2 group-hover:translate-y-0 transition-all duration-700">
                         <h3 class="text-white font-black text-[11px] leading-tight tracking-[0.05em] mb-3 uppercase group-hover:text-rose-400 transition-colors line-clamp-2">

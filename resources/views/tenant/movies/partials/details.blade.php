@@ -81,16 +81,16 @@
     <!-- Header Area (Backdrop & Poster) -->
     <div class="relative {{ $layoutMode === 'streaming' ? 'rounded-[3rem] min-h-[60vh] flex items-center' : 'rounded-[2.5rem] aspect-[21/9] flex flex-col justify-end' }} overflow-hidden glass-strong mb-10 group shadow-2xl border border-white/5 max-h-[1200px]">
         <!-- Backdrop -->
-        <div class="absolute inset-0 bg-[#0c0c0e] flex items-center justify-center">
+        <div class="absolute inset-0 bg-(--ms-base) flex items-center justify-center">
              @if($movie->backdrop_url)
                 <img src="{{ $movie->backdrop_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover {{ $layoutMode === 'streaming' ? 'opacity-40' : 'opacity-60' }}">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/40 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-(--ms-base)/40 to-transparent"></div>
                 @if($layoutMode === 'streaming')
-                    <div class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-[#0c0c0e] to-transparent"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-(--ms-base) to-transparent"></div>
                 @endif
             @elseif($movie->cover_url)
                 <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover blur-2xl scale-110 opacity-30">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/20 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-(--ms-base)/20 to-transparent"></div>
             @endif
         </div>
 
@@ -263,11 +263,11 @@
                             @if($actor->profile_url)
                                 <img src="{{ $actor->profile_url }}" alt="{{ $actor->full_name }}" class="w-full h-full object-cover duration-1000 group-hover/actor:scale-110">
                             @else
-                                <div class="w-full h-full bg-[#1a1a1f] flex items-center justify-center">
+                                <div class="w-full h-full bg-(--ms-raised) flex items-center justify-center">
                                     <i class="bi bi-person text-white/5 text-6xl"></i>
                                 </div>
                             @endif
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-transparent to-transparent opacity-60"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-transparent to-transparent opacity-60"></div>
                         </div>
                         <div class="px-2">
                              <div class="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-1 italic">{{ $actor->pivot->role ?: __('Actors') }}</div>

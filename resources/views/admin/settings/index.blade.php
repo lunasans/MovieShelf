@@ -83,12 +83,13 @@
                         <div>
                             <label for="theme" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Standard-Theme</label>
                             <select name="theme" id="theme" required class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer">
-                                <option value="default" {{ (old('theme', $settings['theme'] ?? 'default') == 'default') ? 'selected' : '' }} class="bg-zinc-900 text-white">Standard (Rose Red)</option>
-                                <option value="dark" {{ (old('theme', $settings['theme'] ?? 'default') == 'dark') ? 'selected' : '' }} class="bg-zinc-900">Dark</option>
-                                <option value="blue" {{ (old('theme', $settings['theme'] ?? 'default') == 'blue') ? 'selected' : '' }} class="bg-zinc-900">Blue Ocean</option>
-                                <option value="green" {{ (old('theme', $settings['theme'] ?? 'default') == 'green') ? 'selected' : '' }} class="bg-zinc-900">Green Nature</option>
-                                <option value="red" {{ (old('theme', $settings['theme'] ?? 'default') == 'red') ? 'selected' : '' }} class="bg-zinc-900">Red Velocity</option>
-                                <option value="summer" {{ (old('theme', $settings['theme'] ?? 'default') == 'summer') ? 'selected' : '' }} class="bg-zinc-900">Summer Breeze</option>
+                                <option value="light" {{ (old('theme', $settings['theme'] ?? 'light') == 'light') ? 'selected' : '' }} class="bg-zinc-900">Hell</option>
+                                <option value="default" {{ (old('theme', $settings['theme'] ?? 'light') == 'default') ? 'selected' : '' }} class="bg-zinc-900 text-white">Verlauf (Lila)</option>
+                                <option value="dark" {{ (old('theme', $settings['theme'] ?? 'light') == 'dark') ? 'selected' : '' }} class="bg-zinc-900">Dark</option>
+                                <option value="blue" {{ (old('theme', $settings['theme'] ?? 'light') == 'blue') ? 'selected' : '' }} class="bg-zinc-900">Blue Ocean</option>
+                                <option value="green" {{ (old('theme', $settings['theme'] ?? 'light') == 'green') ? 'selected' : '' }} class="bg-zinc-900">Green Nature</option>
+                                <option value="red" {{ (old('theme', $settings['theme'] ?? 'light') == 'red') ? 'selected' : '' }} class="bg-zinc-900">Red Velocity</option>
+                                <option value="summer" {{ (old('theme', $settings['theme'] ?? 'light') == 'summer') ? 'selected' : '' }} class="bg-zinc-900">Summer Breeze</option>
                             </select>
                         </div>
                         <div>

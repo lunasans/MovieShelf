@@ -17,7 +17,7 @@
 @endphp
 
 <footer class="relative z-10
-    {{ $isStreaming ? 'mt-10 pb-20 px-12 md:px-20 bg-gradient-to-t from-[#0c0c0e] to-transparent' : ($compact ? 'py-10 px-12' : 'mt-10 pb-10 px-8') }}">
+    {{ $isStreaming ? 'mt-10 pb-20 px-12 md:px-20 bg-gradient-to-t from-(--ms-base) to-transparent' : ($compact ? 'py-10 px-12' : 'mt-10 pb-10 px-8') }}">
     
     <div class="{{ $isStreaming ? 'max-w-[1400px]' : ($compact ? 'w-full' : 'max-w-7xl') }} mx-auto">
         

@@ -18,7 +18,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-[#020617] text-gray-200 overflow-hidden">
+    <body class="font-sans antialiased bg-(--ms-admin-bg) text-gray-200 overflow-hidden">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 relative">
             <!-- Background Decorative Elements -->
             <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
