@@ -118,6 +118,7 @@
         .notice-error   { border: 1px solid rgba(225, 29, 72, .4); background: rgba(225, 29, 72, .1); color: #fda4af; }
         .notice-success { border: 1px solid rgba(16, 185, 129, .4); background: rgba(16, 185, 129, .1); color: #6ee7b7; }
         .notice p { margin: .15rem 0; }
+        .notice a { color: inherit; text-decoration: underline; }
 
         .field { margin-bottom: 1.15rem; }
 
