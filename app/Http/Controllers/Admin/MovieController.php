@@ -67,6 +67,7 @@ class MovieController extends Controller
         $movies = $query->orderBy('title')->paginate($perPage);
 
         $movies->withQueryString();
+
         return view('admin.movies.index', compact('movies', 'allIds'));
     }
 
@@ -400,7 +401,7 @@ class MovieController extends Controller
             $request->merge(['ids' => array_filter(explode(',', $request->ids), 'strlen')]);
         }
 
-        $fields = BatchFields::all();
+        $fields = AppSupportBatchFields::all();
         $field = $fields[$request->input('field')] ?? null;
 
         $validated = $request->validate([
