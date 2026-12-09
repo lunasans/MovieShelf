@@ -214,6 +214,8 @@ class BackupImportController extends Controller
                 $data['user_id'] = auth()->id();
                 DB::table('movies')->insert($data);
             }
+            // Aeltere Backups kennen noch keinen Sortiertitel
+            \App\Support\SortTitle::backfill();
 
             // Import relations
             $importedRelations = DB::connection('import_aux')->table('film_actor')->get();

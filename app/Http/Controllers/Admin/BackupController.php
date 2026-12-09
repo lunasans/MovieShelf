@@ -170,6 +170,8 @@ class BackupController extends Controller
                 $data['user_id'] = auth()->id();
                 DB::table('movies')->insert($data);
             }
+            // Aeltere Backups kennen noch keinen Sortiertitel
+            \App\Support\SortTitle::backfill();
 
             foreach ($database['film_actor'] ?? [] as $row) {
                 DB::table('film_actor')->insert(array_intersect_key($row, $filmActorCols));
