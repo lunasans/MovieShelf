@@ -73,7 +73,7 @@
                             @focus="isSearchFocused = true"
                             @blur="isSearchFocused = false"
                             @keydown.window.prevent.slash="if($event.target.tagName !== 'INPUT' && $event.target.tagName !== 'TEXTAREA') { $el.querySelector('input').focus() }"
-                            placeholder="{{ __('What do you want to watch today?') }}" title="{{ __('Search hint') }}"
+                            placeholder="{{ __('Title, person, studio, #number, barcode …') }}" title="{{ __('Search hint') }}"
                             class="w-full bg-white/10 border-y border-white/20 py-4 pl-14 pr-4 sm:pl-20 sm:pr-48 focus:ring-0 focus:border-rose-500/50 text-base sm:text-xl md:text-2xl transition-all placeholder:text-gray-400 backdrop-blur-3xl group-hover:bg-white/15 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] text-white font-light tracking-wide outline-none"
                             :class="isSearchFocused ? 'bg-white/20 border-rose-500/50 shadow-[0_0_80px_rgba(59,130,246,0.3)]' : ''"
                         >

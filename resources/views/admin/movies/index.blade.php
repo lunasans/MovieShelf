@@ -123,7 +123,7 @@
                     <input type="text" 
                            name="q" 
                            value="{{ request('q') }}" 
-                           placeholder="Titel, Person, Studio, #Nummer, EAN …" title="{{ __('Search hint') }}" 
+                           placeholder="{{ __('Title, person, studio, #number, barcode …') }}" title="{{ __('Search hint') }}" 
                            class="w-full bg-white/5 border border-white/10 rounded-[1.5rem] py-4 pl-14 pr-6 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-rose-500/50 focus:ring-4 focus:ring-rose-500/10 transition-all">
                     @if(request('filter'))
                         <input type="hidden" name="filter" value="{{ request('filter') }}">
