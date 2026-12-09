@@ -87,6 +87,12 @@ class Movie extends Model
         'profiler_details' => 'array',
     ];
 
+    /** Filme ohne Trailer-Link, egal ob mit oder ohne TMDb-Anbindung. */
+    public function scopeWithoutTrailer($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull('trailer_url')->orWhere('trailer_url', ''));
+    }
+
     /**
      * Nur Filme. Diskriminator ist collection_type ('Film' | 'Serie') —
      * tmdb_type ist reine TMDb-Metainfo und fehlt z. B. bei Serien, die

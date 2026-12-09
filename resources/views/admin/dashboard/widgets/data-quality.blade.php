@@ -45,6 +45,9 @@
                     @endif
                 </div>
                 <div class="text-[10px] text-white/30 font-bold uppercase tracking-widest">Ohne Trailer</div>
+                @if($stats['missingTrailerCount'] > 0)
+                    <div class="text-[10px] text-white/30 font-medium whitespace-nowrap" title="Nur Filme mit TMDb-ID versorgt der Smart Trailer Sync">davon {{ $stats['missingTrailerTmdbCount'] }} mit TMDb</div>
+                @endif
             </div>
         </div>
         <div class="flex flex-col items-end gap-1">

@@ -35,6 +35,21 @@ class MovieControllerTest extends TestCase
         $response->assertViewHas('movies');
     }
 
+    public function test_missing_trailer_counts_and_lists_movies_without_tmdb_id()
+    {
+        $base = ['user_id' => $this->admin->id, 'is_deleted' => false, 'in_collection' => true];
+        Movie::factory()->create($base + ['title' => 'Ohne TMDb', 'tmdb_id' => null, 'trailer_url' => null]);
+        Movie::factory()->create($base + ['title' => 'Mit TMDb', 'tmdb_id' => 123, 'trailer_url' => '']);
+        Movie::factory()->create($base + ['title' => 'Hat Trailer', 'tmdb_id' => 456, 'trailer_url' => 'https://www.youtube.com/watch?v=abc']);
+
+        $stats = $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()->viewData('stats');
+        $this->assertSame(2, $stats['missingTrailerCount']);
+        $this->assertSame(1, $stats['missingTrailerTmdbCount']);
+
+        $movies = $this->get(route('admin.movies.index', ['filter' => 'missing_trailer']))->assertOk()->viewData('movies');
+        $this->assertEqualsCanonicalizing(['Ohne TMDb', 'Mit TMDb'], $movies->pluck('title')->all());
+    }
+
     public function test_admin_can_filter_movies_missing_tmdb()
     {
         Movie::factory()->create(['user_id' => $this->admin->id, 'tmdb_id' => null, 'title' => 'No TMDB']);
