@@ -62,7 +62,7 @@
         </form>
 
         <!-- Top Actions & Search Bar -->
-        <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
+        <div class="flex flex-col items-start gap-6">
             <div class="flex items-center gap-4 flex-wrap">
                 <a href="{{ route('admin.tmdb.index') }}" class="px-8 py-3.5 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-xl shadow-rose-500/20 flex items-center gap-3 group">
                     <i class="bi bi-plus-lg text-lg group-hover:scale-125 transition-transform"></i>
@@ -129,6 +129,8 @@
                         <input type="hidden" name="filter" value="{{ request('filter') }}">
                     @endif
                 </form>
+
+                @include('tenant.movies.partials.sort-select')
 
                 @if(request('filter') === 'locked')
                     <a href="{{ route('admin.movies.index') }}" class="px-4 py-2 bg-white/5 text-white/60 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all flex items-center gap-2">

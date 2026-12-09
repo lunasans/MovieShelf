@@ -80,6 +80,7 @@ Route::get('/locale/{locale}', function (string $locale) {
 Route::get('/', [MovieController::class, 'index'])->name('dashboard');
 Route::get('/dashboard', [MovieController::class, 'index'])->name('dashboard.redirect');
 
+Route::post('/movies/sort', [MovieController::class, 'sort'])->name('movies.sort');
 Route::get('/movies/random', [MovieController::class, 'random'])->name('movies.random');
 
 Route::get('/lang/{locale}', function ($locale) {

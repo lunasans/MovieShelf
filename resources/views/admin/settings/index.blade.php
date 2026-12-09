@@ -74,6 +74,15 @@
                             </select>
                         </div>
                         <div>
+                            <label for="default_movie_sort" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Standard-Sortierung</label>
+                            <select name="default_movie_sort" id="default_movie_sort" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer">
+                                @foreach(\App\Support\MovieSort::labels() as $key => $label)
+                                    <option value="{{ $key }}" @selected(old('default_movie_sort', $settings['default_movie_sort'] ?? \App\Support\MovieSort::DEFAULT) === $key) class="bg-zinc-900">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <p class="text-[11px] text-white/30 mt-2 px-1 leading-relaxed">Gilt, solange jemand keine eigene Sortierung gewählt hat.</p>
+                        </div>
+                        <div>
                             <label for="default_guest_layout" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Standard Gast-Layout</label>
                             <select name="default_guest_layout" id="default_guest_layout" required class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer">
                                 <option value="classic" {{ (old('default_guest_layout', $settings['default_guest_layout'] ?? 'classic') == 'classic') ? 'selected' : '' }} class="bg-zinc-900">Klassisch</option>

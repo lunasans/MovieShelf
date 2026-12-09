@@ -136,6 +136,14 @@
                     </div>
 
                     <div>
+                        <label for="sort_title" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Sortiertitel</label>
+                        <input type="text" name="sort_title" id="sort_title" maxlength="255" placeholder="z.B. Pate, Der"
+                               value="{{ old('sort_title', $movie->sort_title) }}"
+                               class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                        @error('sort_title') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
                         <label for="countries" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Produktionsländer</label>
                         <input type="text" name="countries" id="countries" maxlength="190" placeholder="mit Komma getrennt"
                                value="{{ old('countries', $movie->countries) }}"

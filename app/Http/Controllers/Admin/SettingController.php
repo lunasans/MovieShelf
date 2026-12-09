@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Setting;
+use App\Support\MovieSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class SettingController extends Controller
 {
@@ -27,6 +29,7 @@ class SettingController extends Controller
             'latest_films_count' => 'required|integer|min:5|max:50',
             'default_view_mode' => 'required|string|in:grid,list',
             'default_guest_layout' => 'required|string|in:classic,streaming',
+            'default_movie_sort' => ['sometimes', 'string', Rule::in(MovieSort::keys())],
             'boxset_quick_view_style' => 'required|string|in:island,modal',
             'theme' => 'required|string|max:50',
             'tmdb_api_key' => 'nullable|string|max:255',

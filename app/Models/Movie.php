@@ -57,6 +57,7 @@ class Movie extends Model
         'media_company',
         'condition',
         'original_title',
+        'sort_title',
         'countries',
         'release_date',
         'notes',

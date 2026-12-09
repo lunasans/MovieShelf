@@ -8,6 +8,7 @@ use App\Models\Actor;
 use App\Models\Movie;
 use App\Models\Studio;
 use App\Services\TmdbService;
+use App\Support\MovieSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -58,7 +59,7 @@ class MovieController extends Controller
         }
 
         $perPage = \App\Models\Setting::get('items_per_page', 20);
-        $movies = $query->orderBy('title')->paginate($perPage);
+        $movies = $query->tap(fn ($w) => MovieSort::apply($w, MovieSort::current()))->paginate($perPage);
 
         return view('admin.movies.index', compact('movies'));
     }
@@ -123,6 +124,7 @@ class MovieController extends Controller
             'gift_from' => 'nullable|string|max:120',
             'media_company' => 'nullable|string|max:190',
             'original_title' => 'nullable|string|max:255',
+            'sort_title' => 'nullable|string|max:255',
             'countries' => 'nullable|string|max:190',
             'release_date' => 'nullable|date',
             'notes' => 'nullable|string|max:10000',

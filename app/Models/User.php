@@ -43,6 +43,7 @@ class User extends Authenticatable implements HasLocalePreference
         'two_factor_recovery_codes',
         'language',
         'layout',
+        'movie_sort',
         'notify_new_episodes',
     ];
 
