@@ -8,7 +8,6 @@ use App\Models\Actor;
 use App\Models\Movie;
 use App\Models\Studio;
 use App\Services\TmdbService;
-use App\Support\BatchFields;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -401,7 +400,7 @@ class MovieController extends Controller
             $request->merge(['ids' => array_filter(explode(',', $request->ids), 'strlen')]);
         }
 
-        $fields = AppSupportBatchFields::all();
+        $fields = \App\Support\BatchFields::all();
         $field = $fields[$request->input('field')] ?? null;
 
         $validated = $request->validate([
