@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\ResolvesMediaUrls;
+use App\Support\SortTitle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -87,6 +88,26 @@ class Movie extends Model
         'release_date' => 'date',
         'profiler_details' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        // Sortiertitel selbst ableiten, solange keiner gepflegt ist. Ein
+        // abgeleiteter zieht mit, wenn sich der Titel aendert.
+        static::saving(function (Movie $movie) {
+            if ($movie->exists && ! array_key_exists('sort_title', $movie->getAttributes())) {
+                return; // nur teilweise geladen
+            }
+
+            $derived = filled($movie->sort_title)
+                && $movie->isDirty('title')
+                && ! $movie->isDirty('sort_title')
+                && $movie->sort_title === SortTitle::derive($movie->getOriginal('title'));
+
+            if (blank($movie->sort_title) || $derived) {
+                $movie->sort_title = SortTitle::derive($movie->title);
+            }
+        });
+    }
 
     /**
      * Nur Filme. Diskriminator ist collection_type ('Film' | 'Serie') —

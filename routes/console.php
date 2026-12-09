@@ -20,6 +20,11 @@ Schedule::command('movies:smart-trailer')->dailyAt('03:00');
 // Episoden hat (importiert nichts - keine neuen Staffeln, keine DB-Änderung)
 Schedule::command('series:sync')->dailyAt('04:00');
 
+// Fehlende Sortiertitel nachtragen ("Der Pate" -> "Pate, Der"), z.B. nach dem
+// Einspielen eines aelteren Backups.
+Schedule::call(fn () => \App\Support\SortTitle::backfill())
+    ->dailyAt('02:30')->name('sort-titles');
+
 // Gesperrte Filme endgueltig entfernen. Monatlich reicht: die Frist selbst
 // (Vorgabe 90 Tage) bestimmt, wann geloescht wird — nicht der Takt.
 Schedule::command('movies:purge')

@@ -301,7 +301,11 @@ class XmlImportController extends Controller
 
         // Filme mit TMDb-Anbindung haben dort meist bessere Beschreibung und
         // Cover. Bei ihnen fuellt der Import nur leere Felder.
+        // Ein nur abgeleiteter Sortiertitel zaehlt dabei als leer.
         if ($movie && $movie->tmdb_id) {
+            if ($movie->sort_title === \App\Support\SortTitle::derive($movie->title)) {
+                $movie->sort_title = null;
+            }
             $descriptive = array_filter(
                 $descriptive,
                 fn ($value, $key) => $value !== null && $value !== '' && blank($movie->{$key}),

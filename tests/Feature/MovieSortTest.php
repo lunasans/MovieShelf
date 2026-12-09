@@ -6,6 +6,7 @@ use App\Models\Movie;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\MovieSort;
+use App\Support\SortTitle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -122,6 +123,48 @@ class MovieSortTest extends TestCase
             ['Der Pate', 'Alien', 'Zombieland'],
             $this->titles($this->actingAs($admin)->get(route('admin.movies.index')))
         );
+    }
+
+    public function test_sort_title_is_derived_from_the_title()
+    {
+        foreach (['Der Pate' => 'Pate, Der', 'Die Welle' => 'Welle, Die', 'Das Boot' => 'Boot, Das', 'The Matrix' => 'Matrix, The',
+            'Die Hard' => null, 'Derrick' => null, 'Alien' => null, 'Das' => null] as $title => $expected) {
+            $this->assertSame($expected, SortTitle::derive($title), $title);
+        }
+
+        $movie = $this->movie('Das Boot');
+        $this->assertSame('Boot, Das', $movie->fresh()->sort_title);
+
+        // Umbenannt: der abgeleitete zieht mit, ein gepflegter bleibt
+        $movie->update(['title' => 'Der Bus']);
+        $this->assertSame('Bus, Der', $movie->fresh()->sort_title);
+
+        $movie->update(['sort_title' => 'Mein Titel']);
+        $movie->update(['title' => 'Die Bahn']);
+        $this->assertSame('Mein Titel', $movie->fresh()->sort_title);
+    }
+
+    public function test_backfill_only_fills_missing_sort_titles()
+    {
+        $old = $this->movie('Das Boot');
+        $own = $this->movie('Die Welle', ['sort_title' => 'Eigener']);
+        Movie::whereKey($old->id)->toBase()->update(['sort_title' => null]);
+
+        $this->assertSame(1, SortTitle::backfill());
+        $this->assertSame('Boot, Das', $old->fresh()->sort_title);
+        $this->assertSame('Eigener', $own->fresh()->sort_title);
+    }
+
+    public function test_import_replaces_a_derived_sort_title_on_tmdb_movies()
+    {
+        Storage::fake('local');
+        $movie = $this->movie('Das Boot', ['dvdprofiler_id' => '113', 'tmdb_id' => 387]);
+        $xml = '<?xml version="1.0" encoding="UTF-8"?><Collection><DVD><ID>113</ID><CollectionNumber>60</CollectionNumber><Title>Das Boot</Title><SortTitle>Boot</SortTitle></DVD></Collection>';
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post('/admin/import', ['xml_file' => UploadedFile::fake()->createWithContent('c.xml', $xml)]);
+
+        $this->assertSame('Boot', $movie->fresh()->sort_title);
     }
 
     public function test_import_takes_the_sort_title()
