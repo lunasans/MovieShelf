@@ -33,14 +33,8 @@ class MovieController extends Controller
             $query->where('is_deleted', false);
         }
 
-        if ($request->has('q')) {
-            $q = $request->q;
-            $query->where(function($w) use ($q) {
-                $w->where('title', 'like', '%'.$q.'%')
-                  ->orWhere('genre', 'like', '%'.$q.'%')
-                  ->orWhere('actors_names', 'like', '%'.$q.'%')
-                  ->orWhere('director', 'like', '%'.$q.'%');
-            });
+        if ($request->filled('q')) {
+            $query->search($request->string('q')->toString(), true);
         }
 
         if ($request->filter === 'missing_tmdb') {
