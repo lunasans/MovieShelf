@@ -94,6 +94,24 @@ class Movie extends Model
     }
 
     /**
+     * Filme, fuer die kein Cover angezeigt werden kann. Eine gesetzte cover_id
+     * sagt darueber nichts: der DVD-Profiler-Import traegt sie immer ein, auch
+     * ohne Bilddatei. Deshalb entscheidet dieselbe Aufloesung wie in der Anzeige.
+     */
+    public function scopeWithoutCover($query)
+    {
+        $columns = ['id', 'cover_id', 'boxset_parent'];
+
+        $ids = (clone $query)->select($columns)
+            ->with(['boxsetChildren' => fn ($q) => $q->select($columns)])
+            ->get()
+            ->filter(fn (Movie $movie) => ! $movie->cover_url)
+            ->modelKeys();
+
+        return $query->whereIntegerInRaw('id', $ids);
+    }
+
+    /**
      * Nur Filme. Diskriminator ist collection_type ('Film' | 'Serie') —
      * tmdb_type ist reine TMDb-Metainfo und fehlt z. B. bei Serien, die
      * über den Desktop-Sync angelegt wurden.

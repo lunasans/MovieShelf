@@ -50,6 +50,28 @@ class MovieControllerTest extends TestCase
         $this->assertEqualsCanonicalizing(['Ohne TMDb', 'Mit TMDb'], $movies->pluck('title')->all());
     }
 
+    public function test_missing_cover_checks_the_image_file_not_just_the_id()
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('covers/mitbildf.jpg', 'x');
+
+        $base = ['user_id' => $this->admin->id, 'is_deleted' => false, 'in_collection' => true];
+        Movie::factory()->create($base + ['title' => 'Keine ID', 'cover_id' => null]);
+        Movie::factory()->create($base + ['title' => 'ID ohne Bild', 'cover_id' => '4012345678901.5']);
+        Movie::factory()->create($base + ['title' => 'Mit Bild', 'cover_id' => 'mitbild']);
+        // Eine Box ohne eigenes Bild zeigt das ihres ersten Teils.
+        $box = Movie::factory()->create($base + ['title' => 'Box', 'cover_id' => null]);
+        Movie::factory()->create($base + ['title' => 'Teil', 'cover_id' => 'mitbild', 'boxset_parent' => $box->id]);
+        // Gesperrte Filme zaehlen nicht mit.
+        Movie::factory()->create(['title' => 'Gesperrt', 'cover_id' => null, 'is_deleted' => true] + $base);
+
+        $stats = $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()->viewData('stats');
+        $this->assertSame(2, $stats['missingCoverCount']);
+
+        $movies = $this->get(route('admin.movies.index', ['filter' => 'missing_cover']))->assertOk()->viewData('movies');
+        $this->assertEqualsCanonicalizing(['Keine ID', 'ID ohne Bild'], $movies->pluck('title')->all());
+    }
+
     public function test_admin_can_filter_movies_missing_tmdb()
     {
         Movie::factory()->create(['user_id' => $this->admin->id, 'tmdb_id' => null, 'title' => 'No TMDB']);

@@ -50,7 +50,7 @@ class AdminController extends Controller
                 ->limit(5)
                 ->get(),
             'missingTmdbCount' => $collection()->whereNull('tmdb_id')->count(),
-            'missingCoverCount' => $collection()->whereNull('cover_id')->count(),
+            'missingCoverCount' => $collection()->withoutCover()->count(),
             'missingTrailerCount' => $collection()->withoutTrailer()->count(),
             // Nur diese kann der Smart Trailer Sync versorgen.
             'missingTrailerTmdbCount' => $collection()->withoutTrailer()->whereNotNull('tmdb_id')->count(),

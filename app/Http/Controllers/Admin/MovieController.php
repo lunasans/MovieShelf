@@ -48,7 +48,7 @@ class MovieController extends Controller
         }
 
         if ($request->filter === 'missing_cover') {
-            $query->whereNull('cover_id');
+            $query->withoutCover();
         }
 
         if ($request->filter === 'missing_trailer') {
