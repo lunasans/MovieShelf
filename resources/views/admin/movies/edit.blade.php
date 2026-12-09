@@ -114,6 +114,7 @@
                             <option value="DVD">DVD</option>
                             <option value="BluRay">Blu-ray</option>
                             <option value="4K">4K UHD</option>
+                            <option value="HD-DVD">HD DVD</option>
                             <option value="Streaming">Streaming</option>
                             <option value="Digital">Digital</option>
                             <option value="VHS">VHS</option>

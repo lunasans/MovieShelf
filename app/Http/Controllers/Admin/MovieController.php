@@ -8,11 +8,14 @@ use App\Models\Actor;
 use App\Models\Movie;
 use App\Models\Studio;
 use App\Services\TmdbService;
+use App\Support\BatchFields;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class MovieController extends Controller
 {
@@ -57,10 +60,14 @@ class MovieController extends Controller
             });
         }
 
+        // Fuer "alle Treffer markieren", auch ueber die Seite hinaus
+        $allIds = $query->clone()->pluck('id');
+
         $perPage = \App\Models\Setting::get('items_per_page', 20);
         $movies = $query->orderBy('title')->paginate($perPage);
 
-        return view('admin.movies.index', compact('movies'));
+        $movies->withQueryString();
+        return view('admin.movies.index', compact('movies', 'allIds'));
     }
 
     /**
@@ -387,28 +394,45 @@ class MovieController extends Controller
 
     public function batchAction(Request $request)
     {
-        $request->validate([
-            'action' => 'required|in:delete,restore,genre',
-            'ids'    => 'required|array|min:1',
-            'ids.*'  => 'integer|exists:movies,id',
-            'genre'  => 'required_if:action,genre|nullable|string|max:255',
-        ]);
-
-        $count = count($request->ids);
-
-        switch ($request->action) {
-            case 'delete':
-                Movie::whereIn('id', $request->ids)->update(['is_deleted' => true, 'deleted_at' => now()]);
-                return back()->with('success', "{$count} Filme wurden deaktiviert.");
-            case 'restore':
-                Movie::whereIn('id', $request->ids)->update(['is_deleted' => false, 'deleted_at' => null]);
-                return back()->with('success', "{$count} Filme wurden wiederhergestellt.");
-            case 'genre':
-                Movie::whereIn('id', $request->ids)->update(['genre' => $request->genre]);
-                return back()->with('success', "Genre für {$count} Filme auf \"{$request->genre}\" gesetzt.");
+        // Die Verwaltung schickt die IDs als eine Liste ("1,2,3"). Einzelne
+        // Formularfelder wuerde PHP ab 1000 Stueck (max_input_vars) kappen.
+        if (is_string($request->ids)) {
+            $request->merge(['ids' => array_filter(explode(',', $request->ids), 'strlen')]);
         }
 
-        return back()->with('error', 'Ungültige Aktion.');
+        $fields = BatchFields::all();
+        $field = $fields[$request->input('field')] ?? null;
+
+        $validated = $request->validate([
+            'action' => 'required|in:delete,restore,set',
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+            'field' => ['required_if:action,set', 'nullable', Rule::in(array_keys($fields))],
+            'value' => [
+                $field && ($field['required'] ?? false) ? 'required' : 'nullable',
+                'string',
+                'max:'.($field['max'] ?? 255),
+                ...($field && isset($field['options']) ? [Rule::in(array_keys($field['options']))] : []),
+            ],
+        ], [], ['value' => $field['label'] ?? 'Wert', 'field' => 'Feld']);
+
+        $changes = match ($validated['action']) {
+            'delete' => ['is_deleted' => true, 'deleted_at' => now()],
+            'restore' => ['is_deleted' => false, 'deleted_at' => null],
+            'set' => [$validated['field'] => $validated['value'] ?? null],
+        };
+
+        // In Paketen: SQLite begrenzt, wie viel in eine Abfrage passt
+        $count = DB::transaction(fn () => collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->chunk(500)
+            ->sum(fn ($ids) => Movie::whereIntegerInRaw('id', $ids->values()->all())->update($changes)));
+
+        return back()->with('success', match ($validated['action']) {
+            'delete' => "{$count} Filme wurden deaktiviert.",
+            'restore' => "{$count} Filme wurden wiederhergestellt.",
+            'set' => ($value = $validated['value'] ?? null) === null
+                ? "{$field['label']} bei {$count} Filmen geleert."
+                : "{$field['label']} bei {$count} Filmen auf \"".($field['options'][$value] ?? $value)."\" gesetzt.",
+        });
     }
 
     /**
