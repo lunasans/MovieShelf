@@ -52,7 +52,7 @@ class TmdbImportService
                     'trailer_url' => $this->extractTrailer($details),
                     // Kanonisches Schema: Film | Serie (das Medium steht im tag-Feld)
                     'collection_type' => 'Film',
-                    'rating_age' => $this->extractRating($details),
+                    ...(\App\Support\AgeRating::fromTmdb($details) ?? []),
                     'tmdb_id' => $tmdbId,
                     'tmdb_type' => 'movie',
                     'tmdb_json' => $details,
@@ -105,7 +105,7 @@ class TmdbImportService
                     'overview' => $details['overview'] ?? null,
                     'director' => $this->extractCreator($details),
                     'trailer_url' => $this->extractTrailer($details),
-                    'rating_age' => $this->extractRating($details),
+                    ...(\App\Support\AgeRating::fromTmdb($details) ?? []),
                     'tmdb_id' => $tmdbId,
                     'tmdb_type' => 'tv',
                     'tmdb_json' => $details,
@@ -474,65 +474,12 @@ class TmdbImportService
         }
     }
 
+    /** Deutsche Freigabe (FSK) als Alter; gibt es keine, null. */
     public function extractRating(array $details): ?int
     {
-        return $this->getGermanRating($details)
-            ?? $this->getGermanTvRating($details)
-            ?? $this->getUsFallbackRating($details);
-    }
+        $rating = \App\Support\AgeRating::fromTmdb($details);
 
-    protected function getGermanRating(array $details): ?int
-    {
-        if (! isset($details['release_dates']['results'])) {
-            return null;
-        }
-
-        foreach ($details['release_dates']['results'] as $result) {
-            if ($result['iso_3166_1'] === 'DE') {
-                foreach ($result['release_dates'] as $release) {
-                    if (! empty($release['certification'])) {
-                        return (int) preg_replace('/\D/', '', $release['certification']);
-                    }
-                }
-            }
-        }
-
-        return null;
-    }
-
-    protected function getGermanTvRating(array $details): ?int
-    {
-        if (! isset($details['content_ratings']['results'])) {
-            return null;
-        }
-
-        foreach ($details['content_ratings']['results'] as $result) {
-            if ($result['iso_3166_1'] === 'DE' && ! empty($result['rating'])) {
-                return (int) preg_replace('/\D/', '', $result['rating']);
-            }
-        }
-
-        return null;
-    }
-
-    protected function getUsFallbackRating(array $details): ?int
-    {
-        $rating = null;
-
-        if (isset($details['content_ratings']['results'])) {
-            $usRating = collect($details['content_ratings']['results'])->firstWhere('iso_3166_1', 'US');
-
-            if ($usRating && ! empty($usRating['rating'])) {
-                if (is_numeric($usRating['rating'])) {
-                    $rating = (int) $usRating['rating'];
-                } else {
-                    $map = ['TV-Y' => 0, 'TV-Y7' => 6, 'TV-G' => 0, 'TV-PG' => 6, 'TV-14' => 12, 'TV-MA' => 16];
-                    $rating = $map[$usRating['rating']] ?? null;
-                }
-            }
-        }
-
-        return $rating;
+        return $rating !== null && $rating['rating_label'] === null ? $rating['rating_age'] : null;
     }
 
     public function extractTrailer(array $details): ?string
@@ -582,7 +529,7 @@ class TmdbImportService
             'runtime' => $details['runtime'] ?? ($details['episode_run_time'][0] ?? $movie->runtime),
             'overview' => $details['overview'] ?? $movie->overview,
             'director' => $isTv ? $this->extractCreator($details) : $this->extractDirector($details),
-            'rating_age' => $this->extractRating($details) ?? $movie->rating_age,
+            ...(\App\Support\AgeRating::fromTmdb($details) ?? []),
             'tmdb_json' => $details,
         ];
 

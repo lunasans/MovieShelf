@@ -18,7 +18,7 @@ class ExternalMovieResource extends JsonResource
             'title' => $this->title,
             'year' => $this->year,
             'rating' => $this->rating,
-            'rating_age' => (int) $this->rating_age,
+            'rating_age' => $this->rating_age !== null ? (int) $this->rating_age : null,
             'genre' => $this->genre,
             'overview' => $this->overview,
             'runtime' => $this->runtime,

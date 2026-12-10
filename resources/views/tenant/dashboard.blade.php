@@ -203,8 +203,8 @@
                                     backgroundColor: type === 'line' 
                                         ? (isStreaming ? 'rgba(59, 130, 246, 0.15)' : 'rgba(96, 165, 250, 0.1)') 
                                         : (isStreaming 
-                                            ? ['#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b', '#10b981'] 
-                                            : ['#3b82f6', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6', '#a855f7']),
+                                            ? ['#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b', '#10b981', '#06b6d4', '#84cc16', '#a855f7', '#f97316', '#14b8a6', '#eab308'] 
+                                            : ['#3b82f6', '#f59e0b', '#ef4444', '#10b981', '#8b5cf6', '#a855f7', '#06b6d4', '#84cc16', '#ec4899', '#f97316', '#14b8a6', '#eab308']),
                                     borderColor: type === 'line' ? (isStreaming ? '#3b82f6' : '#60a5fa') : 'transparent',
                                     borderWidth: type === 'line' ? (isStreaming ? 4 : 3) : 0,
                                     fill: type === 'line',

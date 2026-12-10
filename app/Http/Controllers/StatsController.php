@@ -124,13 +124,19 @@ class StatsController extends Controller
                 return $item;
             });
 
-        // Ratings (FSK)
+        // Altersfreigaben
         $ratings = Movie::where('is_deleted', false)->where('in_collection', true)->moviesOnly()->whereDoesntHave('boxsetChildren')
-            ->whereNotNull('rating_age')
+            ->withFsk()
             ->select('rating_age', DB::raw(self::COUNT_RAW))
             ->groupBy('rating_age')
             ->orderBy('rating_age', 'asc')
-            ->get();
+            ->get()
+            ->mapWithKeys(fn ($row) => ['FSK '.$row->rating_age => (int) $row->count])
+            // Auslaendische Freigaben unter ihrer eigenen Bezeichnung
+            ->toBase()
+            ->union(Movie::foreignRatingCounts(
+                Movie::where('is_deleted', false)->where('in_collection', true)->moviesOnly()->whereDoesntHave('boxsetChildren')
+            ));
 
         // Top Genres (Split by comma)
         $allGenreStrings = Movie::where('is_deleted', false)->where('in_collection', true)->moviesOnly()->whereDoesntHave('boxsetChildren')

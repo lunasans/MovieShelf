@@ -285,7 +285,7 @@ class XmlImportController extends Controller
             'countries' => $parser->countries($dvd),
             'director' => $parser->director($dvd),
             'runtime' => (int) $dvd->RunningTime ?: null,
-            'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
+            ...\App\Support\AgeRating::fromProfiler($dvd),
             'overview' => trim((string) ($dvd->Overview ?? '')),
             'cover_id' => $profilerId,
         ];
@@ -301,6 +301,11 @@ class XmlImportController extends Controller
         // Filme mit TMDb-Anbindung haben dort meist bessere Beschreibung und
         // Cover. Bei ihnen fuellt der Import nur leere Felder.
         if ($movie && $movie->tmdb_id) {
+            // Alter, Bezeichnung und Land gehoeren zusammen
+            if ($movie->rating_age !== null || filled($movie->rating_label)) {
+                unset($descriptive['rating_age'], $descriptive['rating_label'], $descriptive['rating_country']);
+            }
+
             $descriptive = array_filter(
                 $descriptive,
                 fn ($value, $key) => $value !== null && $value !== '' && blank($movie->{$key}),

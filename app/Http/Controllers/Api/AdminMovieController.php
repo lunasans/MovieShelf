@@ -81,6 +81,11 @@ class AdminMovieController extends Controller
 
         $this->handleImageDownloads($validated);
 
+        // Setzt eine App ein anderes Alter, gilt die alte Bezeichnung nicht mehr
+        if (array_key_exists('rating_age', $validated) && $validated['rating_age'] != $movie->rating_age) {
+            $validated += ['rating_label' => null, 'rating_country' => null];
+        }
+
         $movie->update($validated);
 
         return new MovieResource($movie->load('actors'));

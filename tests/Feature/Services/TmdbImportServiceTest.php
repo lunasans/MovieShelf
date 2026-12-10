@@ -273,9 +273,9 @@ class TmdbImportServiceTest extends TestCase
         $data = ['content_ratings' => ['results' => [['iso_3166_1' => 'DE', 'rating' => '12']]]];
         $this->assertEquals(12, $this->service->extractRating($data));
 
-        // US Fallback
+        // Andere Laender werden nicht in eine FSK-Freigabe umgerechnet
         $data = ['content_ratings' => ['results' => [['iso_3166_1' => 'US', 'rating' => 'TV-14']]]];
-        $this->assertEquals(12, $this->service->extractRating($data));
+        $this->assertNull($this->service->extractRating($data));
     }
 
     public function test_clean_title()
