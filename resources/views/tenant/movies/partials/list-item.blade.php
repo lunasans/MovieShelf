@@ -1,3 +1,7 @@
+@if($movie->boxset_children_count > 0)
+<div class="contents" @include('tenant.movies.partials.boxset-toggle')>
+@endif
+@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::label($movie) : null; @endphp
 <div class="group cursor-pointer flex items-center gap-4 sm:gap-6 p-3 sm:p-4 rounded-3xl glass border border-white/5 hover:border-rose-500/30 hover:bg-white/5 transition-all duration-300"
     x-data="{ isWatched: {{ $movie->isWatchedBy(Auth::user()) ? 'true' : 'false' }} }"
     @movie-watched-updated.window="if($event.detail.movieId === {{ $movie->id }}) isWatched = $event.detail.watched"
@@ -52,14 +56,15 @@
                     <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{ $movie->genre }}</span>
                     @if($movie->collection_type)
                         <span class="w-1 h-1 bg-rose-500 rounded-full opacity-40"></span>
-                        <span class="text-[10px] text-rose-400 font-black uppercase tracking-widest">{{ $movie->collection_type }}</span>
+                        <span class="text-[10px] text-rose-400 font-black uppercase tracking-widest">{{ $partLabel ? $partLabel.' · '.$movie->parentBoxset->title : $movie->collection_type }}</span>
                     @endif
                     @if($movie->boxset_children_count > 0)
                         <span class="w-1 h-1 bg-indigo-500 rounded-full opacity-40"></span>
-                        <button @click.stop="$dispatch('open-boxset', { id: {{ $movie->id }}, title: '{{ addslashes($movie->title) }}' })"
+                        <button type="button" @click.stop="toggleParts()" :aria-expanded="partsOpen" aria-controls="boxset-parts-{{ $movie->id }}"
                                 class="text-[10px] text-indigo-400 font-black uppercase tracking-widest hover:text-indigo-300 transition-colors flex items-center gap-1">
                             <i class="bi bi-collection-play-fill"></i>
                             <span>{{ __('BoxSet (:count)', ['count' => $movie->boxset_children_count]) }}</span>
+                            <i class="bi bi-chevron-down transition-transform" :class="partsOpen && 'rotate-180'"></i>
                         </button>
                     @endif
                 </div>
@@ -88,3 +93,7 @@
         </div>
     </div>
 </div>
+@if($movie->boxset_children_count > 0)
+    @include('tenant.movies.partials.boxset-parts', ['list' => true])
+</div>
+@endif

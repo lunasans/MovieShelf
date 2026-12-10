@@ -1,3 +1,4 @@
+@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::label($movie) : null; @endphp
 
 
 <div class="{{ $layoutMode === 'streaming' ? 'streaming-movie-details animate-in fade-in slide-in-from-bottom-8 duration-700' : 'animate-in fade-in slide-in-from-right-4 duration-500' }}"
@@ -117,7 +118,7 @@
                 <div class="flex-1 min-w-0 text-center md:text-left">
                     <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-4">
                         <span class="px-4 py-1.5 bg-rose-600 rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase shadow-xl shadow-rose-500/20">
-                            {{ $movie->collection_type }}
+                            {{ $partLabel ?? $movie->collection_type }}
                         </span>
                         <span class="px-4 py-1.5 bg-white/5 backdrop-blur-xl rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase border border-white/10 italic">
                             {{ $movie->year }}
@@ -126,6 +127,11 @@
                             <img src="{{ asset('img/fsk/fsk-' . $movie->rating_age . '.svg') }}" alt="FSK {{ $movie->rating_age }}" class="h-8 w-auto drop-shadow-2xl">
                         @endif
                     </div>
+
+                    {{-- Teil eines Box-Sets --}}
+                    @if($partLabel)
+                        <button type="button" @click="fetchDetails({{ $movie->boxset_parent }})" class="max-w-full truncate mb-3 text-xs font-bold text-indigo-400 hover:text-indigo-300"><i class="bi bi-collection-play-fill mr-1"></i>{{ $movie->parentBoxset->title }}</button>
+                    @endif
 
                     <h1 class="{{ $layoutMode === 'streaming' ? 'text-3xl md:text-5xl font-black' : 'text-2xl md:text-4xl font-bold' }} text-white leading-[0.95] tracking-tighter mb-5 uppercase italic drop-shadow-2xl break-words">
                         {{ $movie->title }}
@@ -266,9 +272,9 @@
             <div class="glass p-6 rounded-3xl border-white/5">
                 <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2 underline decoration-rose-500/50 underline-offset-8">
                     <i class="bi bi-collection-play text-rose-400"></i>
-                    {{ __('Movies in this set') }} ({{ $movie->boxsetChildren->count() }})                </h3>
+                    {{ __('Parts of this box set') }} ({{ $movie->boxsetChildren->count() }})                </h3>
                 <div class="space-y-3">
-                    @foreach($movie->boxsetChildren as $child)
+                    @foreach(\App\Support\BoxsetParts::of($movie) as ['movie' => $child, 'label' => $label])
                         <div @click="fetchDetails({{ $child->id }})" class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group/child">
                             <div class="w-8 h-12 bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0 border border-white/5 group-hover/child:border-rose-500/30 overflow-hidden">
                                 @if($child->cover_url)
@@ -279,7 +285,7 @@
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="text-xs font-bold text-white truncate group-hover/child:text-rose-400 transition-colors">{{ $child->title }}</div>
-                                <div class="text-[10px] text-gray-500 uppercase">{{ $child->year }} • {{ $child->collection_type }}</div>
+                                <div class="text-[10px] text-gray-500 uppercase">{{ $label }} • {{ $child->year }}</div>
                             </div>
                             <i class="bi bi-chevron-right text-gray-700 text-xs mr-2 group-hover/child:text-rose-400 transition-colors"></i>
                         </div>

@@ -566,7 +566,7 @@
             </div>
 
             <!-- Film Grid/List -->
-            <div x-ref="movieGrid" :class="viewMode === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4' : 'flex flex-col gap-3'">
+            <div x-ref="movieGrid" :class="viewMode === 'grid' ? 'grid grid-flow-row-dense grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4' : 'flex flex-col gap-3'">
                 @forelse ($movies as $movie)
                     <template x-if="viewMode === 'grid'">
                         @include('tenant.movies.partials.grid-item', ['movie' => $movie])

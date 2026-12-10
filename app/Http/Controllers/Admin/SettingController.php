@@ -27,7 +27,7 @@ class SettingController extends Controller
             'latest_films_count' => 'required|integer|min:5|max:50',
             'default_view_mode' => 'required|string|in:grid,list',
             'default_guest_layout' => 'required|string|in:classic,streaming',
-            'boxset_quick_view_style' => 'required|string|in:island,modal',
+            'boxset_quick_view_style' => 'required|string|in:inline,island,modal',
             'theme' => 'required|string|max:50',
             'tmdb_api_key' => 'nullable|string|max:255',
             'tmdb_language' => 'nullable|string|regex:/^[a-z]{2}-[A-Z]{2}$/',

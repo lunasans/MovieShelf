@@ -216,7 +216,7 @@
                                                 @if($movie->boxsetChildren->count() > 0)
                                                     <span class="text-[9px] font-black text-indigo-400 uppercase tracking-widest flex items-center gap-1.5">
                                                         <i class="bi bi-stack"></i>
-                                                        {{ $movie->boxsetChildren->count() }} Filme im Set
+                                                        {{ $movie->boxsetChildren->count() }} Teile im Set
                                                     </span>
                                                 @endif
                                                 @if(!$movie->tmdb_id)

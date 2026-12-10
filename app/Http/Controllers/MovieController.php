@@ -26,6 +26,9 @@ class MovieController extends Controller
         $hasFilters = $request->hasAny(['q', 'type', 'genre', 'studio', 'year_from', 'year_to', 'rating_min', 'runtime_max']);
         if (! $hasFilters) {
             $query->whereNull('boxset_parent');
+        } else {
+            // Treffer koennen Teile eines Box-Sets sein
+            $query->with('parentBoxset.boxsetChildren');
         }
 
         // Medien-Trennung: Serien (collection_type = 'Serie', kanonischer
@@ -329,10 +332,14 @@ class MovieController extends Controller
 
         return response()->json([
             'parent_title' => $movie->title,
-            'children' => $movie->boxsetChildren->map(function ($child) {
+            'children' => \App\Support\BoxsetParts::of($movie)->map(function ($part) {
+                $child = $part['movie'];
+
                 return [
                     'id' => $child->id,
                     'title' => $child->title,
+                    'label' => $part['label'],
+                    'watched' => $child->isWatchedBy(auth()->user()),
                     'year' => $child->year,
                     'cover_url' => $child->cover_url,
                     'details_url' => route('movies.show', $child->id),
