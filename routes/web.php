@@ -185,6 +185,7 @@ Route::middleware('auth')->group(function () use ($profilePath) {
         Route::post('backup/create', [\App\Http\Controllers\Admin\BackupController::class, 'create'])->name('backup.create');
         Route::post('backup/restore', [\App\Http\Controllers\Admin\BackupController::class, 'restore'])->name('backup.restore');
         Route::post('backup/restore-local', [\App\Http\Controllers\Admin\BackupController::class, 'restoreLocal'])->name('backup.restore-local');
+        Route::get('backup/{filename}/download', [\App\Http\Controllers\Admin\BackupController::class, 'download'])->name('backup.download');
         Route::delete('backup/{filename}', [\App\Http\Controllers\Admin\BackupController::class, 'destroy'])->name('backup.destroy');
 
         // Backup Import (Dedicated Page)

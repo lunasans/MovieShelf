@@ -145,7 +145,8 @@
                            name="q" 
                            value="{{ request('q') }}" 
                            placeholder="{{ __('Title, person, studio, #number, barcode …') }}" title="{{ __('Search hint') }}" 
-                           class="w-full bg-white/5 border border-white/10 rounded-[1.5rem] py-4 pl-14 pr-6 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-rose-500/50 focus:ring-4 focus:ring-rose-500/10 transition-all">
+                           class="w-full bg-white/5 border border-white/10 rounded-[1.5rem] py-4 pl-14 pr-6 pointer-coarse:pr-14 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-rose-500/50 focus:ring-4 focus:ring-rose-500/10 transition-all">
+                    @include('partials.barcode-button', ['class' => 'right-2'])
                     @if(request('filter'))
                         <input type="hidden" name="filter" value="{{ request('filter') }}">
                     @endif
@@ -196,7 +197,7 @@
         @endif
 
         <!-- Premium Movies Table -->
-        <div class="glass rounded-[3rem] border-white/5 shadow-3xl overflow-hidden">
+        <div data-search-results class="scroll-mt-28 glass rounded-[3rem] border-white/5 shadow-3xl overflow-hidden">
             <div class="overflow-x-auto overflow-y-hidden">
                 <table class="w-full text-left border-collapse">
                     <thead>

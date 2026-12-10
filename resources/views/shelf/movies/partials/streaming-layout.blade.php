@@ -74,7 +74,7 @@
                             @blur="isSearchFocused = false"
                             @keydown.window.prevent.slash="if($event.target.tagName !== 'INPUT' && $event.target.tagName !== 'TEXTAREA') { $el.querySelector('input').focus() }"
                             placeholder="{{ __('Title, person, studio, #number, barcode …') }}" title="{{ __('Search hint') }}"
-                            class="w-full bg-white/10 border-y border-white/20 py-4 pl-14 pr-4 sm:pl-20 sm:pr-48 focus:ring-0 focus:border-rose-500/50 text-base sm:text-xl md:text-2xl transition-all placeholder:text-gray-400 backdrop-blur-3xl group-hover:bg-white/15 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] text-white font-light tracking-wide outline-none"
+                            class="w-full bg-white/10 border-y border-white/20 py-4 pl-14 pr-4 sm:pl-20 sm:pr-48 pointer-coarse:pr-16 focus:ring-0 focus:border-rose-500/50 text-base sm:text-xl md:text-2xl transition-all placeholder:text-gray-400 backdrop-blur-3xl group-hover:bg-white/15 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)] text-white font-light tracking-wide outline-none"
                             :class="isSearchFocused ? 'bg-white/20 border-rose-500/50 shadow-[0_0_80px_rgba(59,130,246,0.3)]' : ''"
                         >
                         <div class="absolute left-5 sm:left-10 top-1/2 -translate-y-1/2 flex items-center justify-center transition-all duration-500" :class="isSearchFocused ? 'scale-110 text-rose-400' : 'text-gray-500'">
@@ -82,10 +82,11 @@
                         </div>
                         
                         <!-- Shortcut Hint -->
-                        <div class="absolute right-12 top-1/2 -translate-y-1/2 px-5 py-2 rounded-2xl bg-black/40 border border-white/10 text-[10px] font-black text-gray-500 pointer-events-none transition-opacity duration-500 hidden sm:flex items-center gap-3 uppercase tracking-[0.3em]" :class="isSearchFocused ? 'opacity-0' : 'opacity-100'">
+                        <div class="absolute right-12 top-1/2 -translate-y-1/2 px-5 py-2 rounded-2xl bg-black/40 border border-white/10 text-[10px] font-black text-gray-500 pointer-events-none transition-opacity duration-500 hidden sm:flex pointer-coarse:hidden items-center gap-3 uppercase tracking-[0.3em]" :class="isSearchFocused ? 'opacity-0' : 'opacity-100'">
                             <span>Search</span>
                             <span class="bg-white/10 px-2 py-1 rounded ml-2">/</span>
                         </div>
+                        @include('partials.barcode-button', ['class' => 'right-3'])
                     </form>
                 </div>
             </div>
@@ -164,7 +165,7 @@
 
         @if(request('q') || request('type') || request('media') === 'tv' || $hasActiveFilters)
             {{-- Search/Filter Results View --}}
-            <section class="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <section data-search-results class="scroll-mt-28 animate-in fade-in slide-in-from-bottom-8 duration-700">
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-10 px-4 sm:px-12 md:px-20">
                     <div>
                         <h2 class="text-4xl font-black text-white tracking-tighter mb-2 uppercase italic">

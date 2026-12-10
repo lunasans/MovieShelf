@@ -1,4 +1,5 @@
 import './bootstrap';
+import './barcode-scanner';
 
 // Selbst gehostete Fonts & Icons (kein CDN, DSGVO)
 import '@fontsource/outfit/400.css';
