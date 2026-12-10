@@ -30,8 +30,6 @@ class AppServiceProvider extends ServiceProvider
             'external' => \App\Models\ExternalMovie::class,
             'user'     => \App\Models\User::class,
             // Uebersetzbare Inhalte (content_translations.translatable_type).
-            // Die Cloud fuehrt hier zusaetzlich faq/page/screenshot/desktop_release —
-            // die Models gibt es in der Standalone-Variante nicht.
             'mail_template' => \App\Models\EmailTemplate::class,
         ]);
 
@@ -84,22 +82,9 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
-        // Share global announcement with all app views
-        View::composer('layouts.app', function ($view) {
-            $announcement = ['active' => false, 'text' => '', 'type' => 'info'];
-            $file = storage_path('app/announcement.json');
-            if (file_exists($file)) {
-                $decoded = json_decode(file_get_contents($file), true);
-                if (is_array($decoded)) {
-                    $announcement = $decoded;
-                }
-            }
-            $view->with('globalAnnouncement', $announcement);
-        });
-
         // Onboarding-Checkliste im Regal – nur fuer eingeloggte Admins,
         // Schritte werden live aus dem echten Zustand der Sammlung berechnet.
-        View::composer('tenant.dashboard', function ($view) {
+        View::composer('shelf.dashboard', function ($view) {
             $onboarding = null;
 
             if (auth()->check() && auth()->user()->is_admin) {

@@ -8,7 +8,7 @@ use App\Models\Setting;
  * Registry der Kacheln des Admin-Dashboards.
  *
  * Jede Kachel ist ein Blade-Partial unter admin/dashboard/widgets/<key>.blade.php.
- * Position und Groesse im 12-Spalten-Raster kommen aus dem Tenant-Setting
+ * Position und Groesse im 12-Spalten-Raster kommen aus dem Setting
  * dashboard_layout (pro Regal, im Dashboard selbst per Drag & Drop gepflegt);
  * fehlt ein Eintrag, greift der Default aus dieser Registry.
  */

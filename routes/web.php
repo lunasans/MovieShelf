@@ -9,11 +9,8 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes (Standalone)
+| Web Routes
 |--------------------------------------------------------------------------
-| Entspricht den Shelf-Routen der Cloud (dort routes/tenant.php). Die
-| Central-Routen der Cloud – Landing Page, Tenant-Registrierung, Forum-SSO,
-| Desktop-Version – gibt es hier bewusst nicht.
 */
 
 // --- IMAGE RESOLUTION PROXY ---

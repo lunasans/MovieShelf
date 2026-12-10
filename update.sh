@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# MovieShelf SaaS – Interaktives Update-Script
+# MovieShelf – Interaktives Update-Script
 # ---------------------------------------------
 # Wird DIREKT auf dem Server im App-Verzeichnis ausgefuehrt:
 #     cd /home/<user>/htdocs/<domain>/MovieShelf
@@ -103,7 +103,7 @@ mkdir -p "$BACKUP_DIR" "$(dirname "$LOG_FILE")"
 clear
 log "${C_BOLD}${C_CYAN}"
 log "  ╔══════════════════════════════════════════════╗"
-log "  ║        MovieShelf SaaS – Server-Update        ║"
+log "  ║        MovieShelf – Server-Update            ║"
 log "  ╚══════════════════════════════════════════════╝"
 log "${C_RESET}"
 
@@ -125,9 +125,9 @@ command -v composer >/dev/null 2>&1 || warn "composer fehlt – Composer-Schritt
 command -v npm      >/dev/null 2>&1 || warn "npm fehlt – Frontend-Build-Schritt wird spaeter fehlschlagen."
 
 CUR_COMMIT=$(git rev-parse --short HEAD)
-CUR_VERSION=$($PHP artisan tinker --execute="echo config('app.saas_version');" 2>/dev/null | tail -1)
+CUR_VERSION=$($PHP artisan tinker --execute="echo config('app.shelf_version');" 2>/dev/null | tail -1)
 log ""
-log "  Aktueller Stand : ${C_BOLD}$CUR_COMMIT${C_RESET}  (SaaS-Version ${CUR_VERSION:-?})"
+log "  Aktueller Stand : ${C_BOLD}$CUR_COMMIT${C_RESET}  (Version ${CUR_VERSION:-?})"
 log "  Ziel-Branch     : ${C_BOLD}$BRANCH${C_RESET}"
 log "  Log-Datei       : $LOG_FILE"
 
@@ -187,8 +187,7 @@ if confirm "Datenbank-Backup + Stand sichern?"; then
                     -u "$DB_USER" --single-transaction --quick --skip-lock-tables \
                     "$DB_DATABASE" > "$local_dump" 2>>"$LOG_FILE"; then
                 gzip -f "$local_dump" 2>/dev/null || true
-                ok "Zentrale Datenbank gesichert: ${local_dump}.gz"
-                warn "Hinweis: Tenant-Datenbanken werden hier NICHT mitgesichert."
+                ok "Datenbank gesichert: ${local_dump}.gz"
             else
                 err "mysqldump fehlgeschlagen (Details im Log)."
                 confirm "Ohne DB-Backup fortfahren?" || { err "Abgebrochen."; exit 1; }
@@ -243,16 +242,10 @@ fi
 
 # ---- 6) Datenbank-Migration --------------------------------------------------
 head_ "6/7  Datenbank-Migration"
-warn "Migrationen veraendern die Datenbank-Struktur (auch aller Tenants)."
+warn "Migrationen veraendern die Datenbank-Struktur."
 if confirm "php artisan migrate --force ausfuehren?"; then
     run $PHP artisan migrate --force
-    ok "Zentrale Migrationen ausgefuehrt."
-    if $PHP artisan list 2>/dev/null | grep -q "tenants:migrate"; then
-        if confirm "Auch Tenant-Migrationen ausfuehren (tenants:migrate)?"; then
-            run $PHP artisan tenants:migrate --force
-            ok "Tenant-Migrationen ausgefuehrt."
-        fi
-    fi
+    ok "Migrationen ausgefuehrt."
 else
     warn "Migration uebersprungen."
 fi
@@ -281,13 +274,13 @@ fi
 
 # ---- Zusammenfassung ---------------------------------------------------------
 FINAL_COMMIT=$(git rev-parse --short HEAD)
-FINAL_VERSION=$($PHP artisan tinker --execute="echo config('app.saas_version');" 2>/dev/null | tail -1)
+FINAL_VERSION=$($PHP artisan tinker --execute="echo config('app.shelf_version');" 2>/dev/null | tail -1)
 DURATION=$(( $(date +%s) - START_TS ))
 
 echo ""
 log "${C_GREEN}${C_BOLD}  ✓ Update abgeschlossen${C_RESET}"
 log "  Commit : ${CUR_COMMIT}  →  ${C_BOLD}${FINAL_COMMIT}${C_RESET}"
-log "  Version: SaaS ${FINAL_VERSION:-?}"
+log "  Version: ${FINAL_VERSION:-?}"
 log "  Dauer  : ${DURATION}s"
 log "  Log    : $LOG_FILE"
 echo ""

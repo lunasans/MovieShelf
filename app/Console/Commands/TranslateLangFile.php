@@ -31,7 +31,7 @@ class TranslateLangFile extends Command
         }
 
         if (! $translator->isConfigured()) {
-            $this->error('Es ist kein Übersetzungsdienst konfiguriert (Cadmin → Einstellungen → Übersetzung).');
+            $this->error('Es ist kein Übersetzungsdienst konfiguriert (Einstellungen → Übersetzung).');
 
             return self::FAILURE;
         }

@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * automatisch die Fassung der aktiven Locale und faellt auf die Basisspalte
  * zurueck, wenn keine Uebersetzung gepflegt ist.
  *
- * Im Cadmin muss die Basissprache unveraendert bearbeitbar bleiben — dafuer
- * gibt es translationFor() bzw. Eloquents getRawOriginal().
+ * Die unveraenderte Basissprache liefern translationFor() bzw. Eloquents
+ * getRawOriginal().
  */
 trait HasTranslations
 {

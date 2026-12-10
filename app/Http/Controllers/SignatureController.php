@@ -307,9 +307,7 @@ class SignatureController extends Controller
     }
 
     /**
-     * Liefert die Roh-Bytes eines Covers – egal ob auf der Upload-Disk (S3),
-     * der lokalen public- oder der central-Disk. Ersetzt die alte, rein lokale
-     * Pfad-Aufloesung, die mit S3-Covern nichts mehr fand.
+     * Liefert die Roh-Bytes eines Covers – gespeichert oder noch bei TMDb.
      */
     private function getCoverData($coverId): ?string
     {

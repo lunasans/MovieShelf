@@ -14,9 +14,6 @@
 |                                 (Legacy-Daten), daher bewusst breit
 |  - 'unsafe-eval'              → von Alpine.js benötigt (Expression-Parser)
 |  - 'unsafe-inline'            → Inline-<script>/<style> in den Blade-Views
-|
-| Turnstile (challenges.cloudflare.com) gehört zur Cloud und ist hier
-| bewusst nicht freigegeben.
 */
 
 return [

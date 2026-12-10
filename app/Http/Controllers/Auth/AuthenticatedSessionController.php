@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Auth\Concerns\ResolvesAuthView;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Support\TrustedDevice;
 use Illuminate\Http\RedirectResponse;
@@ -14,14 +13,8 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    use ResolvesAuthView;
-
     /**
      * Display the login view.
-     *
-     * routes/auth.php haengt an beiden Domains. Auf der Central-Domain zeigen wir
-     * die Variante im Landingpage-Design, auf den Regalen den App-Look, der zum
-     * Bereich hinter dem Login passt.
      */
     public function create(Request $request): View
     {
@@ -30,7 +23,7 @@ class AuthenticatedSessionController extends Controller
         // man /register nicht. Danach schliesst sich die Registrierung selbst.
         $registrationOpen = Route::has('register') && ! RegisteredUserController::isClosed();
 
-        return view($this->authView($request, 'login'), compact('registrationOpen'));
+        return view('shelf.auth.login', compact('registrationOpen'));
     }
 
     /**

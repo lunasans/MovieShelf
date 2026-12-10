@@ -12,16 +12,6 @@ class MovieRatingControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    // ACHTUNG: Diese Tests laufen in der aktuellen Testeinrichtung nicht durch.
-    // `movies` und `user_ratings` liegen unter database/migrations/tenant,
-    // RefreshDatabase migriert aber nur die zentralen Tabellen — jeder Test
-    // scheitert mit "no such table: movies". Das betrifft die bestehende Suite
-    // genauso (z. B. MovieWatchedControllerTest) und keine CI fuehrt sie aus.
-    // Beide Pfade in dieselbe SQLite zu migrieren geht nicht, weil die
-    // Tenant-Migrationen eine eigene `users`-Tabelle mitbringen. Die Tests sind
-    // nach der vorhandenen Konvention geschrieben und greifen, sobald die
-    // Tenant-Testeinrichtung steht.
-
     public function test_user_can_rate_a_movie()
     {
         $user  = User::factory()->create();

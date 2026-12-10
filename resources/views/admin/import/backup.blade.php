@@ -44,7 +44,7 @@
                                 </div>
                                 <div x-show="!selectedFile">
                                     <p class="text-lg text-white font-black tracking-tight">ZIP-Datei wählen</p>
-                                    <p class="text-white/20 text-[10px] mt-2 uppercase tracking-[0.2em] font-black italic">Bypass Cloudflare (Chunked Upload)</p>
+                                    <p class="text-white/20 text-[10px] mt-2 uppercase tracking-[0.2em] font-black italic">Auch für große Dateien</p>
                                 </div>
                                 <div x-show="selectedFile" class="animate-in zoom-in duration-300">
                                     <p class="text-lg text-white font-black tracking-tight" x-text="selectedFile?.name"></p>
@@ -72,9 +72,9 @@
 
                         <div class="mt-8 p-6 bg-emerald-500/5 rounded-[1.5rem] border border-emerald-500/10">
                             <p class="text-[10px] text-emerald-400 font-black uppercase tracking-widest mb-2 flex items-center gap-2">
-                                <i class="bi bi-shield-lock-fill"></i> SaaS-Übertragung aktiv
+                                <i class="bi bi-shield-lock-fill"></i> Auch große Dateien
                             </p>
-                            <p class="text-[10px] text-white/40 leading-relaxed font-medium">Große Dateien werden automatisch gestückelt. Dies umgeht das 100MB Cloudflare-Limit und ist sicherer als ein direkter Upload.</p>
+                            <p class="text-[10px] text-white/40 leading-relaxed font-medium">Große Dateien werden automatisch gestückelt. So klappt der Upload auch über das normale Größenlimit hinaus.</p>
                         </div>
                     </div>
                 </div>
@@ -147,7 +147,7 @@
             <!-- Global Information -->
             <div class="lg:col-span-2">
                 <div class="glass p-10 rounded-[3.5rem] border-white/5 bg-gradient-to-r from-emerald-600/5 to-transparent">
-                    <h3 class="text-lg font-black text-white mb-6 uppercase tracking-tight">Sicherheits & SaaS Hinweise</h3>
+                    <h3 class="text-lg font-black text-white mb-6 uppercase tracking-tight">Hinweise</h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                         <div class="space-y-3">
                             <div class="flex items-center gap-3 text-emerald-500">

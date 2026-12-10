@@ -7,11 +7,8 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Gemeinsame Bild-URL-Auflösung für Movie und WishlistMovie.
  *
- * Standalone-Variante: Medien liegen ausschliesslich lokal unter
- * storage/app/public und werden ueber den /media-Proxy ausgeliefert.
- * Die Cloud kennt hier zusaetzlich eine S3- und eine 'central'-Disk –
- * beides ist Cloud-Infrastruktur und in der Selfhosted-Variante bewusst nicht
- * vorhanden.
+ * Medien liegen unter storage/app/public und werden ueber den /media-Proxy
+ * ausgeliefert.
  */
 trait ResolvesMediaUrls
 {

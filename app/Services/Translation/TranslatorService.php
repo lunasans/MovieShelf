@@ -6,7 +6,7 @@ use App\Models\Setting;
 use App\Services\Translation\Drivers\LibreTranslateDriver;
 
 /**
- * Baut den im Cadmin eingestellten Uebersetzungsdienst und reicht Texte durch.
+ * Baut den in den Einstellungen hinterlegten Uebersetzungsdienst und reicht Texte durch.
  * Aktuell ist das LibreTranslate — selbst hostbar, dadurch verlassen die Texte
  * den eigenen Server nicht. Weitere Anbieter waeren ein zusaetzlicher Treiber
  * hinter TranslatorDriver.
@@ -114,16 +114,12 @@ class TranslatorService
 
     protected function driver(): ?TranslatorDriver
     {
-        if (Setting::get('translator_active', '0') !== '1') {
-            return null;
-        }
-
-        $endpoint = trim((string) Setting::get('translator_endpoint', ''));
+        $endpoint = trim((string) Setting::get('libretranslate_url', ''));
 
         if ($endpoint === '') {
             return null;
         }
 
-        return new LibreTranslateDriver($endpoint, (string) Setting::get('translator_api_key', ''));
+        return new LibreTranslateDriver($endpoint, (string) Setting::get('libretranslate_api_key', ''));
     }
 }

@@ -34,10 +34,10 @@ class ActorController extends Controller
         $letter = strtoupper($request->get('letter'));
 
         if ($request->ajax()) {
-            return view('tenant.actors.partials.actor-list', compact('groupedActors'))->render();
+            return view('shelf.actors.partials.actor-list', compact('groupedActors'))->render();
         }
 
-        return view('tenant.actors.index', compact(
+        return view('shelf.actors.index', compact(
             'actors',
             'groupedActors',
             'availableLetters',
@@ -102,14 +102,14 @@ class ActorController extends Controller
     {
         $data = $this->getActorData($actor);
 
-        return view('tenant.actors.show', $data);
+        return view('shelf.actors.show', $data);
     }
 
     public function details(Actor $actor)
     {
         $data = $this->getActorData($actor);
 
-        return view('tenant.actors.partials.details', $data);
+        return view('shelf.actors.partials.details', $data);
     }
 
     protected function getActorData(Actor $actor)

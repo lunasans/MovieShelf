@@ -91,8 +91,7 @@ class TwoFactorController extends Controller
 
     public function challenge()
     {
-        // Nur auf Regalen erreichbar (Route liegt in routes/tenant.php).
-        return view('tenant.auth.two-factor-challenge');
+        return view('shelf.auth.two-factor-challenge');
     }
 
     public function verify(Request $request)

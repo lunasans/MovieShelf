@@ -102,7 +102,7 @@ return [
     'middleware' => [
         'web',
         'auth',
-        'central.admin',
+        'admin',
         AuthorizeLogViewer::class,
     ],
 
@@ -118,7 +118,7 @@ return [
     'api_middleware' => [
         'web',
         'auth',
-        'central.admin',
+        'admin',
         EnsureFrontendRequestsAreStateful::class,
         AuthorizeLogViewer::class,
     ],

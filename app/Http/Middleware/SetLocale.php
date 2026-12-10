@@ -13,9 +13,6 @@ class SetLocale
      * Reihenfolge: explizite Wahl (Session) > Benutzereinstellung >
      * Accept-Language des Browsers > konfigurierter Default > config/app.php.
      *
-     * Laeuft sowohl auf Tenant- als auch auf Central-Routes. Auf Central gibt
-     * es keinen angemeldeten Benutzer, dort entscheidet Session bzw. Browser.
-     *
      * @return mixed
      */
     public function handle(Request $request, Closure $next)

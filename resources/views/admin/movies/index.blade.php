@@ -152,7 +152,7 @@
                     @endif
                 </form>
 
-                @include('tenant.movies.partials.sort-select')
+                @include('shelf.movies.partials.sort-select')
 
                 @if(request('filter') === 'locked')
                     <a href="{{ route('admin.movies.index') }}" class="px-4 py-2 bg-white/5 text-white/60 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all flex items-center gap-2">

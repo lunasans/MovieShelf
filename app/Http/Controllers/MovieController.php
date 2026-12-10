@@ -167,12 +167,12 @@ class MovieController extends Controller
                 : Setting::get('default_guest_layout', 'classic');
 
             if ($currentLayout === 'streaming') {
-                return view('tenant.movies.partials.streaming-movie-list-ajax', compact('movies'))->render();
+                return view('shelf.movies.partials.streaming-movie-list-ajax', compact('movies'))->render();
             }
-            return view('tenant.movies.partials.movie-list-ajax', compact('movies', 'viewMode'))->render();
+            return view('shelf.movies.partials.movie-list-ajax', compact('movies', 'viewMode'))->render();
         }
 
-        return view('tenant.dashboard', compact(
+        return view('shelf.dashboard', compact(
             'movies',
             'filmTotal',
             'collectionTypes',
@@ -211,7 +211,7 @@ class MovieController extends Controller
             ? auth()->user()->layout
             : Setting::get('default_guest_layout', 'classic');
 
-        return view('tenant.movies.show', compact('movie', 'layoutMode', 'similarMovies'));
+        return view('shelf.movies.show', compact('movie', 'layoutMode', 'similarMovies'));
     }
 
     public function details(Movie $movie)
@@ -229,7 +229,7 @@ class MovieController extends Controller
             ? auth()->user()->layout
             : \App\Models\Setting::get('default_guest_layout', 'classic');
 
-        return view('tenant.movies.partials.details', compact('movie', 'similarMovies', 'layoutMode'));
+        return view('shelf.movies.partials.details', compact('movie', 'similarMovies', 'layoutMode'));
     }
 
     /**

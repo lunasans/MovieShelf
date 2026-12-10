@@ -92,7 +92,7 @@ class MovieControllerTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('movies.details', $movie1));
         
         $response->assertStatus(200);
-        $response->assertViewIs('tenant.movies.partials.details');
+        $response->assertViewIs('shelf.movies.partials.details');
         $response->assertSee('SciFi 1');
     }
 

@@ -18,7 +18,7 @@ class ListController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('tenant.lists.index', compact('lists'));
+        return view('shelf.lists.index', compact('lists'));
     }
 
     public function show(MovieList $list)
@@ -27,7 +27,7 @@ class ListController extends Controller
 
         $items = $list->allItems();
 
-        return view('tenant.lists.show', compact('list', 'items'));
+        return view('shelf.lists.show', compact('list', 'items'));
     }
 
     /** Öffentliche Read-only-Ansicht einer geteilten Liste (kein Login nötig). */
@@ -37,7 +37,7 @@ class ListController extends Controller
 
         $items = $list->allItems();
 
-        return view('tenant.lists.shared', compact('list', 'items'));
+        return view('shelf.lists.shared', compact('list', 'items'));
     }
 
     /** Teilen ein-/ausschalten: Token erzeugen bzw. entfernen. */

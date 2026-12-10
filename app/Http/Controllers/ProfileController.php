@@ -30,7 +30,7 @@ class ProfileController extends Controller
             $qrCodeSvg = $this->generateQrCodeSvg($user->email, $secret);
         }
 
-        return view('tenant.profile.edit', [
+        return view('shelf.profile.edit', [
             'user' => $user,
             'qrCodeSvg' => $qrCodeSvg,
             'secret' => $secret,

@@ -35,8 +35,7 @@ trait ManagesEmailTemplates
     }
 
     /**
-     * Empfaengersprache: die des adressierten Benutzers, sonst die im Cadmin
-     * eingestellte Standardsprache neuer Regale, sonst der Config-Fallback.
+     * Empfaengersprache: die des adressierten Benutzers, sonst die der App.
      *
      * Wichtig, weil die meisten Mails aus einem Admin- oder Scheduler-Kontext
      * verschickt werden — die dort aktive Locale ist die des Ausloesenden,
@@ -56,14 +55,7 @@ trait ManagesEmailTemplates
             }
         }
 
-        // Bewusst ueber die zentrale Verbindung: default_tenant_language ist
-        // eine Plattform-Einstellung. Wird die Mail aus einem Regal heraus
-        // verschickt, zeigt Setting auf dessen Datenbank — dort gibt es den
-        // Schluessel nicht, und die Aufloesung fiele still auf Englisch
-        // zurueck, obwohl die Plattform auf Deutsch steht.
-        $default = (string) (\App\Models\Setting::query()
-            ->where('key', 'default_tenant_language')
-            ->value('value') ?? '');
+        $default = (string) config('app.locale');
 
         return array_key_exists($default, $supported)
             ? $default
@@ -119,7 +111,7 @@ trait ManagesEmailTemplates
             '/<x-mail::button\s+:url="([^"]*)"[^>]*>(.*?)<\/x-mail::button>/s',
             function ($m) use ($data) {
                 $url = $m[1];
-                // Resolve bare $variable references like $tenantUrl
+                // Resolve bare $variable references like $seriesUrl
                 $url = preg_replace_callback('/\$(\w+)/', function ($vm) use ($data) {
                     return isset($data[$vm[1]]) && is_scalar($data[$vm[1]]) ? $data[$vm[1]] : $vm[0];
                 }, $url);

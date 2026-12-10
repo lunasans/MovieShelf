@@ -128,10 +128,10 @@ class BackupImportController extends Controller
         $safeFilename = $this->sanitizeFilename($request->filename);
         $filePath = Storage::disk($this->importDisk)->path($this->importPath . '/' . $safeFilename);
         
-        Log::info("SaaS Local Import angefordert für: " . $safeFilename);
+        Log::info("Lokaler Import angefordert für: " . $safeFilename);
 
         if (!file_exists($filePath)) {
-            Log::error("SaaS Local Import fehlgeschlagen: Datei existiert nicht unter " . $filePath);
+            Log::error("Lokaler Import fehlgeschlagen: Datei existiert nicht unter " . $filePath);
             return back()->with('error', 'Datei nicht auf dem Server gefunden.');
         }
 
@@ -141,7 +141,7 @@ class BackupImportController extends Controller
     protected function processZip($zipPath)
     {
         set_time_limit(300); // Allow up to 5 minutes for large imports
-        Log::info('SaaS Backup Import gestartet von: ' . $zipPath);
+        Log::info('Backup Import gestartet von: ' . $zipPath);
         
         $tempDir = storage_path('app/temp_import_' . uniqid());
         
@@ -191,7 +191,7 @@ class BackupImportController extends Controller
 
             DB::beginTransaction();
             
-            // Wipe existing data (Tenant database)
+            // Wipe existing data
             DB::table('film_actor')->delete();
             DB::table('movies')->delete();
             DB::table('actors')->delete();
@@ -224,7 +224,7 @@ class BackupImportController extends Controller
                 DB::table('film_actor')->insert($data);
             }
 
-            // Media Assets - Use tenant-aware storage pathing
+            // Media Assets
             $targetPublicPath = storage_path('app/public');
             
             if (!File::isDirectory($targetPublicPath)) {

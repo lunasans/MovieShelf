@@ -7,7 +7,7 @@ use App\Models\Setting;
 class OnboardingController extends Controller
 {
     /**
-     * Blendet die Onboarding-Checkliste im Regal dauerhaft aus (pro Tenant).
+     * Blendet die Onboarding-Checkliste im Regal dauerhaft aus.
      */
     public function dismiss()
     {

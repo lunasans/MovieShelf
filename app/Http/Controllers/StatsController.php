@@ -187,9 +187,9 @@ class StatsController extends Controller
         );
 
         if (request()->ajax()) {
-            return view('tenant.movies.partials.stats', $viewData);
+            return view('shelf.movies.partials.stats', $viewData);
         }
 
-        return view('tenant.statistics', $viewData);
+        return view('shelf.statistics', $viewData);
     }
 }
