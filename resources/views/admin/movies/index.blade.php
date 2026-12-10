@@ -4,8 +4,10 @@
     <div class="space-y-8" x-data="{
         selected: [],
         batchAction: '',
-        batchGenre: '',
-        showGenreInput: false,
+        showSet: false,
+        field: 'collection_type',
+        value: '',
+        fields: @js(\App\Support\BatchFields::all()),
         toggleAll(checked, ids) { this.selected = checked ? ids : []; },
         toggle(id) {
             const i = this.selected.indexOf(id);
@@ -14,40 +16,59 @@
         isSelected(id) { return this.selected.includes(id); },
         submitBatch(action) {
             if (this.selected.length === 0) return;
-            if (action === 'genre') { this.showGenreInput = true; return; }
             if (action === 'delete' && !confirm(this.selected.length + ' Filme deaktivieren?')) return;
             this.batchAction = action;
             this.$nextTick(() => this.$refs.batchForm.submit());
         },
-        confirmGenre() {
-            if (!this.batchGenre.trim()) return;
-            this.batchAction = 'genre';
-            this.$nextTick(() => this.$refs.batchForm.submit());
+        confirmSet() {
+            const f = this.fields[this.field];
+            const value = this.value.trim();
+            if (value === '' && f.required) return;
+            if (value === '' && !confirm(f.label + ' bei ' + this.selected.length + ' Filmen leeren?')) return;
+            this.value = value;
+            this.submitBatch('set');
         }
     }">
         <!-- Batch Action Bar (floats when items selected) -->
         <div x-show="selected.length > 0"
              x-transition
-             class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-6 py-4 glass border border-white/20 rounded-2xl shadow-2xl backdrop-blur-2xl"
+             class="fixed bottom-8 left-1/2 md:left-[calc(50%+9rem)] -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] md:max-w-[calc(100vw-20rem)] z-50 flex flex-wrap items-center justify-center gap-3 px-6 py-4 glass border border-white/20 rounded-2xl shadow-2xl backdrop-blur-2xl"
              x-cloak>
             <span class="text-xs font-black text-white/60 uppercase tracking-widest me-2" x-text="selected.length + ' ausgewählt'"></span>
             <button @click="submitBatch('restore')" class="px-4 py-2 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-500/30 transition-all">
                 <i class="bi bi-check-circle me-1"></i>Aktivieren
             </button>
-            <button @click="submitBatch('genre')" class="px-4 py-2 bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-500/30 transition-all">
-                <i class="bi bi-tag me-1"></i>Genre
+            <button @click="showSet = !showSet" class="px-4 py-2 bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-500/30 transition-all">
+                <i class="bi bi-pencil me-1"></i>Ändern
             </button>
             <button @click="submitBatch('delete')" class="px-4 py-2 bg-rose-500/20 border border-rose-500/30 text-rose-400 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-rose-500/30 transition-all">
                 <i class="bi bi-eye-slash me-1"></i>Deaktivieren
             </button>
-            <button @click="selected = []" class="px-3 py-2 text-white/30 hover:text-white rounded-xl transition-colors text-xs"><i class="bi bi-x-lg"></i></button>
+            <button @click="selected = []; showSet = false" class="px-3 py-2 text-white/30 hover:text-white rounded-xl transition-colors text-xs"><i class="bi bi-x-lg"></i></button>
 
-            <!-- Genre input overlay -->
-            <div x-show="showGenreInput" x-transition class="absolute bottom-full mb-3 left-0 right-0 flex items-center gap-2 px-4 py-3 glass border border-indigo-500/30 rounded-2xl shadow-xl" x-cloak>
-                <input x-model="batchGenre" type="text" placeholder="Genre eingeben (z.B. Action, Drama)" @keydown.enter="confirmGenre()"
-                       class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-indigo-500/50">
-                <button @click="confirmGenre()" class="px-3 py-2 bg-indigo-600 text-white rounded-xl text-xs font-black">OK</button>
-                <button @click="showGenreInput = false; batchGenre = ''" class="px-3 py-2 text-white/40 hover:text-white rounded-xl text-xs">Abbrechen</button>
+            <!-- Feld fuer alle markierten Filme setzen -->
+            <div x-show="showSet" x-transition class="absolute bottom-full mb-3 left-0 right-0 flex flex-wrap items-center gap-2 px-4 py-3 glass border border-indigo-500/30 rounded-2xl shadow-xl" x-cloak>
+                <select x-model="field" @change="value = ''" aria-label="Feld"
+                        class="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-indigo-500/50 cursor-pointer">
+                    <template x-for="(f, key) in fields" :key="key">
+                        <option :value="key" x-text="f.label" :selected="key === field" class="bg-zinc-900"></option>
+                    </template>
+                </select>
+                <template x-if="fields[field].options">
+                    <select x-model="value" aria-label="Wert"
+                            class="flex-1 min-w-[8rem] bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-indigo-500/50 cursor-pointer">
+                        <option value="" x-text="fields[field].required ? '— Bitte wählen —' : '— Leeren —'" class="bg-zinc-900"></option>
+                        <template x-for="(label, key) in fields[field].options" :key="key">
+                            <option :value="key" x-text="label" class="bg-zinc-900"></option>
+                        </template>
+                    </select>
+                </template>
+                <template x-if="!fields[field].options">
+                    <input x-model="value" type="text" :maxlength="fields[field].max" placeholder="Neuer Wert (leer = löschen)" aria-label="Wert" @keydown.enter="confirmSet()"
+                           class="flex-1 min-w-[8rem] bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-indigo-500/50">
+                </template>
+                <button @click="confirmSet()" class="px-3 py-2 bg-indigo-600 text-white rounded-xl text-xs font-black">Setzen</button>
+                <button @click="showSet = false; value = ''" class="px-3 py-2 text-white/40 hover:text-white rounded-xl text-xs">Abbrechen</button>
             </div>
         </div>
 
@@ -55,10 +76,10 @@
         <form x-ref="batchForm" action="{{ route('admin.movies.batch') }}" method="POST" class="hidden">
             @csrf
             <input type="hidden" name="action" x-bind:value="batchAction">
-            <input type="hidden" name="genre" x-bind:value="batchGenre">
-            <template x-for="id in selected" :key="id">
-                <input type="hidden" name="ids[]" :value="id">
-            </template>
+            <input type="hidden" name="field" x-bind:value="field">
+            <input type="hidden" name="value" x-bind:value="value">
+            {{-- Eine Liste statt einzelner Felder: PHP kappt Formulare ab 1000 Feldern --}}
+            <input type="hidden" name="ids" x-bind:value="selected.join(',')">
         </form>
 
         <!-- Top Actions & Search Bar -->
@@ -168,6 +189,10 @@
             </div>
         @endif
 
+        @if($errors->any())
+            <div class="p-6 bg-rose-500/10 border border-rose-500/20 rounded-3xl text-rose-400 text-sm font-bold">{{ $errors->first() }}</div>
+        @endif
+
         <!-- Premium Movies Table -->
         <div class="glass rounded-[3rem] border-white/5 shadow-3xl overflow-hidden">
             <div class="overflow-x-auto overflow-y-hidden">
@@ -175,7 +200,9 @@
                     <thead>
                         <tr class="bg-white/[0.02] border-b border-white/5">
                             <th class="px-6 py-6 w-12">
-                                <input type="checkbox" @change="toggleAll($event.target.checked, {{ $movies->pluck('id') }})"
+                                <input type="checkbox" @change="toggleAll($event.target.checked, {{ $allIds }})"
+                                       :checked="selected.length > 0 && selected.length === {{ $movies->total() }}"
+                                       title="Alle {{ $movies->total() }} markieren" aria-label="Alle {{ $movies->total() }} markieren"
                                        class="w-4 h-4 rounded border-white/20 bg-white/5 accent-rose-500 cursor-pointer">
                             </th>
                             <th class="px-4 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">Sammlung & Titel</th>
