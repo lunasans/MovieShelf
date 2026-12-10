@@ -33,7 +33,9 @@ Sortieren kannst du nach Titel, Sammlungsnummer, Jahr, Kaufdatum, Hinzugefügt, 
 
 ## Box-Sets
 
-Ein Box-Set steht als ein Eintrag in der Liste. Ein Klick auf das Symbol mit der Anzahl klappt die enthaltenen Teile auf.
+Ein Box-Set steht als ein Eintrag in der Liste. Ein Klick auf das Symbol mit der Anzahl zeigt die enthaltenen Teile. In der Kachelansicht hängt es von den [Einstellungen](verwaltung.md#box-sets-in-der-kachelansicht) ab, wo sie erscheinen. In der Listenansicht klappen sie immer unter dem Eintrag auf.
+
+Bei Suche und Filter steht ebenfalls die Box in der Liste, mit einem Hinweis wie „3 Treffer in diesem Box-Set“. Ein Klick darauf zeigt die Teile.
 
 ![Ausgeklapptes Box-Set](https://raw.githubusercontent.com/lunasans/MovieShelf/screenshots/issue-146/box-set.png)
 
