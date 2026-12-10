@@ -8,6 +8,12 @@ Runs as a single container. No external services required.
 
 ---
 
+## Documentation
+
+The [user guide](docs/handbuch/README.md) (in German) explains how to use and manage MovieShelf.
+
+---
+
 ## Quick start
 
 Create a `docker-compose.yml`:
