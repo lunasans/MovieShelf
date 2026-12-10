@@ -50,13 +50,11 @@ class MovieController extends Controller
         }
 
         if ($request->filter === 'missing_cover') {
-            $query->whereNull('cover_id');
+            $query->withoutCover();
         }
 
         if ($request->filter === 'missing_trailer') {
-            $query->whereNotNull('tmdb_id')->where(function($q) {
-                $q->whereNull('trailer_url')->orWhere('trailer_url', '');
-            });
+            $query->withoutTrailer();
         }
 
         // Fuer "alle Treffer markieren", auch ueber die Seite hinaus
