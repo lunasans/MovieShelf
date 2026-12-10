@@ -42,7 +42,8 @@ return [
         'X-Content-Type-Options' => 'nosniff',
         'X-Frame-Options' => 'SAMEORIGIN',
         'Referrer-Policy' => 'strict-origin-when-cross-origin',
-        'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
+        // Kamera nur fuer MovieShelf selbst: Strichcode-Scanner der Suche
+        'Permissions-Policy' => 'camera=(self), microphone=(), geolocation=()',
     ],
 
     // Nur auf HTTPS-Antworten gesetzt. Bewusst ohne includeSubDomains: eine
