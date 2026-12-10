@@ -146,8 +146,8 @@ class Movie extends Model
      * - "#382": genau die Sammlungsnummer
      * - "4 012345 678901": Strichcode (EAN/UPC), Trennzeichen egal
      * - sonst: jedes Wort muss in irgendeinem Feld vorkommen, "Horizon
-     *   Paramount" findet also den Film ueber Titel und Studio. Eine reine
-     *   Zahl trifft zusaetzlich die Sammlungsnummer.
+     *   Paramount" findet also den Film ueber Titel und Studio. Kurze
+     *   Zahlen treffen keine Strichcodes, sonst faende "24" fast alles.
      *
      * $private nur fuer angemeldete Nutzer: dann zaehlt auch der Schenkende.
      * Gaeste sehen diesen Namen nicht und duerfen ihn auch nicht ueber die
@@ -174,13 +174,7 @@ class Movie extends Model
             });
         }
 
-        return $query->where(function ($w) use ($term, $private) {
-            $w->where(fn ($t) => $this->applySearchWords($t, $term, $private));
-
-            if (preg_match('/^\d{1,9}$/', $term)) {
-                $w->orWhere('collection_no', (int) $term);
-            }
-        });
+        return $query->where(fn ($w) => $this->applySearchWords($w, $term, $private));
     }
 
     /** Jedes Wort muss in mindestens einem der durchsuchten Felder vorkommen. */
@@ -191,9 +185,10 @@ class Movie extends Model
         // Deckel, damit eine ueberlange Eingabe keine Riesenabfrage baut
         foreach (array_slice(preg_split('/\s+/u', $term), 0, 8) as $word) {
             $like = '%'.$word.'%';
+            $fields = preg_match('/^\d{1,5}$/', $word) ? array_diff($columns, ['upc']) : $columns;
 
-            $query->where(function ($w) use ($columns, $like) {
-                foreach ($columns as $column) {
+            $query->where(function ($w) use ($fields, $like) {
+                foreach ($fields as $column) {
                     $w->orWhere($column, 'like', $like);
                 }
 

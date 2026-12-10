@@ -67,8 +67,14 @@ class MovieSort
             : session(['movie_sort' => $key]);
     }
 
+    /** Bei einer Suche stehen Titeltreffer vorn, danach gilt die gewaehlte Sortierung. */
     public static function apply($query, string $key)
     {
+        $term = request()->query('q');
+        if (is_string($term) && trim($term) !== '') {
+            self::byRelevance($query, trim($term));
+        }
+
         [$column, $direction] = self::OPTIONS[$key] ?? self::OPTIONS[self::DEFAULT];
 
         if ($column === 'title') {
@@ -80,6 +86,22 @@ class MovieSort
         $query->orderByRaw("{$column} IS NULL")->orderBy($column, $direction);
 
         return self::byTitle($query, 'asc');
+    }
+
+    /**
+     * 0: Titel beginnt mit dem Suchbegriff, 1: Titel enthaelt ihn, auch bei
+     * einem Teil des Box-Sets, 2: Treffer in einem anderen Feld.
+     */
+    private static function byRelevance($query, string $term): void
+    {
+        $query->orderByRaw(
+            "CASE WHEN movies.title LIKE ? OR movies.sort_title LIKE ? THEN 0
+                WHEN movies.title LIKE ? OR movies.original_title LIKE ? THEN 1
+                WHEN EXISTS (SELECT 1 FROM movies AS parts WHERE parts.boxset_parent = movies.id
+                    AND (parts.title LIKE ? OR parts.original_title LIKE ?)) THEN 1
+                ELSE 2 END",
+            ["{$term}%", "{$term}%", "%{$term}%", "%{$term}%", "%{$term}%", "%{$term}%"]
+        );
     }
 
     /** Nach Sortiertitel, sonst Titel; die ID haelt das Blaettern stabil. */
