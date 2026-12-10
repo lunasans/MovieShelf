@@ -123,7 +123,7 @@ class MovieSearchTest extends TestCase
     public function test_short_numbers_do_not_match_barcodes()
     {
         $this->assertSame([], $this->found('345'));
-        $this->assertSame(['Event Horizon'], $this->found('345678'));
+        $this->assertSame(['Event Horizon'], $this->found('012345'));
     }
 
     public function test_title_hits_come_first()
