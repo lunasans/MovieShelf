@@ -130,8 +130,10 @@ jobs:
           pull: true
           # pull allein reicht nicht: bleibt das Basis-Image gleich, kaeme die
           # Schicht mit "apk upgrade" aus dem Cache und neue Alpine-Patches
-          # fehlten. Der Wochenlauf baut die Runtime-Stufe deshalb ohne Cache.
-          no-cache-filters: ${{ github.event_name == 'schedule' && 'runtime' || '' }}
+          # fehlten - im Image wie im Scan, der dann laengst behobene Luecken
+          # meldet. Die Runtime-Stufe wird deshalb ohne Cache gebaut. Nur
+          # Pull Requests nutzen ihn, dort wird nichts veroeffentlicht.
+          no-cache-filters: ${{ github.event_name != 'pull_request' && 'runtime' || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           load: ${{ !startsWith(github.ref, 'refs/tags/') && github.event_name != 'schedule' }}
