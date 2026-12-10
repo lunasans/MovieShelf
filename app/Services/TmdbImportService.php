@@ -9,6 +9,7 @@ use App\Models\Movie;
 use App\Models\Season;
 use App\Models\Episode;
 use App\Models\Studio;
+use App\Support\TmdbFacts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -58,6 +59,8 @@ class TmdbImportService
                     'tmdb_json' => $details,
                     'in_collection' => $inCollection,
                 ];
+
+                $data += TmdbFacts::missing($movie ?? new Movie, $details);
 
                 if ($movie) {
                     $movie->update($data);
@@ -111,6 +114,8 @@ class TmdbImportService
                     'tmdb_json' => $details,
                     'in_collection' => $inCollection,
                 ];
+
+                $data += TmdbFacts::missing($movie ?? new Movie, $details);
 
                 if ($movie) {
                     $movie->update($data);
@@ -590,7 +595,7 @@ class TmdbImportService
             $updateData['trailer_url'] = $this->extractTrailer($details) ?? $movie->trailer_url;
         }
 
-        return $updateData;
+        return $updateData + TmdbFacts::missing($movie, $details);
     }
 
     public function cleanTitle(string $title): string
