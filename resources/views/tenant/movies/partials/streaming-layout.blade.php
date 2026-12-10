@@ -165,7 +165,7 @@
         @if(request('q') || request('type') || request('media') === 'tv' || $hasActiveFilters)
             {{-- Search/Filter Results View --}}
             <section class="animate-in fade-in slide-in-from-bottom-8 duration-700">
-                <div class="flex items-center justify-between mb-10 px-4 sm:px-12 md:px-20">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-10 px-4 sm:px-12 md:px-20">
                     <div>
                         <h2 class="text-4xl font-black text-white tracking-tighter mb-2 uppercase italic">
                             @if(request('q'))
@@ -180,9 +180,12 @@
                             {{ $movies->total() }} {{ __('Movies found') }}
                         </p>
                     </div>
+                    <div class="flex flex-wrap items-center gap-3 min-w-0">
+                    @include('tenant.movies.partials.sort-select')
                     <a href="{{ route('dashboard') }}" class="px-6 py-3 bg-white/5 border border-white/10 rounded-2xl text-[10px] font-black text-white/40 uppercase tracking-widest hover:text-white hover:bg-white/10 transition-all italic">
                         <i class="bi bi-x-lg mr-2"></i> {{ __('Clear') }}
                     </a>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20">
@@ -375,7 +378,7 @@
 
         {{-- Row: All Movies Grid --}}
         <section class="animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500">
-            <div class="flex items-center justify-between mb-10 px-4 sm:px-12 md:px-20">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-10 px-4 sm:px-12 md:px-20">
                 <div>
                     <h2 class="text-4xl font-black text-white tracking-tighter mb-2 uppercase italic">
                         {{ __('All Movies') }}
@@ -384,6 +387,7 @@
                         {{ $movies->total() }} {{ __('Movies available') }}
                     </p>
                 </div>
+                @include('tenant.movies.partials.sort-select')
             </div>
 
             <div x-ref="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20 pb-8">

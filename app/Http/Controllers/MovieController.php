@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Movie;
 use App\Models\Setting;
+use App\Support\MovieSort;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class MovieController extends Controller
 {
@@ -71,7 +73,7 @@ class MovieController extends Controller
         }
 
         $perPage = Setting::get('items_per_page', 20);
-        $movies = $query->withCount('boxsetChildren')->orderBy('title')->paginate($perPage)->withQueryString();
+        $movies = $query->withCount('boxsetChildren')->tap(fn ($w) => MovieSort::apply($w, MovieSort::current()))->paginate($perPage)->withQueryString();
         $collectionTypes = Movie::where('is_deleted', false)->where('in_collection', true)->distinct()->whereNotNull('collection_type')->orderBy('collection_type')->pluck('collection_type');
 
         $genres = Movie::where('is_deleted', false)->where('in_collection', true)->whereNotNull('genre')->pluck('genre')
@@ -174,6 +176,16 @@ class MovieController extends Controller
             'seriesTotal',
             'continueWatching'
         ));
+    }
+
+    /** Merkt sich die gewaehlte Sortierung der Filmliste. */
+    public function sort(Request $request)
+    {
+        $validated = $request->validate(['sort' => ['required', 'string', Rule::in(MovieSort::keys())]]);
+
+        MovieSort::remember($validated['sort']);
+
+        return back()->withFragment('filmliste');
     }
 
     public function show(Movie $movie)

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\ResolvesMediaUrls;
+use App\Support\SortTitle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +58,7 @@ class Movie extends Model
         'media_company',
         'condition',
         'original_title',
+        'sort_title',
         'countries',
         'release_date',
         'notes',
@@ -354,6 +356,26 @@ class Movie extends Model
 
     /** Waehrungen ohne Nachkommastellen in der Anzeige ("1.500 ¥" statt "1.500,00 ¥"). */
     private const ZERO_DECIMALS = ['JPY', 'KRW', 'VND', 'IDR', 'CLP', 'ISK', 'TRL'];
+
+    protected static function booted(): void
+    {
+        // Sortiertitel selbst ableiten, solange keiner gepflegt ist. Ein
+        // abgeleiteter zieht mit, wenn sich der Titel aendert.
+        static::saving(function (Movie $movie) {
+            if ($movie->exists && ! array_key_exists('sort_title', $movie->getAttributes())) {
+                return; // nur teilweise geladen
+            }
+
+            $derived = filled($movie->sort_title)
+                && $movie->isDirty('title')
+                && ! $movie->isDirty('sort_title')
+                && $movie->sort_title === SortTitle::derive($movie->getOriginal('title'));
+
+            if (blank($movie->sort_title) || $derived) {
+                $movie->sort_title = SortTitle::derive($movie->title);
+            }
+        });
+    }
 
     /** Kaufpreis mit Waehrungszeichen, z.B. "19,99 €" oder "24,99 $"; ohne Preis null. */
     public function formattedPurchasePrice(): ?string
