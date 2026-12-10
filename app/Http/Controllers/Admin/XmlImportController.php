@@ -385,7 +385,7 @@ class XmlImportController extends Controller
             $movie = new Movie($data + ['user_id' => auth()->id()]);
             // Wie bisher: ist die ID mit der Sammlungsnummer frei, bekommt der
             // Film sie - sonst die naechste freie.
-            if (! Movie::whereKey($collectionNo)->exists()) {
+            if ($collectionNo > 0 && ! Movie::whereKey($collectionNo)->exists()) {
                 $movie->id = $collectionNo;
             }
             $movie->save();
