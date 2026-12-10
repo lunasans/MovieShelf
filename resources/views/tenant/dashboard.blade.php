@@ -333,7 +333,7 @@
                                 @blur="isSearchFocused = false"
                                 @keydown.window.prevent.slash="if($event.target.tagName !== 'INPUT' && $event.target.tagName !== 'TEXTAREA') { $el.querySelector('input').focus() }"
                                 placeholder="{{ __('Title, person, studio, #number, barcode …') }}" title="{{ __('Search hint') }}"
-                                class="w-full bg-white/10 border border-white/20 rounded-[2rem] py-2 px-6 pl-14 focus:ring-8 focus:ring-rose-500/20 focus:border-rose-500/50 text-base transition-all placeholder:text-gray-400 backdrop-blur-2xl group-hover:bg-white/15 shadow-2xl text-white"
+                                class="w-full bg-white/10 border border-white/20 rounded-[2rem] py-2 px-6 pl-14 pointer-coarse:pr-14 focus:ring-8 focus:ring-rose-500/20 focus:border-rose-500/50 text-base transition-all placeholder:text-gray-400 backdrop-blur-2xl group-hover:bg-white/15 shadow-2xl text-white"
                                 :class="isSearchFocused ? 'bg-white/20 border-rose-500/50 shadow-[0_0_40px_rgba(59,130,246,0.3)]' : ''"
                             >
                             <div class="absolute left-6 top-1/2 -translate-y-1/2 flex items-center justify-center transition-transform duration-300" :class="isSearchFocused ? 'scale-110' : ''">
@@ -341,10 +341,11 @@
                             </div>
                             
                             <!-- Shortcut Hint -->
-                            <div class="absolute right-6 top-1/2 -translate-y-1/2 px-3 py-1 rounded-xl bg-black/20 border border-white/10 text-xs font-black text-gray-500 pointer-events-none transition-opacity duration-300 hidden sm:flex items-center gap-1" :class="isSearchFocused ? 'opacity-0' : 'opacity-100'">
+                            <div class="absolute right-6 top-1/2 -translate-y-1/2 px-3 py-1 rounded-xl bg-black/20 border border-white/10 text-xs font-black text-gray-500 pointer-events-none transition-opacity duration-300 hidden sm:flex pointer-coarse:hidden items-center gap-1" :class="isSearchFocused ? 'opacity-0' : 'opacity-100'">
                                 <span class="tracking-widest capitalize">Suchen</span>
                                 <span class="bg-white/10 px-1.5 py-0.5 rounded ml-1">/</span>
                             </div>
+                            @include('partials.barcode-button', ['class' => 'right-2'])
                         </form>
                     </div>
 
@@ -544,7 +545,7 @@
             @endif
 
             <!-- List Area Header -->
-            <div class="flex items-center justify-between mb-8 px-2 gap-4 flex-wrap min-h-[40px]">
+            <div data-search-results class="scroll-mt-28 flex items-center justify-between mb-8 px-2 gap-4 flex-wrap min-h-[40px]">
                 <h2 class="text-xl font-black text-white flex items-center gap-4">
                     <div class="h-10 w-10 bg-gradient-to-br from-rose-500 to-rose-600 rounded-xl flex items-center justify-center shadow-lg shadow-rose-500/20">
                         <i class="bi {{ request('media') === 'tv' ? 'bi-tv' : 'bi-collection-play' }}"></i>
