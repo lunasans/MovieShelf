@@ -36,11 +36,6 @@
              class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center justify-center gap-3 px-6 py-4 glass border border-white/20 rounded-2xl shadow-2xl backdrop-blur-2xl"
              x-cloak>
             <span class="text-xs font-black text-white/60 uppercase tracking-widest me-2" x-text="selected.length + ' ausgewählt'"></span>
-            @if($movies->hasPages())
-                <button type="button" x-show="selected.length < {{ $movies->total() }}" @click="selected = {{ $allIds }}" class="px-4 py-2 bg-white/10 border border-white/20 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-white/20 transition-all">
-                    <i class="bi bi-check2-all me-1"></i>Alle {{ $movies->total() }} markieren
-                </button>
-            @endif
             <button @click="submitBatch('restore')" class="px-4 py-2 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-500/30 transition-all">
                 <i class="bi bi-check-circle me-1"></i>Aktivieren
             </button>
@@ -199,13 +194,6 @@
             <div class="p-6 bg-rose-500/10 border border-rose-500/20 rounded-3xl text-rose-400 text-sm font-bold">{{ $errors->first() }}</div>
         @endif
 
-        @if($movies->hasPages())
-            <button type="button" @click="selected = {{ $allIds }}" class="px-4 py-2 bg-white/5 text-white/60 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all inline-flex items-center gap-2">
-                <i class="bi bi-check2-all"></i>
-                Alle {{ $movies->total() }} {{ request('q') || request('filter') ? 'Treffer' : 'Filme' }} markieren
-            </button>
-        @endif
-
         <!-- Premium Movies Table -->
         <div class="glass rounded-[3rem] border-white/5 shadow-3xl overflow-hidden">
             <div class="overflow-x-auto overflow-y-hidden">
@@ -213,7 +201,9 @@
                     <thead>
                         <tr class="bg-white/[0.02] border-b border-white/5">
                             <th class="px-6 py-6 w-12">
-                                <input type="checkbox" @change="toggleAll($event.target.checked, {{ $movies->pluck('id') }})"
+                                <input type="checkbox" @change="toggleAll($event.target.checked, {{ $allIds }})"
+                                       :checked="selected.length > 0 && selected.length === {{ $movies->total() }}"
+                                       title="Alle {{ $movies->total() }} markieren" aria-label="Alle {{ $movies->total() }} markieren"
                                        class="w-4 h-4 rounded border-white/20 bg-white/5 accent-rose-500 cursor-pointer">
                             </th>
                             <th class="px-4 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">Sammlung & Titel</th>

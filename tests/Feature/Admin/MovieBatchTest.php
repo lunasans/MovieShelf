@@ -138,7 +138,6 @@ class MovieBatchTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.movies.index', ['q' => 'Staffel']));
 
         $this->assertEqualsCanonicalizing($hits->pluck('id')->all(), $response->viewData('allIds')->all());
-        $response->assertSee('Alle 7 Treffer markieren');
         $response->assertSee('Alle 7 markieren');
         // Beim Blaettern bleibt die Suche erhalten
         $response->assertSee('q=Staffel', false);
