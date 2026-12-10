@@ -143,6 +143,16 @@ class MovieBatchTest extends TestCase
         $response->assertSee('q=Staffel', false);
     }
 
+    public function test_type_of_a_boxset_applies_to_its_parts()
+    {
+        $box = Movie::factory()->create(['collection_type' => 'Film']);
+        $part = Movie::factory()->create(['collection_type' => 'Film', 'boxset_parent' => $box->id]);
+
+        $this->actingAs($this->admin)->post(route('admin.movies.batch'), ['action' => 'set', 'ids' => (string) $box->id, 'field' => 'collection_type', 'value' => 'Serie'])->assertSessionHasNoErrors();
+
+        $this->assertSame('Serie', $part->fresh()->collection_type);
+    }
+
     public function test_non_admin_is_rejected()
     {
         $movie = $this->movies(1)->first();

@@ -426,6 +426,12 @@ class MovieController extends Controller
         $count = DB::transaction(fn () => collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->chunk(500)
             ->sum(fn ($ids) => Movie::whereIntegerInRaw('id', $ids->values()->all())->update($changes)));
 
+        // Der Typ eines Box-Sets gilt auch fuer seine Teile
+        if (isset($changes['collection_type'])) {
+            collect($validated['ids'])->map(fn ($id) => (int) $id)->chunk(500)
+                ->each(fn ($ids) => Movie::whereIntegerInRaw('boxset_parent', $ids->values()->all())->update($changes));
+        }
+
         return back()->with('success', match ($validated['action']) {
             'delete' => "{$count} Filme wurden deaktiviert.",
             'restore' => "{$count} Filme wurden wiederhergestellt.",
