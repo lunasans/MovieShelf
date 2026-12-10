@@ -213,4 +213,47 @@ class BoxsetPartsTest extends TestCase
         // Bei einer Suche die Treffer
         $this->assertSame(3, $this->get(route('dashboard', ['q' => 'Alien']))->viewData('filmTotal'));
     }
+
+    public function test_empty_filter_fields_do_not_list_the_parts()
+    {
+        $this->box(['Teil Eins']);
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+            $titles = fn (string $query) => $this->actingAs($this->user)->get('/?'.$query)
+                ->assertOk()->viewData('movies')->pluck('title')->all();
+
+            $this->assertSame(['Die Box'], $titles('q=&type=&genre=&studio=&year_from=&year_to=&rating_min=&runtime_max='));
+            $this->assertContains('Teil Eins', $titles('genre=&year_from=2000'));
+        }
+    }
+
+    public function test_import_takes_owned_parts_without_a_number()
+    {
+        Storage::fake('local');
+        $dvd = fn ($id, $title, $no, $type, $inner = '') => "<DVD><ID>{$id}</ID><CollectionNumber>{$no}</CollectionNumber>{$type}<Title>{$title}</Title>{$inner}</DVD>";
+        $owned = '<CollectionType IsPartOfOwnedCollection="true">Owned</CollectionType>';
+        $own = '<CollectionType IsPartOfOwnedCollection="true">Keller</CollectionType>';
+        $wish = '<CollectionType IsPartOfOwnedCollection="false">Wish List</CollectionType>';
+        $import = fn () => $this->actingAs(User::factory()->create(['is_admin' => true]))->post(route('admin.import.xml'), [
+            'xml_file' => UploadedFile::fake()->createWithContent('c.xml', '<?xml version="1.0" encoding="UTF-8"?><Collection>'
+                .$dvd('B', 'Eberhofer Box', 715, $owned, '<BoxSet><Contents><Content>P1</Content><Content>P2</Content><Content>P3</Content></Contents></BoxSet>')
+                .$dvd('P1', 'Sauerkrautkoma', '', $owned).$dvd('P2', 'Kaiserschmarrndrama', '', $own).$dvd('P3', 'Wunschfilm', '', $wish)
+                .'</Collection>'),
+        ]);
+
+        $import();
+        $box = Movie::where('dvdprofiler_id', 'B')->sole();
+        $this->assertEquals(715, $box->collection_no);
+        $parts = $box->boxsetChildren()->orderBy('title')->get();
+        $this->assertSame(['Kaiserschmarrndrama', 'Sauerkrautkoma'], $parts->pluck('title')->all());
+        $this->assertSame([null, null], $parts->pluck('collection_no')->all());
+        $this->assertFalse(Movie::where('title', 'Wunschfilm')->exists());
+
+        // Von Hand vergebene Nummer ueberlebt den erneuten Import
+        $parts[1]->update(['collection_no' => 99]);
+        $import();
+        $this->assertEquals(99, $parts[1]->fresh()->collection_no);
+        $this->assertSame(3, Movie::count());
+    }
 }

@@ -252,8 +252,8 @@ class XmlImportController extends Controller
     private function importMovie($dvd): array
     {
         $collectionNo = (int) $dvd->CollectionNumber;
-        if ($collectionNo <= 0) {
-            // Ohne Sammlungsnummer besitzt man den Titel (noch) nicht.
+        if ($collectionNo <= 0 && ! $this->isOwned($dvd)) {
+            // Weder Sammlungsnummer noch als Besitz markiert.
             return [$this->importWish($dvd), null];
         }
 
@@ -327,9 +327,12 @@ class XmlImportController extends Controller
 
         // Die Sammlungsnummer ist eindeutig. Haelt sie schon ein anderer Film,
         // bleibt sie bei dem - der Import ueberschreibt nichts Fremdes.
-        $holder = Movie::where('collection_no', $collectionNo)->value('id');
-        if ($holder === null || ($movie && $holder === $movie->id)) {
-            $data['collection_no'] = $collectionNo;
+        // Ohne Nummer im Export bleibt eine vorhandene stehen.
+        if ($collectionNo > 0) {
+            $holder = Movie::where('collection_no', $collectionNo)->value('id');
+            if ($holder === null || ($movie && $holder === $movie->id)) {
+                $data['collection_no'] = $collectionNo;
+            }
         }
 
         // Physische Sammlungsdaten: nur uebernehmen, was im Export steht, damit
@@ -437,6 +440,21 @@ class XmlImportController extends Controller
         'wish list' => 'Wunschliste',
         'ordered' => 'Bestellt',
     ];
+
+    /**
+     * Gehoert der Titel laut DVD Profiler zum Besitz? Teile einer Box haben dort
+     * oft keine eigene Sammlungsnummer - die traegt nur die Box.
+     */
+    private function isOwned($dvd): bool
+    {
+        $type = strtolower(trim((string) ($dvd->CollectionType ?? '')));
+        if (isset(self::WISH_LISTS[$type])) {
+            return false;
+        }
+
+        return $type === 'owned'
+            || strtolower(trim((string) ($dvd->CollectionType['IsPartOfOwnedCollection'] ?? ''))) === 'true';
+    }
 
     /**
      * Nicht besessene Titel (Wunschliste/Bestellt) als externe Filme in die

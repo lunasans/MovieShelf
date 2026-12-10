@@ -25,7 +25,8 @@ class MovieController extends Controller
 
         $query = Movie::query()->where('is_deleted', false)->where('in_collection', true);
 
-        $hasFilters = $request->hasAny(['q', 'type', 'genre', 'studio', 'year_from', 'year_to', 'rating_min', 'runtime_max']);
+        // Das Filterformular schickt auch leere Felder mit, die zaehlen nicht
+        $hasFilters = $request->anyFilled(['q', 'type', 'genre', 'studio', 'year_from', 'year_to', 'rating_min', 'runtime_max']);
         if (! $hasFilters) {
             $query->whereNull('boxset_parent');
         } else {

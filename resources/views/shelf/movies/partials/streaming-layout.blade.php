@@ -100,7 +100,7 @@
 
         {{-- Advanced Filter Bar --}}
         @php
-            $hasActiveFilters = request()->hasAny(['genre','studio','year_from','year_to','rating_min','runtime_max']);
+            $hasActiveFilters = request()->anyFilled(['genre','studio','year_from','year_to','rating_min','runtime_max']);
         @endphp
         <div class="px-4 sm:px-12 md:px-20 mt-6">
             <form action="{{ route('dashboard') }}" method="GET"
