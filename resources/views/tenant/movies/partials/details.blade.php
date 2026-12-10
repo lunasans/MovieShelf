@@ -1,4 +1,4 @@
-@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::label($movie) : null; @endphp
+@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::badge($movie) : null; @endphp
 
 
 <div class="{{ $layoutMode === 'streaming' ? 'streaming-movie-details animate-in fade-in slide-in-from-bottom-8 duration-700' : 'animate-in fade-in slide-in-from-right-4 duration-500' }}"

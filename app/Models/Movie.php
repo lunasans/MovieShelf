@@ -115,6 +115,18 @@ class Movie extends Model
         return $this->belongsTo(Movie::class, 'boxset_parent');
     }
 
+    /**
+     * Was in Zaehlungen nach Typ einen Eintrag ergibt: von Film-Boxen die
+     * einzelnen Filme, eine Serien-Box dagegen als eine Serie.
+     */
+    public function scopeCountable($query)
+    {
+        return $query->where(fn ($q) => $q
+            ->where(fn ($film) => $film->moviesOnly()->whereDoesntHave('boxsetChildren'))
+            ->orWhere(fn ($series) => $series->seriesOnly()->whereDoesntHave('parentBoxset', fn ($box) => $box
+                ->seriesOnly()->where('in_collection', true)->where('is_deleted', false))));
+    }
+
     public function boxsetChildren()
     {
         return $this->hasMany(Movie::class, 'boxset_parent')

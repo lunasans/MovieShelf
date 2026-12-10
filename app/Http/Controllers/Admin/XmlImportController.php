@@ -708,10 +708,14 @@ class XmlImportController extends Controller
                 continue;
             }
 
+            // Teile einer Serien-Box sind ebenfalls Serie
+            $isSeries = Movie::whereKey($parentId)->seriesOnly()->exists();
+
             foreach ($children as $cOrigId) {
                 $childId = $idMapping[$cOrigId] ?? null;
                 if ($childId) {
-                    Movie::where('id', $childId)->update(['boxset_parent' => $parentId]);
+                    Movie::where('id', $childId)->update(['boxset_parent' => $parentId]
+                        + ($isSeries ? ['collection_type' => 'Serie'] : []));
                     $count++;
                 }
             }

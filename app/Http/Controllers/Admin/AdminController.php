@@ -25,7 +25,7 @@ class AdminController extends Controller
             'totalActors' => Actor::count(),
             'totalRuntime' => $collection()->moviesOnly()->whereDoesntHave('boxsetChildren')->sum('runtime'),
             'collectionTypes' => $collection()
-                ->whereDoesntHave('boxsetChildren')
+                ->countable()
                 ->selectRaw('collection_type, count(*) as count')
                 ->groupBy('collection_type')
                 ->orderBy('count', 'desc')

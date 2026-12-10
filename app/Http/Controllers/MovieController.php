@@ -96,7 +96,7 @@ class MovieController extends Controller
 
         // Serien-Sektion (nur auf dem ungefilterten Dashboard, nicht in der Serien-Ansicht selbst)
         $series = collect();
-        $seriesTotal = Movie::where('is_deleted', false)->where('in_collection', true)->seriesOnly()->count();
+        $seriesTotal = Movie::where('is_deleted', false)->where('in_collection', true)->seriesOnly()->countable()->count();
         if ($media !== 'tv' && ! $hasFilters && $seriesTotal > 0) {
             $series = Movie::where('is_deleted', false)
                 ->where('in_collection', true)

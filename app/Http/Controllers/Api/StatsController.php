@@ -107,7 +107,7 @@ class StatsController extends Controller
     )]
     public function index(Request $request)
     {
-        $totalFilms = Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')->count();
+        $totalFilms = Movie::where('is_deleted', false)->where('in_collection', true)->countable()->count();
         $totalRuntime = Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')->sum('runtime');
         $avgRuntime = $totalFilms > 0 ? round($totalRuntime / $totalFilms) : 0;
         $hours = round($totalRuntime / 60);
@@ -127,14 +127,14 @@ class StatsController extends Controller
             )->first();
 
         // Collection Types
-        $collectionsWithFilms = Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')
+        $collectionsWithFilms = Movie::where('is_deleted', false)->where('in_collection', true)->countable()
             ->whereNotNull('collection_type')
             ->select('id', 'title', 'year', 'collection_type')
             ->orderBy('title')
             ->get()
             ->groupBy('collection_type');
 
-        $collections = Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')
+        $collections = Movie::where('is_deleted', false)->where('in_collection', true)->countable()
             ->whereNotNull('collection_type')
             ->select('collection_type', DB::raw(self::COUNT_RAW))
             ->groupBy('collection_type')

@@ -1,4 +1,4 @@
-@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::label($movie) : null; @endphp
+@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::badge($movie) : null; @endphp
 <style>
     .prose-movie {
         white-space: pre-wrap !important;

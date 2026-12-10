@@ -12,7 +12,7 @@ class StatsController extends Controller
     public function index()
     {
         // Serien getrennt ausweisen; die übrigen Film-Statistiken beziehen sich nur auf Filme
-        $totalSeries = Movie::where('is_deleted', false)->where('in_collection', true)->seriesOnly()->count();
+        $totalSeries = Movie::where('is_deleted', false)->where('in_collection', true)->seriesOnly()->countable()->count();
 
         $totalFilms = Movie::where('is_deleted', false)->where('in_collection', true)->moviesOnly()->whereDoesntHave('boxsetChildren')->count();
         $totalRuntime = Movie::where('is_deleted', false)->where('in_collection', true)->moviesOnly()->whereDoesntHave('boxsetChildren')->sum('runtime');
@@ -104,14 +104,14 @@ class StatsController extends Controller
         // Prozentbasis ist die Gesamtsammlung — identisch zur Desktop-App.
         $collectionTotal = $totalFilms + $totalSeries;
 
-        $collectionsWithFilms = Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')
+        $collectionsWithFilms = Movie::where('is_deleted', false)->where('in_collection', true)->countable()
             ->whereNotNull('collection_type')
             ->select('id', 'title', 'year', 'collection_type')
             ->orderBy('title')
             ->get()
             ->groupBy('collection_type');
 
-        $collections = Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')
+        $collections = Movie::where('is_deleted', false)->where('in_collection', true)->countable()
             ->whereNotNull('collection_type')
             ->select('collection_type', DB::raw(self::COUNT_RAW))
             ->groupBy('collection_type')

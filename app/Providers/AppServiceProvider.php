@@ -45,13 +45,21 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 
+        // Wird ein Box-Set zur Serie (oder zurueck zum Film), gilt das auch
+        // fuer seine Teile.
+        \App\Models\Movie::updated(function (\App\Models\Movie $movie) {
+            if ($movie->wasChanged('collection_type')) {
+                \App\Models\Movie::where('boxset_parent', $movie->id)->update(['collection_type' => $movie->collection_type]);
+            }
+        });
+
         // Share Footer Statistics
         \Illuminate\Support\Facades\View::composer('components.footer', function ($view) {
             // Cache counts for 10 minutes to save resources
             $counts = \Illuminate\Support\Facades\Cache::remember('footer_counts_v2', now()->addMinutes(10), function () {
                 return [
                     'films' => \App\Models\Movie::where('is_deleted', false)->whereDoesntHave('boxsetChildren')->moviesOnly()->count(),
-                    'series' => \App\Models\Movie::where('is_deleted', false)->whereDoesntHave('boxsetChildren')->seriesOnly()->count(),
+                    'series' => \App\Models\Movie::where('is_deleted', false)->countable()->seriesOnly()->count(),
                     'actors' => \App\Models\Actor::count(),
                     'genres' => \App\Models\Movie::where('is_deleted', false)
                         ->whereNotNull('genre')

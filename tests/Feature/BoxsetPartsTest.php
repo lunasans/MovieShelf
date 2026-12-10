@@ -7,6 +7,9 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\BoxsetParts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class BoxsetPartsTest extends TestCase
@@ -115,5 +118,82 @@ class BoxsetPartsTest extends TestCase
             $this->get(route('movies.show', $part))->assertOk()->assertSee('Disc 2 von 2')->assertSee('Die Box');
             $this->get(route('movies.show', $part->boxset_parent))->assertOk()->assertSee('Teile dieses Box-Sets')->assertSee('Disc 1 von 2');
         }
+    }
+
+    public function test_parts_without_a_label_are_not_called_film()
+    {
+        $part = $this->box(['Alien', 'Aliens'])->boxsetChildren->last();
+
+        $this->assertSame('Box-Set', BoxsetParts::badge($part));
+        $this->assertNull(BoxsetParts::badge($this->movie('Solo')));
+        $this->actingAs($this->user)->get(route('dashboard', ['q' => 'Aliens']))->assertSee('Box-Set · Die Box');
+    }
+
+    public function test_type_of_the_box_applies_to_its_parts()
+    {
+        $box = $this->box(['Friends Staffel 1', 'Friends Staffel 2']);
+        $other = $this->movie('Solo');
+
+        $box->update(['collection_type' => 'Serie']);
+        $this->assertSame(['Serie', 'Serie'], $box->boxsetChildren()->pluck('collection_type')->all());
+        $this->assertSame('Film', $other->fresh()->collection_type);
+
+        $box->update(['collection_type' => 'Film']);
+        $this->assertSame(['Film', 'Film'], $box->boxsetChildren()->pluck('collection_type')->all());
+    }
+
+    public function test_other_changes_keep_the_type_of_the_parts()
+    {
+        $box = $this->box(['Alien', 'Die Serie']);
+        $box->boxsetChildren->last()->update(['collection_type' => 'Serie']);
+
+        $box->update(['title' => 'Neu']);
+
+        $this->assertSame(['Film', 'Serie'], $box->boxsetChildren()->pluck('collection_type')->all());
+    }
+
+    public function test_statistics_count_a_series_box_once_and_a_film_box_by_its_films()
+    {
+        $this->box(['Friends Staffel 1', 'Friends Staffel 2'])->update(['collection_type' => 'Serie']);
+        $this->box(['Alien', 'Aliens', 'Alien 3']);
+        $this->movie('Solo');
+        $this->movie('Einzelne Serie', ['collection_type' => 'Serie']);
+
+        $web = $this->actingAs($this->user)->get(route('statistics'))->assertOk();
+        $this->assertSame(4, $web->viewData('totalFilms'));
+        $this->assertSame(2, $web->viewData('totalSeries'));
+        $this->assertEquals(['Film' => 4, 'Serie' => 2], $web->viewData('collections')->pluck('count', 'collection_type')->all());
+
+        Sanctum::actingAs($this->user);
+        $this->assertEquals(['Film' => 4, 'Serie' => 2], collect($this->getJson('/api/stats')->json('collections'))->pluck('count', 'collection_type')->all());
+    }
+
+    public function test_migration_marks_parts_of_existing_series_boxes()
+    {
+        $box = $this->box(['Friends Staffel 1']);
+        Movie::whereKey($box->id)->update(['collection_type' => 'Serie']);
+        $films = $this->box(['Alien']);
+
+        (require database_path('migrations/2026_12_10_140000_series_boxset_parts.php'))->up();
+
+        $this->assertSame('Serie', $box->boxsetChildren()->value('collection_type'));
+        $this->assertSame('Film', $films->boxsetChildren()->value('collection_type'));
+    }
+
+    public function test_import_adds_new_parts_to_a_series_box_as_series()
+    {
+        Storage::fake('local');
+        $this->movie('Friends', ['dvdprofiler_id' => '1.1', 'collection_type' => 'Serie']);
+        $dvd = fn ($id, $title, $inner = '') => "<DVD><ID>{$id}</ID><CollectionNumber>1</CollectionNumber><Title>{$title}</Title>{$inner}</DVD>";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?><Collection>'
+            .$dvd('1.1', 'Friends', '<BoxSet><Contents><Content>1.2</Content></Contents></BoxSet>')
+            .$dvd('1.2', 'Friends Staffel 1').'</Collection>';
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post('/admin/import', ['xml_file' => UploadedFile::fake()->createWithContent('c.xml', $xml)]);
+
+        $part = Movie::where('dvdprofiler_id', '1.2')->firstOrFail();
+        $this->assertSame('Friends', $part->parentBoxset?->title);
+        $this->assertSame('Serie', $part->collection_type);
     }
 }

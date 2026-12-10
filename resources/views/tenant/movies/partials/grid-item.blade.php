@@ -1,7 +1,7 @@
 @if($movie->boxset_children_count > 0)
 <div class="contents" @include('tenant.movies.partials.boxset-toggle')>
 @endif
-@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::label($movie) : null; @endphp
+@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::badge($movie) : null; @endphp
 <div class="group cursor-pointer"
     x-data="{ isWatched: {{ $movie->isWatchedBy(Auth::user()) ? 'true' : 'false' }} }"
     @movie-watched-updated.window="if($event.detail.movieId === {{ $movie->id }}) isWatched = $event.detail.watched"

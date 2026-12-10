@@ -48,6 +48,12 @@ class BoxsetParts
         return ($box = self::box($movie)) ? self::of($box)->first(fn ($part) => $part['movie']->id === $movie->id)['label'] ?? null : null;
     }
 
+    /** Wie label(), bei Teilen ohne eigene Bezeichnung "Box-Set" statt "Film". */
+    public static function badge(Movie $movie): ?string
+    {
+        return self::box($movie) ? self::label($movie) ?? 'Box-Set' : null;
+    }
+
     /** Das Box-Set eines Films, sofern es in der Sammlung sichtbar ist. */
     public static function box(Movie $movie): ?Movie
     {
