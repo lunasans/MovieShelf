@@ -32,8 +32,7 @@
         <!-- Batch Action Bar (floats when items selected) -->
         <div x-show="selected.length > 0"
              x-transition
-             style="width:max-content;max-width:calc(100vw - 2rem)"
-             class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center justify-center gap-3 px-6 py-4 glass border border-white/20 rounded-2xl shadow-2xl backdrop-blur-2xl"
+             class="fixed bottom-8 left-1/2 md:left-[calc(50%+9rem)] -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] md:max-w-[calc(100vw-20rem)] z-50 flex flex-wrap items-center justify-center gap-3 px-6 py-4 glass border border-white/20 rounded-2xl shadow-2xl backdrop-blur-2xl"
              x-cloak>
             <span class="text-xs font-black text-white/60 uppercase tracking-widest me-2" x-text="selected.length + ' ausgewählt'"></span>
             <button @click="submitBatch('restore')" class="px-4 py-2 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-emerald-500/30 transition-all">
