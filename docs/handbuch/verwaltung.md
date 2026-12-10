@@ -4,7 +4,7 @@ Diese Seite richtet sich an Administratoren.
 
 ## Mehrere Filme auf einmal ändern
 
-1. Such unter **Filme** die passenden Titel.
+1. Such unter **Filme** die passenden Titel oder grenz sie mit den Filtern ein: Typ, Genre, Medium, Studio, Box-Sets und Jahr.
 2. Das Kästchen im Tabellenkopf wählt alle Treffer aus, auch über mehrere Seiten.
 3. Klick auf **Ändern**, wähl das Feld und den neuen Wert und klick auf **Setzen**.
 

@@ -8,6 +8,7 @@ use App\Models\Actor;
 use App\Models\Movie;
 use App\Models\Studio;
 use App\Services\TmdbService;
+use App\Support\MovieFilter;
 use App\Support\MovieSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,10 @@ class MovieController extends Controller
             $query->withoutTrailer();
         }
 
+        // Auswahl nur aus dem, was in dieser Liste (aktiv bzw. gesperrt) vorkommt
+        $options = MovieFilter::options((clone $query));
+        MovieFilter::apply($query, $request);
+
         // Fuer "alle Treffer markieren", auch ueber die Seite hinaus
         $allIds = $query->clone()->pluck('id');
 
@@ -60,7 +65,7 @@ class MovieController extends Controller
 
         $movies->withQueryString();
 
-        return view('admin.movies.index', compact('movies', 'allIds'));
+        return view('admin.movies.index', compact('movies', 'allIds', 'options'));
     }
 
     /**
