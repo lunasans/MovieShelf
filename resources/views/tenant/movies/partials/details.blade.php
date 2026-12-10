@@ -122,9 +122,7 @@
                         <span class="px-4 py-1.5 bg-white/5 backdrop-blur-xl rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase border border-white/10 italic">
                             {{ $movie->year }}
                         </span>
-                        @if($movie->rating_age !== null && file_exists(public_path('img/fsk/fsk-' . $movie->rating_age . '.svg')))
-                            <img src="{{ asset('img/fsk/fsk-' . $movie->rating_age . '.svg') }}" alt="FSK {{ $movie->rating_age }}" class="h-8 w-auto drop-shadow-2xl">
-                        @endif
+                        @include('tenant.movies.partials.age-rating')
                     </div>
 
                     <h1 class="{{ $layoutMode === 'streaming' ? 'text-3xl md:text-5xl font-black' : 'text-2xl md:text-4xl font-bold' }} text-white leading-[0.95] tracking-tighter mb-5 uppercase italic drop-shadow-2xl break-words">

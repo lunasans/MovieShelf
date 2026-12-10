@@ -101,7 +101,9 @@ class MovieController extends Controller
             'genre' => 'nullable|string',
             'runtime' => 'nullable|integer',
             'rating' => 'nullable|numeric|min:0|max:100',
-            'rating_age' => 'nullable|integer',
+            'rating_age' => 'nullable|integer|min:0|max:21',
+            'rating_label' => 'nullable|string|max:30',
+            'rating_country' => 'nullable|in:'.implode(',', array_keys(\App\Support\AgeRating::COUNTRIES)),
             'created_at' => 'nullable|date',
             'trailer_url' => 'nullable|url',
             'overview' => 'nullable|string',
@@ -156,6 +158,11 @@ class MovieController extends Controller
             $movie->actors()->sync($actorSyncData);
         } elseif (! empty($validated['tmdb_id'])) {
             $this->syncActors($movie, $validated, $tmdb);
+        }
+
+        // Das Land gehoert zur auslaendischen Freigabe
+        if (array_key_exists('rating_label', $validated) && blank($validated['rating_label'])) {
+            $validated['rating_country'] = null;
         }
 
         // Kein Geschenk mehr: auch den Namen nicht stehen lassen.

@@ -21,7 +21,10 @@ class MovieResource extends JsonResource
             'title' => $this->title,
             'year' => $this->year,
             'rating' => $this->rating,
-            'rating_age' => (int) $this->rating_age,
+            'rating_age' => $this->rating_age,
+            // Nur bei auslaendischen Freigaben, z.B. "PG-13" und "US"
+            'rating_label' => $this->rating_label,
+            'rating_country' => $this->rating_country,
             'genre' => $this->genre,
             'tag' => $this->tag,
             'overview' => $this->overview,

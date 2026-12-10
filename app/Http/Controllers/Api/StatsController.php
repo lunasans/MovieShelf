@@ -78,6 +78,16 @@ class StatsController extends Controller
                             )
                         ),
                         new OA\Property(
+                            property: 'foreign_ratings',
+                            type: 'array',
+                            items: new OA\Items(
+                                properties: [
+                                    new OA\Property(property: 'rating', type: 'string', example: 'PG-13 · USA'),
+                                    new OA\Property(property: 'count', type: 'integer')
+                                ]
+                            )
+                        ),
+                        new OA\Property(
                             property: 'genres',
                             type: 'array',
                             items: new OA\Items(
@@ -150,11 +160,16 @@ class StatsController extends Controller
 
         // Ratings (FSK)
         $ratings = Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')
-            ->whereNotNull('rating_age')
+            ->withFsk()
             ->select('rating_age', DB::raw(self::COUNT_RAW))
             ->groupBy('rating_age')
             ->orderBy('rating_age', 'asc')
             ->get();
+
+        // Auslaendische Freigaben getrennt, die Apps beschriften "ratings" als FSK
+        $foreignRatings = Movie::foreignRatingCounts(
+            Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')
+        )->map(fn ($count, $rating) => ['rating' => (string) $rating, 'count' => $count])->values();
 
         // Top Genres (Split by comma)
         $allGenreStrings = Movie::where('is_deleted', false)->where('in_collection', true)->whereDoesntHave('boxsetChildren')
@@ -215,6 +230,7 @@ class StatsController extends Controller
             ],
             'collections' => $collections,
             'ratings' => $ratings,
+            'foreign_ratings' => $foreignRatings,
             'genres' => $genres,
             'year_distribution' => $yearDistribution,
             'decades' => $decades,

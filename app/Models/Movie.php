@@ -27,6 +27,8 @@ class Movie extends Model
         'collection_type',
         'runtime',
         'rating_age',
+        'rating_label',
+        'rating_country',
         'overview',
         'director',
         'trailer_url',
@@ -77,6 +79,7 @@ class Movie extends Model
         'deleted_at' => 'datetime',
         'year' => 'integer',
         'runtime' => 'integer',
+        'rating_age' => 'integer',
         'view_count' => 'integer',
         'tmdb_json' => 'array',
         'in_collection' => 'boolean',
@@ -381,6 +384,41 @@ class Movie extends Model
     public function formattedPurchasePrice(): ?string
     {
         return self::formatMoney($this->purchase_price, $this->purchase_currency);
+    }
+
+    /** Auslaendische Altersfreigabe ("PG-13 · USA"); bei FSK oder ohne Angabe null. */
+    public function ageRatingText(): ?string
+    {
+        return \App\Support\AgeRating::text($this->rating_age, $this->rating_label, $this->rating_country);
+    }
+
+    /** Nur Filme mit deutscher Altersfreigabe. */
+    public function scopeWithFsk($query)
+    {
+        return $query->whereIn('rating_age', \App\Support\AgeRating::FSK)->whereNull('rating_label');
+    }
+
+    /** Alle uebrigen Altersfreigaben: auslaendische oder ohne bekannte Herkunft. */
+    public function scopeWithForeignRating($query)
+    {
+        return $query->where(fn ($q) => $q->whereNotNull('rating_label')
+            ->orWhere(fn ($age) => $age->whereNotNull('rating_age')->whereNotIn('rating_age', \App\Support\AgeRating::FSK)));
+    }
+
+    /**
+     * Filme je auslaendischer Freigabe, nach Land sortiert.
+     *
+     * @return \Illuminate\Support\Collection<string, int> "PG-13 · USA" => Anzahl
+     */
+    public static function foreignRatingCounts($query): \Illuminate\Support\Collection
+    {
+        return $query->withForeignRating()
+            ->select('rating_age', 'rating_label', 'rating_country', DB::raw('count(*) as count'))
+            ->groupBy('rating_age', 'rating_label', 'rating_country')
+            ->orderBy('rating_country')->orderBy('rating_age')->orderBy('rating_label')
+            ->get()
+            ->groupBy(fn (Movie $movie) => $movie->ageRatingText())
+            ->map(fn ($group) => (int) $group->sum('count'));
     }
 
     /** Unverbindliche Preisempfehlung (DVD Profiler: SRP), formatiert wie der Kaufpreis. */

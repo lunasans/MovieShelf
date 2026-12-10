@@ -157,11 +157,7 @@
                         $runtime = $movie->runtime ?: ($movie->tmdb_json['runtime'] ?? ($movie->tmdb_json['episode_run_time'][0] ?? null));
                     @endphp
                     <span class="text-white/40 text-xs font-bold">{{ collect([$movie->year, $runtime ? $runtime.' min' : null])->filter()->join(' • ') }}</span>
-                    @if($movie->rating_age !== null && file_exists(public_path('img/fsk/fsk-' . $movie->rating_age . '.svg')))
-                        <img src="{{ asset('img/fsk/fsk-' . $movie->rating_age . '.svg') }}"
-                             alt="FSK {{ $movie->rating_age }}"
-                             class="h-7 w-auto drop-shadow-md ml-2">
-                    @endif
+                    @include('tenant.movies.partials.age-rating', ['size' => 'h-7'])
                 </div>
 
                 <h1 class="text-6xl md:text-8xl font-black text-white tracking-tighter mb-8 drop-shadow-2xl"

@@ -37,7 +37,7 @@ class TmdbImportServiceTest extends TestCase
         ];
 
         $reflection = new \ReflectionClass($this->service);
-        $method = $reflection->getMethod('getGermanRating');
+        $method = $reflection->getMethod('extractRating');
         $method->setAccessible(true);
         $rating = $method->invokeArgs($this->service, [$details]);
         $this->assertEquals(16, $rating);
@@ -59,7 +59,7 @@ class TmdbImportServiceTest extends TestCase
         ];
 
         $reflection = new \ReflectionClass($this->service);
-        $method = $reflection->getMethod('getGermanRating');
+        $method = $reflection->getMethod('extractRating');
         $method->setAccessible(true);
         $rating = $method->invokeArgs($this->service, [$details]);
         $this->assertNull($rating);
@@ -79,7 +79,7 @@ class TmdbImportServiceTest extends TestCase
         ];
 
         $reflection = new \ReflectionClass($this->service);
-        $method = $reflection->getMethod('getGermanTvRating');
+        $method = $reflection->getMethod('extractRating');
         $method->setAccessible(true);
         $rating = $method->invokeArgs($this->service, [$details]);
         $this->assertEquals(12, $rating);
@@ -172,7 +172,7 @@ class TmdbImportServiceTest extends TestCase
         ];
 
         $reflection = new \ReflectionClass($this->service);
-        $method = $reflection->getMethod('getGermanTvRating');
+        $method = $reflection->getMethod('extractRating');
         $method->setAccessible(true);
         $rating = $method->invokeArgs($this->service, [$details]);
         $this->assertNull($rating);

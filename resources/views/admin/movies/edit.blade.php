@@ -169,10 +169,29 @@
                         <select name="rating_age" id="rating_age" x-model="formData.rating_age"
                                 class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer">
                             <option value="">Nicht geprüft</option>
-                            @foreach([0, 6, 12, 16, 18] as $age)
+                            {{-- Ein Alter ausserhalb der FSK-Stufen (z.B. 13) mit anbieten, sonst ginge es beim Speichern verloren --}}
+                            @foreach(collect(\App\Support\AgeRating::FSK)->push($movie->rating_age)->reject(fn ($a) => $a === null)->unique()->sort() as $age)
                                 <option value="{{ $age }}">Ab {{ $age }} Jahren</option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <div>
+                        <label for="rating_label" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Ausländische Freigabe</label>
+                        <div class="flex gap-2">
+                            <input type="text" name="rating_label" id="rating_label" x-model="formData.rating_label" maxlength="30" placeholder="z.B. PG-13"
+                                   class="w-full min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                            <select name="rating_country" x-model="formData.rating_country" aria-label="Land der Freigabe"
+                                    class="w-full min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer">
+                                <option value="">Land</option>
+                                @foreach(\App\Support\AgeRating::COUNTRIES as $code => $name)
+                                    <option value="{{ $code }}">{{ $name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <p class="text-[11px] text-white/30 mt-2 px-1">Nur ohne FSK-Freigabe ausfüllen, sie ersetzt das Logo.</p>
+                        @error('rating_label') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
+                        @error('rating_country') <p class="text-rose-400 text-[10px] mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
@@ -815,6 +834,8 @@
                     runtime: {!! json_encode(old('runtime', $movie->runtime), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
                     rating: {!! json_encode(old('rating', $movie->rating ? round($movie->rating, 1) : null), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
                     rating_age: {!! json_encode(old('rating_age', $movie->rating_age), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                    rating_label: {!! json_encode(old('rating_label', $movie->rating_label), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                    rating_country: {!! json_encode(old('rating_country', $movie->rating_country), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!} || '',
                     trailer_url: {!! json_encode(old('trailer_url', $movie->trailer_url), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
                     overview: {!! json_encode(old('overview', $movie->overview), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
                     tmdb_id: {!! json_encode(old('tmdb_id', $movie->tmdb_id), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
@@ -982,7 +1003,11 @@
 
                             if (fskRating) {
                                 const digits = fskRating.toString().replace(/[^0-9]/g, '');
-                                if (digits) this.formData.rating_age = digits;
+                                if (digits) {
+                                    this.formData.rating_age = digits;
+                                    this.formData.rating_label = '';
+                                    this.formData.rating_country = '';
+                                }
                             }
 
                             this.showModal = false;

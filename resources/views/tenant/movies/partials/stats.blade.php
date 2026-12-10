@@ -257,8 +257,8 @@
             <div class="h-80">
                 <canvas id="ratingChart"
                     data-chart-type="polarArea"
-                    data-labels='{!! json_encode($ratings->pluck('rating_age')->map(fn($age) => "FSK $age")) !!}'
-                    data-values='{!! json_encode($ratings->pluck('count')) !!}'>
+                    data-labels='{!! json_encode($ratings->keys(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!}'
+                    data-values='{!! json_encode($ratings->values()) !!}'>
                 </canvas>
             </div>
         </div>

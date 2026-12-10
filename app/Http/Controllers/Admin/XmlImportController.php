@@ -286,7 +286,8 @@ class XmlImportController extends Controller
             'countries' => $parser->countries($dvd),
             'director' => $parser->director($dvd),
             'runtime' => (int) $dvd->RunningTime ?: null,
-            'rating_age' => is_numeric((string) $dvd->RatingAge) ? (int) $dvd->RatingAge : null,
+            // Alter, Bezeichnung und Land gehoeren zusammen, TMDb-Filme behalten ihre
+            ...($movie?->tmdb_id && ($movie->rating_age !== null || filled($movie->rating_label)) ? [] : \App\Support\AgeRating::fromProfiler($dvd)),
             'overview' => trim((string) ($dvd->Overview ?? '')),
             'cover_id' => $profilerId,
         ];
