@@ -235,7 +235,7 @@ class BoxsetPartsTest extends TestCase
         $owned = '<CollectionType IsPartOfOwnedCollection="true">Owned</CollectionType>';
         $own = '<CollectionType IsPartOfOwnedCollection="true">Keller</CollectionType>';
         $wish = '<CollectionType IsPartOfOwnedCollection="false">Wish List</CollectionType>';
-        $import = fn () => $this->actingAs(User::factory()->create(['is_admin' => true]))->post(route('admin.import.xml'), [
+        $import = fn () => $this->actingAs(User::factory()->admin()->create())->post('/admin/import', [
             'xml_file' => UploadedFile::fake()->createWithContent('c.xml', '<?xml version="1.0" encoding="UTF-8"?><Collection>'
                 .$dvd('B', 'Eberhofer Box', 715, $owned, '<BoxSet><Contents><Content>P1</Content><Content>P2</Content><Content>P3</Content></Contents></BoxSet>')
                 .$dvd('P1', 'Sauerkrautkoma', '', $owned).$dvd('P2', 'Kaiserschmarrndrama', '', $own).$dvd('P3', 'Wunschfilm', '', $wish)
