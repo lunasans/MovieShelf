@@ -381,7 +381,7 @@
                         {{ __('All Movies') }}
                     </h2>
                     <p class="text-white/30 text-[10px] font-black uppercase tracking-[0.3em] italic">
-                        {{ $movies->total() }} {{ __('Movies available') }}
+                        {{ $filmTotal }} {{ __('Movies available') }}
                     </p>
                 </div>
             </div>

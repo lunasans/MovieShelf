@@ -97,6 +97,12 @@ class MovieController extends Controller
         // Serien-Sektion (nur auf dem ungefilterten Dashboard, nicht in der Serien-Ansicht selbst)
         $series = collect();
         $seriesTotal = Movie::where('is_deleted', false)->where('in_collection', true)->seriesOnly()->countable()->count();
+        // Die Liste zeigt ein Box-Set als eine Kachel, gezaehlt werden wie in der
+        // Statistik die Filme darin.
+        $filmTotal = $media !== 'tv' && ! $hasFilters
+            ? Movie::where('is_deleted', false)->where('in_collection', true)->moviesOnly()->countable()->count()
+            : $movies->total();
+
         if ($media !== 'tv' && ! $hasFilters && $seriesTotal > 0) {
             $series = Movie::where('is_deleted', false)
                 ->where('in_collection', true)
@@ -172,6 +178,7 @@ class MovieController extends Controller
 
         return view('tenant.dashboard', compact(
             'movies',
+            'filmTotal',
             'collectionTypes',
             'genres',
             'studios',

@@ -196,4 +196,19 @@ class BoxsetPartsTest extends TestCase
         $this->assertSame('Friends', $part->parentBoxset?->title);
         $this->assertSame('Serie', $part->collection_type);
     }
+
+    public function test_start_page_counts_the_films_in_the_boxes()
+    {
+        $this->box(['Alien', 'Aliens', 'Alien 3']);
+        $this->movie('Solo');
+        $this->actingAs($this->user);
+
+        $start = $this->get(route('dashboard'))->assertOk();
+        $this->assertSame(2, $start->viewData('movies')->total());
+        $this->assertSame(4, $start->viewData('filmTotal'));
+        $this->assertSame(4, $this->get(route('statistics'))->viewData('totalFilms'));
+
+        // Bei einer Suche die Treffer
+        $this->assertSame(3, $this->get(route('dashboard', ['q' => 'Alien']))->viewData('filmTotal'));
+    }
 }
