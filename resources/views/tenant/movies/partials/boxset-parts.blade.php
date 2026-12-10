@@ -24,7 +24,7 @@
                     <template x-if="!part.cover_url"><i class="bi bi-film text-white/20"></i></template>
                 </span>
                 <span class="min-w-0 flex-1">
-                    <span class="block text-[10px] font-black text-indigo-400 uppercase tracking-widest truncate" x-text="part.label"></span>
+                    <span x-show="part.label" class="block text-[10px] font-black text-indigo-400 uppercase tracking-widest truncate" x-text="part.label"></span>
                     <span class="block text-xs font-bold text-white truncate" x-text="part.title" :title="part.title"></span>
                     <span class="block text-[10px] text-gray-500 font-bold" x-text="part.year"></span>
                 </span>

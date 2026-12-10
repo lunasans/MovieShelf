@@ -7,11 +7,11 @@ use Illuminate\Support\Collection;
 
 /**
  * Die Teile eines Box-Sets: Reihenfolge und Bezeichnung ("Staffel 1",
- * "Disc 2 von 4", sonst "Teil 2 von 4").
+ * "Disc 2 von 4"), soweit sie im Titel steht.
  */
 class BoxsetParts
 {
-    /** @return Collection<int, array{movie: Movie, label: string}> */
+    /** @return Collection<int, array{movie: Movie, label: ?string}> */
     public static function of(Movie $box): Collection
     {
         $parts = $box->boxsetChildren->map(fn (Movie $movie) => [
@@ -30,19 +30,19 @@ class BoxsetParts
 
         $total = $parts->count();
 
-        return $parts->values()->map(fn ($part, $i) => [
+        return $parts->values()->map(fn ($part) => [
             'movie' => $part['movie'],
             'label' => match (true) {
                 $part['season'] !== null && $part['disc'] !== null => __('Season ').$part['season'].' · Disc '.$part['disc'],
                 $part['season'] !== null => __('Season ').$part['season'],
                 $part['disc'] !== null && $part['disc'] <= $total => __('Disc :number of :total', ['number' => $part['disc'], 'total' => $total]),
                 $part['disc'] !== null => 'Disc '.$part['disc'],
-                default => __('Part :number of :total', ['number' => $i + 1, 'total' => $total]),
+                default => null,
             },
         ]);
     }
 
-    /** Bezeichnung eines einzelnen Films in seinem Box-Set; ohne Box-Set null. */
+    /** Bezeichnung eines einzelnen Films in seinem Box-Set; ohne Angabe null. */
     public static function label(Movie $movie): ?string
     {
         return ($box = self::box($movie)) ? self::of($box)->first(fn ($part) => $part['movie']->id === $movie->id)['label'] ?? null : null;

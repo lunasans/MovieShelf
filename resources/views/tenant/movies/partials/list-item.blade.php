@@ -56,7 +56,7 @@
                     <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{ $movie->genre }}</span>
                     @if($movie->collection_type)
                         <span class="w-1 h-1 bg-rose-500 rounded-full opacity-40"></span>
-                        <span class="text-[10px] text-rose-400 font-black uppercase tracking-widest">{{ $partLabel ? $partLabel.' · '.$movie->parentBoxset->title : $movie->collection_type }}</span>
+                        <span class="text-[10px] text-rose-400 font-black uppercase tracking-widest">{{ collect([$partLabel ?? $movie->collection_type, \App\Support\BoxsetParts::box($movie)?->title])->filter()->implode(' · ') }}</span>
                     @endif
                     @if($movie->boxset_children_count > 0)
                         <span class="w-1 h-1 bg-indigo-500 rounded-full opacity-40"></span>

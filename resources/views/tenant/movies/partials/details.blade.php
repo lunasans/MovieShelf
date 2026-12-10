@@ -129,7 +129,7 @@
                     </div>
 
                     {{-- Teil eines Box-Sets --}}
-                    @if($partLabel)
+                    @if(\App\Support\BoxsetParts::box($movie))
                         <button type="button" @click="fetchDetails({{ $movie->boxset_parent }})" class="max-w-full truncate mb-3 text-xs font-bold text-indigo-400 hover:text-indigo-300"><i class="bi bi-collection-play-fill mr-1"></i>{{ $movie->parentBoxset->title }}</button>
                     @endif
 
@@ -285,7 +285,7 @@
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="text-xs font-bold text-white truncate group-hover/child:text-rose-400 transition-colors">{{ $child->title }}</div>
-                                <div class="text-[10px] text-gray-500 uppercase">{{ $label }} • {{ $child->year }}</div>
+                                <div class="text-[10px] text-gray-500 uppercase">{{ collect([$label, $child->year])->filter()->implode(' • ') }}</div>
                             </div>
                             <i class="bi bi-chevron-right text-gray-700 text-xs mr-2 group-hover/child:text-rose-400 transition-colors"></i>
                         </div>

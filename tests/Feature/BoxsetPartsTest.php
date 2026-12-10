@@ -47,21 +47,21 @@ class BoxsetPartsTest extends TestCase
 
     public function test_labels_of_the_parts()
     {
-        $this->assertSame(['Teil 1 von 2', 'Teil 2 von 2'], $this->labels(['Alien', 'Aliens']));
+        $this->assertSame([null, null], $this->labels(['Alien', 'Aliens']));
         // Nach Nummer sortiert, nicht nach Titel
         $this->assertSame(['Staffel 2', 'Staffel 10'], $this->labels(['Friends - Staffel 10', 'Friends - 2. Staffel']));
         $this->assertSame(['Disc 1 von 2', 'Disc 2 von 2'], $this->labels(['Bonus: Disc 2', 'Film: Disc 1']));
         $this->assertSame(['Staffel 1 · Disc 1', 'Staffel 1 · Disc 2'], $this->labels(['24: Staffel 1 Disc 2', '24: Staffel 1 Disc 1']));
         // Jahreszahlen sind keine Nummern
-        $this->assertSame(['Teil 1 von 1'], $this->labels(['Season 2003']));
+        $this->assertSame([null], $this->labels(['Season 2003']));
     }
 
     public function test_label_needs_a_visible_box()
     {
-        $box = $this->box(['Alien']);
+        $box = $this->box(['Alien Disc 1']);
         $part = $box->boxsetChildren->first();
 
-        $this->assertSame('Teil 1 von 1', BoxsetParts::label($part));
+        $this->assertSame('Disc 1 von 1', BoxsetParts::label($part));
 
         $box->update(['is_deleted' => true]);
         $this->assertNull(BoxsetParts::label($part->fresh()));
@@ -70,12 +70,12 @@ class BoxsetPartsTest extends TestCase
 
     public function test_endpoint_returns_labels()
     {
-        $box = $this->box(['Alien', 'Aliens']);
+        $box = $this->box(['Alien', 'Aliens: Staffel 2']);
         $this->user->watchedMovies()->attach($box->boxsetChildren->last());
 
         $children = $this->actingAs($this->user)->getJson(route('movies.boxset', $box))->assertOk()->json('children');
 
-        $this->assertSame(['Teil 1 von 2', 'Teil 2 von 2'], array_column($children, 'label'));
+        $this->assertSame([null, 'Staffel 2'], array_column($children, 'label'));
         $this->assertSame([false, true], array_column($children, 'watched'));
     }
 
@@ -105,15 +105,15 @@ class BoxsetPartsTest extends TestCase
 
     public function test_parts_name_their_box_in_search_and_details()
     {
-        $part = $this->box(['Alien', 'Aliens'])->boxsetChildren->last();
+        $part = $this->box(['Alien Disc 1', 'Aliens Disc 2'])->boxsetChildren->last();
         $this->actingAs($this->user);
 
-        $this->get(route('dashboard', ['q' => 'Aliens']))->assertOk()->assertSee('Teil 2 von 2 · Die Box');
+        $this->get(route('dashboard', ['q' => 'Aliens']))->assertOk()->assertSee('Disc 2 von 2 · Die Box');
 
         foreach (['classic', 'streaming'] as $layout) {
             $this->user->update(['layout' => $layout]);
-            $this->get(route('movies.show', $part))->assertOk()->assertSee('Teil 2 von 2')->assertSee('Die Box');
-            $this->get(route('movies.show', $part->boxset_parent))->assertOk()->assertSee('Teile dieses Box-Sets')->assertSee('Teil 1 von 2');
+            $this->get(route('movies.show', $part))->assertOk()->assertSee('Disc 2 von 2')->assertSee('Die Box');
+            $this->get(route('movies.show', $part->boxset_parent))->assertOk()->assertSee('Teile dieses Box-Sets')->assertSee('Disc 1 von 2');
         }
     }
 }

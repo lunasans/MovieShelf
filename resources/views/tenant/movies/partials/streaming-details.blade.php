@@ -166,7 +166,7 @@
                 </div>
 
                 {{-- Teil eines Box-Sets --}}
-                @if($partLabel)
+                @if(\App\Support\BoxsetParts::box($movie))
                     <a href="{{ route('movies.show', $movie->boxset_parent) }}" class="block max-w-full truncate mb-3 text-sm font-bold text-indigo-400 hover:text-indigo-300"><i class="bi bi-collection-play-fill mr-2"></i>{{ $movie->parentBoxset->title }}</a>
                 @endif
 
@@ -369,7 +369,7 @@
                                         <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-transparent to-transparent opacity-60"></div>
                                     </div>
                                     <div class="px-2">
-                                        <p class="text-[9px] font-black text-amber-500 uppercase tracking-widest mb-1 italic">{{ $label }} · {{ $child->year }}</p>
+                                        <p class="text-[9px] font-black text-amber-500 uppercase tracking-widest mb-1 italic">{{ collect([$label, $child->year])->filter()->implode(' · ') }}</p>
                                         <h4 class="text-white font-black text-xs leading-none uppercase tracking-tighter truncate italic group-hover/child:text-amber-400 transition-colors">{{ $child->title }}</h4>
                                     </div>
                                 </a>
