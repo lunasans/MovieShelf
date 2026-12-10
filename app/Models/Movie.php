@@ -129,6 +129,77 @@ class Movie extends Model
         return $query->where('collection_type', 'Serie');
     }
 
+    /** Spalten, in denen die Suche nach Text sucht. */
+    private const SEARCH_COLUMNS = [
+        'title', 'original_title', 'genre', 'director', 'tag', 'edition', 'case_type',
+        'media_company', 'purchase_place', 'disc_location', 'upc',
+    ];
+
+    /**
+     * Suche der Uebersichten.
+     *
+     * - "#382": genau die Sammlungsnummer
+     * - "4 012345 678901": Strichcode (EAN/UPC), Trennzeichen egal
+     * - sonst: jedes Wort muss in irgendeinem Feld vorkommen, "Horizon
+     *   Paramount" findet also den Film ueber Titel und Studio. Eine reine
+     *   Zahl trifft zusaetzlich die Sammlungsnummer.
+     *
+     * $private nur fuer angemeldete Nutzer: dann zaehlt auch der Schenkende.
+     * Gaeste sehen diesen Namen nicht und duerfen ihn auch nicht ueber die
+     * Suche erraten koennen.
+     */
+    public function scopeSearch($query, ?string $term, bool $private = false)
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        if (preg_match('/^#\s*(\d{1,9})$/', $term, $m)) {
+            return $query->where($this->qualifyColumn('collection_no'), (int) $m[1]);
+        }
+
+        $digits = preg_replace('/[\s-]+/', '', $term);
+        if (preg_match('/^(?=0*[1-9])\d{8,14}$/', $digits)) {
+            return $query->where(function ($w) use ($digits, $term, $private) {
+                // Fuehrende Nullen sind beim Scannen mal da, mal nicht (UPC-A/EAN-13)
+                $w->whereRaw("REPLACE(REPLACE(upc, '-', ''), ' ', '') LIKE ?", ['%'.ltrim($digits, '0')])
+                    ->orWhere(fn ($t) => $this->applySearchWords($t, $term, $private));
+            });
+        }
+
+        return $query->where(function ($w) use ($term, $private) {
+            $w->where(fn ($t) => $this->applySearchWords($t, $term, $private));
+
+            if (preg_match('/^\d{1,9}$/', $term)) {
+                $w->orWhere('collection_no', (int) $term);
+            }
+        });
+    }
+
+    /** Jedes Wort muss in mindestens einem der durchsuchten Felder vorkommen. */
+    private function applySearchWords($query, string $term, bool $private): void
+    {
+        $columns = $private ? [...self::SEARCH_COLUMNS, 'gift_from'] : self::SEARCH_COLUMNS;
+
+        // Deckel, damit eine ueberlange Eingabe keine Riesenabfrage baut
+        foreach (array_slice(preg_split('/\s+/u', $term), 0, 8) as $word) {
+            $like = '%'.$word.'%';
+
+            $query->where(function ($w) use ($columns, $like) {
+                foreach ($columns as $column) {
+                    $w->orWhere($column, 'like', $like);
+                }
+
+                $w->orWhereHas('studios', fn ($s) => $s->where('name', 'like', $like))
+                    ->orWhereHas('actors', fn ($a) => $a->where(
+                        fn ($n) => $n->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)
+                    ));
+            });
+        }
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

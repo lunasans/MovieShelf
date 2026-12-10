@@ -132,11 +132,7 @@ class MovieController extends Controller
             ->where('in_collection', true);
 
         if ($queryStr) {
-            $moviesQuery->where(function($q) use ($queryStr) {
-                $q->where('title', 'like', "%{$queryStr}%")
-                  ->orWhere('director', 'like', "%{$queryStr}%")
-                  ->orWhere('tag', 'like', "%{$queryStr}%");
-            });
+            $moviesQuery->search((string) $queryStr, true);
         }
 
         if ($tag) {

@@ -346,7 +346,7 @@ class="z-50 px-4 py-4 sm:px-8 sm:py-6 transition-all duration-500 rounded-b-[2re
         <div class="pt-2 px-2">
             <form action="{{ $homeLink }}" method="GET" class="relative">
                 <input type="text" name="q" value="{{ request('q') }}"
-                    placeholder="{{ __('Search...') }}"
+                    placeholder="{{ __('Search...') }}" title="{{ __('Search hint') }}"
                     class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 pl-10 focus:ring-2 focus:ring-rose-500/50 text-sm transition-all text-white">
                 <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
             </form>
