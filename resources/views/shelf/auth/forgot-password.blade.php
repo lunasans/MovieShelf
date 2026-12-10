@@ -1,4 +1,4 @@
-@extends('tenant.auth.layout')
+@extends('shelf.auth.layout')
 
 @section('title', __('Forgot password'))
 @section('heading', __('Forgot password'))

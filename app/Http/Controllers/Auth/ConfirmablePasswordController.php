@@ -16,7 +16,7 @@ class ConfirmablePasswordController extends Controller
      */
     public function show(Request $request): View
     {
-        return view('tenant.auth.confirm-password');
+        return view('shelf.auth.confirm-password');
     }
 
     /**

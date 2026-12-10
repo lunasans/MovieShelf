@@ -15,7 +15,7 @@ class PasswordResetLinkController extends Controller
      */
     public function create(Request $request): View
     {
-        return view('tenant.auth.forgot-password');
+        return view('shelf.auth.forgot-password');
     }
 
     /**

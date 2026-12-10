@@ -1,4 +1,4 @@
-@extends('tenant.auth.layout')
+@extends('shelf.auth.layout')
 
 @section('title', __('Confirmation'))
 @section('heading', '2FA')

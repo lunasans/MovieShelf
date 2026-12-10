@@ -123,7 +123,7 @@
                     </select>
                 </div>
 
-                @include('tenant.movies.partials.filter-studio')
+                @include('shelf.movies.partials.filter-studio')
 
                 <div style="display:flex;flex-direction:column;gap:0.375rem;">
                     <label class="text-[9px] font-black text-white/30 uppercase tracking-widest px-1">Jahr</label>
@@ -181,7 +181,7 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3 min-w-0">
-                    @include('tenant.movies.partials.sort-select')
+                    @include('shelf.movies.partials.sort-select')
                     <a href="{{ route('dashboard') }}" class="px-6 py-3 bg-white/5 border border-white/10 rounded-2xl text-[10px] font-black text-white/40 uppercase tracking-widest hover:text-white hover:bg-white/10 transition-all italic">
                         <i class="bi bi-x-lg mr-2"></i> {{ __('Clear') }}
                     </a>
@@ -190,7 +190,7 @@
 
                 <div class="grid grid-flow-row-dense grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20">
                     @forelse($movies as $movie)
-                        @include('tenant.movies.partials.streaming-grid-item', ['movie' => $movie])
+                        @include('shelf.movies.partials.streaming-grid-item', ['movie' => $movie])
                     @empty
                         <div class="col-span-full py-32 text-center">
                             <i class="bi bi-search text-7xl text-white/5 mb-8 block"></i>
@@ -387,12 +387,12 @@
                         {{ $filmTotal }} {{ __('Movies available') }}
                     </p>
                 </div>
-                @include('tenant.movies.partials.sort-select')
+                @include('shelf.movies.partials.sort-select')
             </div>
 
             <div x-ref="movieGrid" class="grid grid-flow-row-dense grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20 pb-8">
                 @foreach($movies as $movie)
-                    @include('tenant.movies.partials.streaming-grid-item', ['movie' => $movie])
+                    @include('shelf.movies.partials.streaming-grid-item', ['movie' => $movie])
                 @endforeach
             </div>
 

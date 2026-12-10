@@ -24,26 +24,26 @@
                  blieben und die Seite unnoetig lang wurde. --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                 <div class="glass p-8 rounded-[2rem] border border-white/10 shadow-2xl">
-                    @include('tenant.profile.partials.update-profile-information-form')
+                    @include('shelf.profile.partials.update-profile-information-form')
                 </div>
 
                 <div class="glass p-8 rounded-[2rem] border border-white/10 shadow-2xl">
-                    @include('tenant.profile.partials.update-settings-form')
+                    @include('shelf.profile.partials.update-settings-form')
                 </div>
 
                 <div class="glass p-8 rounded-[2rem] border border-white/10 shadow-2xl">
-                    @include('tenant.profile.partials.two-factor-management')
+                    @include('shelf.profile.partials.two-factor-management')
                 </div>
 
                 <div class="glass p-8 rounded-[2rem] border border-white/10 shadow-2xl">
-                    @include('tenant.profile.partials.update-password-form')
+                    @include('shelf.profile.partials.update-password-form')
                 </div>
             </div>
 
             {{-- Loeschbereich bewusst ueber die volle Breite und abgesetzt --}}
             <div class="glass p-8 rounded-[2rem] border border-rose-500/20 shadow-2xl bg-rose-500/5">
                 <div class="max-w-2xl">
-                    @include('tenant.profile.partials.delete-user-form')
+                    @include('shelf.profile.partials.delete-user-form')
                 </div>
             </div>
         </div>

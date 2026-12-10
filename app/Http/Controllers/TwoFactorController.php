@@ -91,7 +91,7 @@ class TwoFactorController extends Controller
 
     public function challenge()
     {
-        return view('tenant.auth.two-factor-challenge');
+        return view('shelf.auth.two-factor-challenge');
     }
 
     public function verify(Request $request)

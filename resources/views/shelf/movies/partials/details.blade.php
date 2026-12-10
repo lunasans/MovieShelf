@@ -123,7 +123,7 @@
                         <span class="px-4 py-1.5 bg-white/5 backdrop-blur-xl rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase border border-white/10 italic">
                             {{ $movie->year }}
                         </span>
-                        @include('tenant.movies.partials.age-rating')
+                        @include('shelf.movies.partials.age-rating')
                     </div>
 
                     {{-- Teil eines Box-Sets --}}
@@ -209,8 +209,8 @@
 
         {{-- Sammlungsangaben und Crew als eigene Karten: im Kopfbereich (feste
              21:9-Hoehe) wuerden sie abgeschnitten. --}}
-        @include('tenant.movies.partials.collection-facts', ['wrapperClass' => 'glass p-6 md:p-8 rounded-[2rem] border-white/5 @container', 'columns' => '@lg:grid-cols-2 @4xl:grid-cols-4'])
-        @include('tenant.movies.partials.crew', ['wrapperClass' => 'glass p-6 md:p-8 rounded-[2rem] border-white/5 @container', 'columns' => '@lg:grid-cols-2 @4xl:grid-cols-4'])
+        @include('shelf.movies.partials.collection-facts', ['wrapperClass' => 'glass p-6 md:p-8 rounded-[2rem] border-white/5 @container', 'columns' => '@lg:grid-cols-2 @4xl:grid-cols-4'])
+        @include('shelf.movies.partials.crew', ['wrapperClass' => 'glass p-6 md:p-8 rounded-[2rem] border-white/5 @container', 'columns' => '@lg:grid-cols-2 @4xl:grid-cols-4'])
 
         <!-- Actors -->
         <div class="mb-12" 

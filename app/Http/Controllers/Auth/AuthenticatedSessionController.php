@@ -23,7 +23,7 @@ class AuthenticatedSessionController extends Controller
         // man /register nicht. Danach schliesst sich die Registrierung selbst.
         $registrationOpen = Route::has('register') && ! RegisteredUserController::isClosed();
 
-        return view('tenant.auth.login', compact('registrationOpen'));
+        return view('shelf.auth.login', compact('registrationOpen'));
     }
 
     /**

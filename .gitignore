@@ -47,5 +47,3 @@ scripts/inspect_db.php
 scripts/tmp_repair.php
 .claude/settings.local.json
 .github/workflows/flatpak-test.yml.tmp
-# Lokales Test-Tenant-Verzeichnis (DB, Cache, Backups, Uploads) komplett ignorieren
-/storage/tenanttest/

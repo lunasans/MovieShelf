@@ -135,7 +135,7 @@
         @stack('scripts')
 
         @if(\App\Models\Setting::get('cookie_banner_enabled', '1') == '1')
-            @include('tenant.partials.cookie-banner')
+            @include('shelf.partials.cookie-banner')
         @endif
         @stack('modals')
     </body>

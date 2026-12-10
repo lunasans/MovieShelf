@@ -1,5 +1,5 @@
 @if($movie->boxset_children_count > 0)
-<div class="contents" @include('tenant.movies.partials.boxset-toggle')>
+<div class="contents" @include('shelf.movies.partials.boxset-toggle')>
 @endif
 @php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::badge($movie) : null; @endphp
 <div class="group cursor-pointer"
@@ -99,6 +99,6 @@
     </div>
 </div>
 @if($movie->boxset_children_count > 0)
-    @include('tenant.movies.partials.boxset-parts')
+    @include('shelf.movies.partials.boxset-parts')
 </div>
 @endif

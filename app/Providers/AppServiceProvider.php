@@ -84,7 +84,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Onboarding-Checkliste im Regal – nur fuer eingeloggte Admins,
         // Schritte werden live aus dem echten Zustand der Sammlung berechnet.
-        View::composer('tenant.dashboard', function ($view) {
+        View::composer('shelf.dashboard', function ($view) {
             $onboarding = null;
 
             if (auth()->check() && auth()->user()->is_admin) {

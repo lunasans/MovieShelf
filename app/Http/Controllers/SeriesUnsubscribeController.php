@@ -15,6 +15,6 @@ class SeriesUnsubscribeController extends Controller
     {
         $user->update(['notify_new_episodes' => false]);
 
-        return view('tenant.series-unsubscribed', ['user' => $user]);
+        return view('shelf.series-unsubscribed', ['user' => $user]);
     }
 }

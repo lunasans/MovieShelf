@@ -323,7 +323,7 @@
             <div class="contents">
                 <!-- Film-Liste Area (Left Column) -->
         <section class="film-list-area shadow-2xl">
-                @include('tenant.partials.onboarding-checklist')
+                @include('shelf.partials.onboarding-checklist')
                 <div class="flex flex-col gap-6 mb-4">
                     <!-- Search Bar Section -->
                     <div class="relative group max-w-lg px-2">
@@ -424,7 +424,7 @@
                     </select>
                 </div>
 
-                @include('tenant.movies.partials.filter-studio')
+                @include('shelf.movies.partials.filter-studio')
 
                 {{-- Jahr von/bis --}}
                 <div style="display:flex;flex-direction:column;gap:0.375rem;">
@@ -560,7 +560,7 @@
                     </span>
                 </h2>
                 <div class="flex items-center gap-4 min-w-0">
-                    @include('tenant.movies.partials.sort-select')
+                    @include('shelf.movies.partials.sort-select')
                 <div class="flex flex-col items-end">
                     <span class="text-white font-black text-lg leading-none">{{ $filmTotal }}</span>
                     <span class="text-gray-500 text-[10px] uppercase font-bold tracking-widest">{{ __('Total') }}</span>
@@ -572,10 +572,10 @@
             <div x-ref="movieGrid" :class="viewMode === 'grid' ? 'grid grid-flow-row-dense grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4' : 'flex flex-col gap-3'">
                 @forelse ($movies as $movie)
                     <template x-if="viewMode === 'grid'">
-                        @include('tenant.movies.partials.grid-item', ['movie' => $movie])
+                        @include('shelf.movies.partials.grid-item', ['movie' => $movie])
                     </template>
                     <template x-if="viewMode === 'list'">
-                        @include('tenant.movies.partials.list-item', ['movie' => $movie])
+                        @include('shelf.movies.partials.list-item', ['movie' => $movie])
                     </template>
                 @empty
                     <div class="col-span-full py-20 text-center glass rounded-2xl border-dashed">
@@ -626,7 +626,7 @@
             <div x-show="!selectedMovie && !loading && !error" class="h-full p-0 overflow-y-auto no-scrollbar">
                 <!-- Spacer to match Tabs on the left -->
                 <div class="h-[46px] mb-8"></div>
-                @include('tenant.movies.partials.latest', ['latestMovies' => $latestMovies])
+                @include('shelf.movies.partials.latest', ['latestMovies' => $latestMovies])
             </div>
 
             <!-- Dynamic Detail Content -->
@@ -650,7 +650,7 @@
                 </template>
                 <template x-if="!isStatsView && !selectedMovie">
                     <div class="animate-in fade-in duration-700">
-                        @include('tenant.movies.partials.streaming-layout')
+                        @include('shelf.movies.partials.streaming-layout')
                     </div>
                 </template>
                 
@@ -668,9 +668,9 @@
         </template>
 
         @if(\App\Models\Setting::get('boxset_quick_view_style', 'island') === 'modal')
-            @include('tenant.movies.partials.boxset-modal')
+            @include('shelf.movies.partials.boxset-modal')
         @else
-            @include('tenant.movies.partials.boxset-popover')
+            @include('shelf.movies.partials.boxset-popover')
         @endif
     </div>
 

@@ -158,7 +158,7 @@
                         $runtime = $movie->runtime ?: ($movie->tmdb_json['runtime'] ?? ($movie->tmdb_json['episode_run_time'][0] ?? null));
                     @endphp
                     <span class="text-white/40 text-xs font-bold">{{ collect([$movie->year, $runtime ? $runtime.' min' : null])->filter()->join(' • ') }}</span>
-                    @include('tenant.movies.partials.age-rating', ['size' => 'h-7'])
+                    @include('shelf.movies.partials.age-rating', ['size' => 'h-7'])
                 </div>
 
                 {{-- Teil eines Box-Sets --}}
@@ -259,8 +259,8 @@
                          </div>
                     </div>
 
-                    @include('tenant.movies.partials.collection-facts', ['wrapperClass' => 'mt-8 border-t border-white/5 pt-8', 'columns' => 'sm:grid-cols-2'])
-                    @include('tenant.movies.partials.crew', ['wrapperClass' => 'mt-8 border-t border-white/5 pt-8', 'columns' => 'sm:grid-cols-2'])
+                    @include('shelf.movies.partials.collection-facts', ['wrapperClass' => 'mt-8 border-t border-white/5 pt-8', 'columns' => 'sm:grid-cols-2'])
+                    @include('shelf.movies.partials.crew', ['wrapperClass' => 'mt-8 border-t border-white/5 pt-8', 'columns' => 'sm:grid-cols-2'])
                 </div>
 
                 {{-- Seasons & Episodes (for Series) --}}

@@ -20,7 +20,7 @@ class NewPasswordController extends Controller
      */
     public function create(Request $request): View
     {
-        return view('tenant.auth.reset-password', ['request' => $request]);
+        return view('shelf.auth.reset-password', ['request' => $request]);
     }
 
     /**
