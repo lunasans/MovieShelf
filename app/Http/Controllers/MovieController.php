@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Movie;
 use App\Models\Setting;
+use App\Support\BoxsetParts;
 use App\Support\MovieSort;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,12 +26,10 @@ class MovieController extends Controller
 
         $query = Movie::query()->where('is_deleted', false)->where('in_collection', true);
 
-        $hasFilters = $request->hasAny(['q', 'type', 'genre', 'studio', 'year_from', 'year_to', 'rating_min', 'runtime_max']);
+        // Das Filterformular schickt auch leere Felder mit, die zaehlen nicht
+        $hasFilters = $request->anyFilled(['q', 'type', 'genre', 'studio', 'year_from', 'year_to', 'rating_min', 'runtime_max']);
         if (! $hasFilters) {
             $query->whereNull('boxset_parent');
-        } else {
-            // Treffer koennen Teile eines Box-Sets sein
-            $query->with('parentBoxset.boxsetChildren');
         }
 
         // Medien-Trennung: Serien (collection_type = 'Serie', kanonischer
@@ -75,8 +74,16 @@ class MovieController extends Controller
             $query->whereNotNull('runtime')->where('runtime', '<=', (int) $request->runtime_max);
         }
 
+        // Treffer in einem Box-Set stehen gesammelt unter ihrer Box
+        $hitsByBox = collect();
+        if ($hasFilters) {
+            [$ids, $hitsByBox] = BoxsetParts::group($query);
+            $query = Movie::query()->whereIntegerInRaw('id', $ids);
+        }
+
         $perPage = Setting::get('items_per_page', 20);
         $movies = $query->withCount('boxsetChildren')->tap(fn ($w) => MovieSort::apply($w, MovieSort::current()))->paginate($perPage)->withQueryString();
+        $movies->getCollection()->each(fn (Movie $movie) => $movie->boxset_hits = $hitsByBox->get($movie->id, []));
         $collectionTypes = Movie::where('is_deleted', false)->where('in_collection', true)->distinct()->whereNotNull('collection_type')->orderBy('collection_type')->pluck('collection_type');
 
         $genres = Movie::where('is_deleted', false)->where('in_collection', true)->whereNotNull('genre')->pluck('genre')
@@ -345,7 +352,7 @@ class MovieController extends Controller
 
         return response()->json([
             'parent_title' => $movie->title,
-            'children' => \App\Support\BoxsetParts::of($movie)->map(function ($part) {
+            'children' => BoxsetParts::of($movie)->map(function ($part) {
                 $child = $part['movie'];
 
                 return [

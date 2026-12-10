@@ -1,7 +1,6 @@
 @if($movie->boxset_children_count > 0)
 <div class="contents" @include('shelf.movies.partials.boxset-toggle')>
 @endif
-@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::badge($movie) : null; @endphp
 <div @click="window.location.href = '{{ route('movies.show', $movie) }}'" 
      class="aspect-[2/3] relative rounded-[2rem] overflow-hidden glass-streaming border border-white/10 group cursor-pointer hover:border-rose-500/50 hover:scale-105 transition-all duration-500 shadow-2xl">
     @if($movie->cover_url)
@@ -31,6 +30,9 @@
         </span>
     </button>
     @endif
+    <div class="absolute top-12 left-3 right-3 z-30">
+        @include('shelf.movies.partials.boxset-hits')
+    </div>
     <!-- Media Tag Banderole (Top Right Corner) -->
     @if($movie->tag)
     @php
@@ -54,7 +56,7 @@
          <div class="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
              <span class="text-[8px] font-black text-rose-400 uppercase tracking-widest">{{ $movie->year }}</span>
              <div class="h-1 w-1 bg-white/20 rounded-full"></div>
-             <span class="text-[8px] font-black text-white/40 uppercase tracking-widest">{{ $partLabel ?? $movie->collection_type }}</span>
+             <span class="text-[8px] font-black text-white/40 uppercase tracking-widest">{{ $movie->collection_type }}</span>
          </div>
     </div>
 </div>

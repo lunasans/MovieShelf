@@ -2,6 +2,7 @@
 x-data="{
     partsOpen: false,
     parts: null,
+    hits: {{ json_encode($movie->boxset_hits ?? []) }},
     async toggleParts() {
         this.partsOpen = !this.partsOpen;
         if (!this.partsOpen || this.parts) return;

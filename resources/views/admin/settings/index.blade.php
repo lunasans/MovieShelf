@@ -104,7 +104,7 @@
                         <div>
                             <label for="boxset_quick_view_style" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Box-Set in der Kachelansicht</label>
                             <select name="boxset_quick_view_style" id="boxset_quick_view_style" required class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer">
-                                <option value="inline" {{ (old('boxset_quick_view_style', $settings['boxset_quick_view_style'] ?? 'inline') == 'inline') ? 'selected' : '' }} class="bg-zinc-900">Teile ausklappen</option>
+                                <option value="inline" {{ (old('boxset_quick_view_style', $settings['boxset_quick_view_style'] ?? 'inline') == 'inline') ? 'selected' : '' }} class="bg-zinc-900">Box-Inhalt direkt in der Liste anzeigen</option>
                                 <option value="island" {{ (old('boxset_quick_view_style', $settings['boxset_quick_view_style'] ?? 'inline') == 'island') ? 'selected' : '' }} class="bg-zinc-900">Floating Island (Modern)</option>
                                 <option value="modal" {{ (old('boxset_quick_view_style', $settings['boxset_quick_view_style'] ?? 'inline') == 'modal') ? 'selected' : '' }} class="bg-zinc-900">Modal (Klassisch v1.5)</option>
                             </select>

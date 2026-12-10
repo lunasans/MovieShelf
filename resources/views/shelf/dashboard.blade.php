@@ -401,7 +401,7 @@
 
             <!-- Advanced Filters (always visible) -->
             @php
-                $hasActiveFilters = request()->hasAny(['genre','studio','year_from','year_to','rating_min','runtime_max']);
+                $hasActiveFilters = request()->anyFilled(['genre','studio','year_from','year_to','rating_min','runtime_max']);
             @endphp
             <form action="{{ route('dashboard') }}" method="GET"
                   class="mt-6 glass border {{ $hasActiveFilters ? 'border-rose-500/30' : 'border-white/10' }} no-spinner rounded-2xl p-4 sm:p-5 w-full grid grid-cols-2 {{ ($studios ?? collect())->isNotEmpty() ? 'xl:grid-cols-[auto_repeat(5,minmax(0,1fr))_auto]' : 'xl:grid-cols-[auto_repeat(4,minmax(0,1fr))_auto]' }} gap-3 sm:gap-4 items-end">

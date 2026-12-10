@@ -18,7 +18,8 @@
         <div x-show="!parts" class="p-3 text-xs text-gray-500 font-bold">{{ __('Loading...') }}</div>
         <template x-for="part in parts ?? []" :key="part.id">
             <a :href="part.details_url" @click="if (layoutMode === 'classic') { $event.preventDefault(); fetchDetails(part.id); }"
-               class="group/part flex items-center gap-3 min-w-0 p-2 rounded-2xl bg-white/5 border border-white/5 hover:border-indigo-500/40 hover:bg-white/10 transition-colors">
+               class="group/part flex items-center gap-3 min-w-0 p-2 rounded-2xl bg-white/5 border hover:border-indigo-500/40 hover:bg-white/10 transition-colors"
+               :class="hits.includes(part.id) ? 'border-indigo-500' : 'border-white/5'">
                 <span class="shrink-0 w-10 h-14 rounded-lg overflow-hidden bg-gray-900 border border-white/10 flex items-center justify-center">
                     <template x-if="part.cover_url"><img :src="part.cover_url" alt="" loading="lazy" class="w-full h-full object-cover"></template>
                     <template x-if="!part.cover_url"><i class="bi bi-film text-white/20"></i></template>

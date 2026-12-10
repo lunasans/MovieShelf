@@ -28,10 +28,22 @@ Neue Konten legst du unter **Benutzer** an. Jeder Benutzer hat eigene Bewertunge
 | --- | --- |
 | Standard Gast-Layout | Was Besucher ohne Anmeldung sehen |
 | Standard-Sortierung | Gilt, solange jemand keine eigene Sortierung gewählt hat |
-| Box-Set in der Kachelansicht | Teile direkt ausklappen oder in einem Fenster zeigen |
+| Box-Set in der Kachelansicht | Wo die Teile eines Box-Sets erscheinen, siehe [unten](#box-sets-in-der-kachelansicht) |
 | Metadaten-Sprache | Sprache der Texte, die von TMDb kommen |
 | Vertrautes Gerät (Tage) | Wie lange ein Gerät nicht erneut nach dem Zwei-Faktor-Code gefragt wird |
 | Mail-Konfiguration | Nötig für „Passwort vergessen“ und Mails zu neuen Folgen |
+
+### Box-Sets in der Kachelansicht
+
+Unter **Einstellungen → Allgemein** legst du fest, was ein Klick auf das Symbol eines Box-Sets öffnet:
+
+| Auswahl | Wirkung |
+| --- | --- |
+| Box-Inhalt direkt in der Liste anzeigen | Die Teile klappen unter der Kachel auf. Das ist die Vorgabe. |
+| Floating Island (Modern) | Die Teile erscheinen in einer Leiste am unteren Rand. |
+| Modal (Klassisch v1.5) | Die Teile erscheinen in einem Fenster in der Mitte. |
+
+Eine gespeicherte Auswahl bleibt bei Updates erhalten. Klappen die Teile nicht in der Liste auf, stell hier auf „Box-Inhalt direkt in der Liste anzeigen“ um.
 
 ## Angaben zu Darstellern ergänzen
 
