@@ -50,7 +50,7 @@
                                 <i class="bi bi-database-fill text-rose-500/60 text-xl shrink-0"></i>
                                 <div>
                                     <p class="text-xs font-black text-white">Datenbank</p>
-                                    <p class="text-[10px] text-white/30">Filme, Schauspieler, Einstellungen, Listen</p>
+                                    <p class="text-[10px] text-white/30">Filme, Serien, Schauspieler, Listen, Bewertungen, Einstellungen</p>
                                 </div>
                             </div>
                             <div class="p-5 bg-white/[0.03] rounded-2xl border border-white/5 flex items-center gap-4">
@@ -162,7 +162,7 @@
 
                                 <div class="flex items-center gap-3 shrink-0">
                                     <!-- Download -->
-                                    <a href="{{ route('admin.backup.create') }}"
+                                    <a href="{{ route('admin.backup.download', $file['name']) }}"
                                        class="w-10 h-10 flex items-center justify-center text-white/20 hover:text-blue-400 hover:bg-blue-500/10 rounded-xl transition-all"
                                        title="Herunterladen">
                                         <i class="bi bi-download text-sm"></i>
