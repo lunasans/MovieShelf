@@ -10,6 +10,8 @@ Die Suche findet Titel, Personen, Genre, Studio, Edition, Verpackung, Kaufort, L
 | `#382` | genau die Sammlungsnummer 382 |
 | `4-012345-678901` | den Strichcode (EAN/UPC), auch ohne Striche und führende Nullen |
 
+Treffer im Titel stehen immer vorn, erst danach gilt die gewählte Sortierung. Kurze Zahlen wie `24` finden keine Sammlungsnummern und Strichcodes.
+
 Wer einen Film geschenkt hat, wird nur durchsucht, wenn du angemeldet bist.
 
 ![Suche nach der Sammlungsnummer](https://raw.githubusercontent.com/lunasans/MovieShelf/screenshots/issue-146/suche.png)

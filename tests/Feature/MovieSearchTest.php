@@ -74,7 +74,6 @@ class MovieSearchTest extends TestCase
             'Darsteller' => ['Laurence Fishburne'],
             'Woerter ueber mehrere Felder' => ['Fishburne Steelbook Saturn'],
             'Sammlungsnummer mit Raute' => ['#382'],
-            'Sammlungsnummer' => ['382'],
             'Strichcode wie gespeichert' => ['4-012345-678901'],
             'Strichcode ohne Striche' => ['4012345678901'],
             'Strichcode mit Leerzeichen' => ['4 012345 678901'],
@@ -117,8 +116,38 @@ class MovieSearchTest extends TestCase
         $this->movie(['title' => '1917', 'collection_no' => 5]);
         $this->movie(['title' => '300', 'collection_no' => 1917]);
 
-        $this->assertSame(['1917', '300'], $this->found('1917'));
+        $this->assertSame(['1917'], $this->found('1917'));
         $this->assertSame(['300'], $this->found('#1917'));
+    }
+
+    public function test_short_numbers_do_not_match_barcodes()
+    {
+        $this->assertSame([], $this->found('345'));
+        $this->assertSame(['Event Horizon'], $this->found('012345'));
+    }
+
+    public function test_title_hits_come_first()
+    {
+        $this->movie(['title' => 'Aaa', 'director' => '24 Frames', 'purchase_date' => '2024-01-01']);
+        $this->movie(['title' => 'Code 24', 'purchase_date' => '2023-01-01']);
+        $this->movie(['title' => '24: Season 1', 'purchase_date' => '2021-01-01']);
+        $this->movie(['title' => '24: Season 2', 'purchase_date' => '2022-01-01']);
+        // Box, deren Teil im Titel trifft
+        $box = $this->movie(['title' => 'Agentenbox', 'edition' => 'Box 24', 'purchase_date' => '2020-01-01']);
+        $this->movie(['title' => 'Nummer 24', 'boxset_parent' => $box->id, 'in_collection' => false]);
+        $this->admin->update(['movie_sort' => 'purchased_desc']);
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->admin->update(['layout' => $layout]);
+            $this->assertSame(
+                ['24: Season 2', '24: Season 1', 'Code 24', 'Agentenbox', 'Aaa'],
+                $this->actingAs($this->admin)->get(route('dashboard', ['q' => '24']))->assertOk()->viewData('movies')->pluck('title')->all()
+            );
+        }
+
+        $this->assertSame('24: Season 2', $this->get(route('admin.movies.index', ['q' => '24']))->viewData('movies')->first()->title);
+        // Ohne Suche allein die gewaehlte Sortierung
+        $this->assertSame('Aaa', $this->get(route('dashboard'))->viewData('movies')->first()->title);
     }
 
     public function test_guest_cannot_search_for_the_giver()
