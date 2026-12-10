@@ -74,12 +74,8 @@ class AuthController extends Controller
         // Check if 2FA is active for this user
         if ($user->two_factor_confirmed_at) {
             $challengeToken = Str::random(40);
-            // Der Cache ist nicht tenant-getrennt (siehe config/tenancy.php), daher
-            // wird das Regal mitgespeichert und beim Einloesen geprueft – sonst liesse
-            // sich eine Challenge auf einem fremden Shelf mit gleicher User-ID einloesen.
             Cache::put('2fa_challenge_'.$challengeToken, [
-                'user_id'   => $user->id,
-                'tenant_id' => tenant('id'),
+                'user_id' => $user->id,
             ], now()->addMinutes(5));
 
             return response()->json([
@@ -142,7 +138,7 @@ class AuthController extends Controller
 
         $challenge = Cache::pull('2fa_challenge_'.$request->input('2fa_token'));
 
-        if (! is_array($challenge) || $challenge['tenant_id'] !== tenant('id')) {
+        if (! is_array($challenge)) {
             throw ValidationException::withMessages([
                 '2fa_token' => ['Ungültige oder abgelaufene 2FA-Sitzung. Bitte erneut einloggen.'],
             ]);

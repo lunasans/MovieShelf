@@ -1,9 +1,6 @@
 {{--
-    Gemeinsame Huelle fuer die Auth-Seiten eines Regals.
-
-    Aufbau und Farben wie central/auth/layout (fokussierte Glass-Karte statt
-    App-Chrome), lediglich der Name des Regals steht statt des MovieShelf-
-    Brandings ueber der Ueberschrift.
+    Gemeinsame Huelle fuer die Auth-Seiten: eine Glass-Karte statt App-Chrome,
+    darueber der Name des Regals.
 
     Die Farben folgen dem Theme des Regals: app.css haengt die komplette
     rose-Palette an --accent-primary, der Login zieht sie ueber dieselbe
@@ -56,7 +53,7 @@
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
         }
 
-        /* Mesh-Gradient wie in layouts/central */
+        /* Mesh-Gradient */
         .mesh-bg { position: fixed; inset: 0; z-index: -1; background: #0c0c0e; overflow: hidden; }
         .mesh-circle { position: absolute; border-radius: 50%; filter: blur(150px); opacity: .22; }
         .mesh-a { background: var(--auth-accent); width: 1200px; height: 1200px; top: -40%; left: -15%; }

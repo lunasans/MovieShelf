@@ -128,16 +128,10 @@
                     </div>
 
                     <div class="space-y-10">
-                        @unless($isDemoShelf ?? false)
                         <div>
                             <label for="tmdb_api_key" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">API Key (v3)</label>
                             <input type="password" name="tmdb_api_key" id="tmdb_api_key" value="{{ old('tmdb_api_key', $settings['tmdb_api_key'] ?? '') }}" placeholder="••••••••••••••••••••" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white font-mono focus:outline-none focus:border-rose-500/50 transition-all">
                         </div>
-                        @else
-                        <div>
-                            <p class="text-[10px] text-white/30 px-1 font-medium"><i class="bi bi-eye-slash me-1"></i>Der TMDb API Key wird für dieses Demo-Regal zentral im Cadmin verwaltet.</p>
-                        </div>
-                        @endunless
                         <div>
                             <label for="tmdb_language" class="block text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3 px-1">Metadaten-Sprache</label>
                             <select name="tmdb_language" id="tmdb_language" class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">

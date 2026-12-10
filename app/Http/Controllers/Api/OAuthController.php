@@ -193,7 +193,6 @@ class OAuthController extends Controller
 
         $authCode->update(['used' => true]);
 
-        // User aus der aktiven Tenant-DB laden (nicht über die central-Relation)
         $user  = \App\Models\User::find($authCode->user_id);
         if (! $user) {
             return response()->json(['error' => 'user_not_found'], 400);

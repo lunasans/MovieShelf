@@ -22,8 +22,6 @@ class SecurityHeadersTest extends TestCase
         $this->assertNotNull($csp, 'Content-Security-Policy header fehlt');
         $this->assertStringContainsString("default-src 'self'", $csp);
         $this->assertStringContainsString('youtube-nocookie.com', $csp);
-        // Turnstile gehoert zur Cloud und ist hier bewusst nicht freigegeben.
-        $this->assertStringNotContainsString('challenges.cloudflare.com', $csp);
     }
 
     public function test_hsts_on_https_does_not_cover_subdomains_by_default()

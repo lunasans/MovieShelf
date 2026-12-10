@@ -15,18 +15,6 @@ class VisitorCounterMiddlewareTest extends TestCase
     {
         parent::setUp();
 
-        // counter und visitor_hits sind Tabellen der Regal-Datenbank. Die
-        // Testumgebung migriert nur database/migrations, deshalb hier
-        // ausdruecklich nachziehen - sonst laeuft der Test gegen ein Schema
-        // ohne die Tabellen, die er prueft.
-        // Nicht das ganze Verzeichnis: es enthaelt auch users und andere
-        // Tabellen, die die Testumgebung bereits angelegt hat.
-        $this->artisan('migrate', ['--path' => [
-            'database/migrations/tenant/2026_03_10_165206_create_counter_table.php',
-            'database/migrations/tenant/2026_08_10_120000_create_visitor_hits_table.php',
-            'database/migrations/tenant/2026_08_10_120100_change_counter_last_visit_to_datetime.php',
-        ]]);
-
         Route::get('/test-count', fn () => response('<html><body>OK</body></html>'))
             ->middleware(\App\Http\Middleware\VisitorCounterMiddleware::class);
 
