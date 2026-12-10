@@ -562,14 +562,14 @@
                 <div class="flex items-center gap-4 min-w-0">
                     @include('tenant.movies.partials.sort-select')
                 <div class="flex flex-col items-end">
-                    <span class="text-white font-black text-lg leading-none">{{ $movies->total() }}</span>
+                    <span class="text-white font-black text-lg leading-none">{{ $filmTotal }}</span>
                     <span class="text-gray-500 text-[10px] uppercase font-bold tracking-widest">{{ __('Total') }}</span>
                 </div>
                 </div>
             </div>
 
             <!-- Film Grid/List -->
-            <div x-ref="movieGrid" :class="viewMode === 'grid' ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4' : 'flex flex-col gap-3'">
+            <div x-ref="movieGrid" :class="viewMode === 'grid' ? 'grid grid-flow-row-dense grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4' : 'flex flex-col gap-3'">
                 @forelse ($movies as $movie)
                     <template x-if="viewMode === 'grid'">
                         @include('tenant.movies.partials.grid-item', ['movie' => $movie])

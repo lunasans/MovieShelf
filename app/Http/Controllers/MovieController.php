@@ -28,6 +28,9 @@ class MovieController extends Controller
         $hasFilters = $request->hasAny(['q', 'type', 'genre', 'studio', 'year_from', 'year_to', 'rating_min', 'runtime_max']);
         if (! $hasFilters) {
             $query->whereNull('boxset_parent');
+        } else {
+            // Treffer koennen Teile eines Box-Sets sein
+            $query->with('parentBoxset.boxsetChildren');
         }
 
         // Medien-Trennung: Serien (collection_type = 'Serie', kanonischer
@@ -89,7 +92,13 @@ class MovieController extends Controller
 
         // Serien-Sektion (nur auf dem ungefilterten Dashboard, nicht in der Serien-Ansicht selbst)
         $series = collect();
-        $seriesTotal = Movie::where('is_deleted', false)->where('in_collection', true)->seriesOnly()->count();
+        $seriesTotal = Movie::where('is_deleted', false)->where('in_collection', true)->seriesOnly()->countable()->count();
+        // Die Liste zeigt ein Box-Set als eine Kachel, gezaehlt werden wie in der
+        // Statistik die Filme darin.
+        $filmTotal = $media !== 'tv' && ! $hasFilters
+            ? Movie::where('is_deleted', false)->where('in_collection', true)->moviesOnly()->countable()->count()
+            : $movies->total();
+
         if ($media !== 'tv' && ! $hasFilters && $seriesTotal > 0) {
             $series = Movie::where('is_deleted', false)
                 ->where('in_collection', true)
@@ -165,6 +174,7 @@ class MovieController extends Controller
 
         return view('tenant.dashboard', compact(
             'movies',
+            'filmTotal',
             'collectionTypes',
             'genres',
             'studios',
@@ -335,10 +345,14 @@ class MovieController extends Controller
 
         return response()->json([
             'parent_title' => $movie->title,
-            'children' => $movie->boxsetChildren->map(function ($child) {
+            'children' => \App\Support\BoxsetParts::of($movie)->map(function ($part) {
+                $child = $part['movie'];
+
                 return [
                     'id' => $child->id,
                     'title' => $child->title,
+                    'label' => $part['label'],
+                    'watched' => $child->isWatchedBy(auth()->user()),
                     'year' => $child->year,
                     'cover_url' => $child->cover_url,
                     'details_url' => route('movies.show', $child->id),

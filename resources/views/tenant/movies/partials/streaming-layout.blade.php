@@ -188,7 +188,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20">
+                <div class="grid grid-flow-row-dense grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20">
                     @forelse($movies as $movie)
                         @include('tenant.movies.partials.streaming-grid-item', ['movie' => $movie])
                     @empty
@@ -384,13 +384,13 @@
                         {{ __('All Movies') }}
                     </h2>
                     <p class="text-white/30 text-[10px] font-black uppercase tracking-[0.3em] italic">
-                        {{ $movies->total() }} {{ __('Movies available') }}
+                        {{ $filmTotal }} {{ __('Movies available') }}
                     </p>
                 </div>
                 @include('tenant.movies.partials.sort-select')
             </div>
 
-            <div x-ref="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20 pb-8">
+            <div x-ref="movieGrid" class="grid grid-flow-row-dense grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-8 px-4 sm:px-12 md:px-20 pb-8">
                 @foreach($movies as $movie)
                     @include('tenant.movies.partials.streaming-grid-item', ['movie' => $movie])
                 @endforeach

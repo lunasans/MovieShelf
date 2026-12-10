@@ -1,3 +1,4 @@
+@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::badge($movie) : null; @endphp
 <style>
     .prose-movie {
         white-space: pre-wrap !important;
@@ -147,7 +148,7 @@
             {{-- Left column: Info --}}
             <div class="lg:col-span-8 animate-in slide-in-from-left duration-700">
                 <div class="mb-6 flex items-center gap-3">
-                    <span class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">{{ $movie->collection_type }}</span>
+                    <span class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">{{ $partLabel ?? $movie->collection_type }}</span>
                     @if($movie->rating)
                         <span class="bg-yellow-500/20 text-yellow-500 border border-yellow-500/30 text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest">
                             <i class="bi bi-star-fill mr-1"></i> {{ number_format((float) $movie->rating, 1, ',', '') }}/10
@@ -159,6 +160,11 @@
                     <span class="text-white/40 text-xs font-bold">{{ collect([$movie->year, $runtime ? $runtime.' min' : null])->filter()->join(' • ') }}</span>
                     @include('tenant.movies.partials.age-rating', ['size' => 'h-7'])
                 </div>
+
+                {{-- Teil eines Box-Sets --}}
+                @if(\App\Support\BoxsetParts::box($movie))
+                    <a href="{{ route('movies.show', $movie->boxset_parent) }}" class="block max-w-full truncate mb-3 text-sm font-bold text-indigo-400 hover:text-indigo-300"><i class="bi bi-collection-play-fill mr-2"></i>{{ $movie->parentBoxset->title }}</a>
+                @endif
 
                 <h1 class="text-6xl md:text-8xl font-black text-white tracking-tighter mb-8 drop-shadow-2xl"
                     x-intersect:leave="window.dispatchEvent(new CustomEvent('toggle-movie-title', { detail: { show: true } }))"
@@ -347,11 +353,11 @@
                 @if($movie->boxsetChildren->isNotEmpty())
                     <div class="mb-16 animate-in slide-in-from-bottom duration-1000 delay-300">
                         <h3 class="text-xl font-black text-white uppercase tracking-tight flex items-center gap-6 mb-10 text-amber-500">
-                            {{ __('Movies in this set') }}
+                            {{ __('Parts of this box set') }}
                             <div class="h-1 w-12 bg-amber-600 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.5)]"></div>
                         </h3>
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
-                            @foreach($movie->boxsetChildren as $child)
+                            @foreach(\App\Support\BoxsetParts::of($movie) as ['movie' => $child, 'label' => $label])
                                 <a href="{{ route('movies.show', $child) }}" 
                                    class="group/child">
                                     <div class="relative aspect-[2/3] rounded-[2rem] overflow-hidden glass border border-white/5 transition-all duration-700 group-hover/child:scale-105 group-hover/child:border-amber-500/50 shadow-2xl mb-4">
@@ -359,7 +365,7 @@
                                         <div class="absolute inset-0 bg-gradient-to-t from-(--ms-base) via-transparent to-transparent opacity-60"></div>
                                     </div>
                                     <div class="px-2">
-                                        <p class="text-[9px] font-black text-amber-500 uppercase tracking-widest mb-1 italic">{{ $child->year }}</p>
+                                        <p class="text-[9px] font-black text-amber-500 uppercase tracking-widest mb-1 italic">{{ collect([$label, $child->year])->filter()->implode(' · ') }}</p>
                                         <h4 class="text-white font-black text-xs leading-none uppercase tracking-tighter truncate italic group-hover/child:text-amber-400 transition-colors">{{ $child->title }}</h4>
                                     </div>
                                 </a>

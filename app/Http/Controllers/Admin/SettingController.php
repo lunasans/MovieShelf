@@ -30,7 +30,7 @@ class SettingController extends Controller
             'default_view_mode' => 'required|string|in:grid,list',
             'default_movie_sort' => ['sometimes', 'string', Rule::in(MovieSort::keys())],
             'default_guest_layout' => 'required|string|in:classic,streaming',
-            'boxset_quick_view_style' => 'required|string|in:island,modal',
+            'boxset_quick_view_style' => 'required|string|in:inline,island,modal',
             'theme' => 'required|string|max:50',
             'tmdb_api_key' => 'nullable|string|max:255',
             'tmdb_language' => 'nullable|string|regex:/^[a-z]{2}-[A-Z]{2}$/',

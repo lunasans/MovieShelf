@@ -1,3 +1,7 @@
+@if($movie->boxset_children_count > 0)
+<div class="contents" @include('tenant.movies.partials.boxset-toggle')>
+@endif
+@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::badge($movie) : null; @endphp
 <div @click="window.location.href = '{{ route('movies.show', $movie) }}'" 
      class="aspect-[2/3] relative rounded-[2rem] overflow-hidden glass-streaming border border-white/10 group cursor-pointer hover:border-rose-500/50 hover:scale-105 transition-all duration-500 shadow-2xl">
     @if($movie->cover_url)
@@ -15,6 +19,18 @@
     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-0"></div>
     {{-- Hover gradient --}}
     <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+    @if($movie->boxset_children_count > 0)
+    @php $inline = \App\Models\Setting::get('boxset_quick_view_style', 'inline') === 'inline'; @endphp
+    <button type="button" class="absolute top-3 left-3 z-30" title="{{ __('Show parts') }}" aria-label="{{ __('Show parts') }}"
+         @if($inline) @click.stop="toggleParts()" :aria-expanded="partsOpen" aria-controls="boxset-parts-{{ $movie->id }}"
+         @else @click.stop="$dispatch('open-boxset', { id: {{ $movie->id }}, title: '{{ addslashes($movie->title) }}' })" @endif>
+        <span class="bg-indigo-600/90 hover:bg-indigo-500 backdrop-blur-md px-2 py-1 rounded-lg border border-white/20 flex items-center gap-1 shadow-xl transition-all duration-300 transform hover:scale-110">
+            <i class="bi bi-collection-play-fill text-[11px] text-white"></i>
+            <span class="text-[11px] font-black text-white">{{ $movie->boxset_children_count }}</span>
+            @if($inline)<i class="bi bi-chevron-down text-[10px] text-white transition-transform" :class="partsOpen && 'rotate-180'"></i>@endif
+        </span>
+    </button>
+    @endif
     <!-- Media Tag Banderole (Top Right Corner) -->
     @if($movie->tag)
     @php
@@ -38,7 +54,11 @@
          <div class="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
              <span class="text-[8px] font-black text-rose-400 uppercase tracking-widest">{{ $movie->year }}</span>
              <div class="h-1 w-1 bg-white/20 rounded-full"></div>
-             <span class="text-[8px] font-black text-white/40 uppercase tracking-widest">{{ $movie->collection_type }}</span>
+             <span class="text-[8px] font-black text-white/40 uppercase tracking-widest">{{ $partLabel ?? $movie->collection_type }}</span>
          </div>
     </div>
 </div>
+@if($movie->boxset_children_count > 0)
+    @include('tenant.movies.partials.boxset-parts')
+</div>
+@endif
