@@ -561,10 +561,10 @@
                 </h2>
                 <div class="flex items-center gap-4 min-w-0">
                     @include('tenant.movies.partials.sort-select')
-                    <div class="flex flex-col items-end">
-                        <span class="text-white font-black text-lg leading-none">{{ $movies->total() }}</span>
-                        <span class="text-gray-500 text-[10px] uppercase font-bold tracking-widest">{{ __('Total') }}</span>
-                    </div>
+                <div class="flex flex-col items-end">
+                    <span class="text-white font-black text-lg leading-none">{{ $movies->total() }}</span>
+                    <span class="text-gray-500 text-[10px] uppercase font-bold tracking-widest">{{ __('Total') }}</span>
+                </div>
                 </div>
             </div>
 
