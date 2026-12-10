@@ -106,12 +106,10 @@ class BoxsetPartsTest extends TestCase
         $this->actingAs($this->user)->get(route('dashboard'))->assertOk()->assertSee("dispatch('open-boxset'", false);
     }
 
-    public function test_parts_name_their_box_in_search_and_details()
+    public function test_parts_name_their_box_in_details()
     {
         $part = $this->box(['Alien Disc 1', 'Aliens Disc 2'])->boxsetChildren->last();
         $this->actingAs($this->user);
-
-        $this->get(route('dashboard', ['q' => 'Aliens']))->assertOk()->assertSee('Disc 2 von 2 · Die Box');
 
         foreach (['classic', 'streaming'] as $layout) {
             $this->user->update(['layout' => $layout]);
@@ -126,7 +124,6 @@ class BoxsetPartsTest extends TestCase
 
         $this->assertSame('Box-Set', BoxsetParts::badge($part));
         $this->assertNull(BoxsetParts::badge($this->movie('Solo')));
-        $this->actingAs($this->user)->get(route('dashboard', ['q' => 'Aliens']))->assertSee('Box-Set · Die Box');
     }
 
     public function test_type_of_the_box_applies_to_its_parts()
@@ -210,8 +207,8 @@ class BoxsetPartsTest extends TestCase
         $this->assertSame(4, $start->viewData('filmTotal'));
         $this->assertSame(4, $this->get(route('statistics'))->viewData('totalFilms'));
 
-        // Bei einer Suche die Treffer
-        $this->assertSame(3, $this->get(route('dashboard', ['q' => 'Alien']))->viewData('filmTotal'));
+        // Bei einer Suche die Eintraege der Liste
+        $this->assertSame(1, $this->get(route('dashboard', ['q' => 'Alien']))->viewData('filmTotal'));
     }
 
     public function test_empty_filter_fields_do_not_list_the_parts()
@@ -224,8 +221,39 @@ class BoxsetPartsTest extends TestCase
                 ->assertOk()->viewData('movies')->pluck('title')->all();
 
             $this->assertSame(['Die Box'], $titles('q=&type=&genre=&studio=&year_from=&year_to=&rating_min=&runtime_max='));
-            $this->assertContains('Teil Eins', $titles('genre=&year_from=2000'));
         }
+    }
+
+    public function test_matching_parts_are_grouped_under_their_box()
+    {
+        $box = $this->box(['Alien', 'Aliens', 'Predator']);
+        $this->movie('Alien Solo');
+        // Ein Teil, dessen Box nicht sichtbar ist, bleibt einzeln stehen
+        $hidden = $this->movie('Verkauft', ['in_collection' => false]);
+        $this->movie('Alien Rest', ['boxset_parent' => $hidden->id]);
+        $aliens = Movie::whereIn('title', ['Alien', 'Aliens'])->pluck('id')->all();
+
+        foreach (['classic', 'streaming'] as $layout) {
+            $this->user->update(['layout' => $layout]);
+            $response = $this->actingAs($this->user)->get(route('dashboard', ['q' => 'Alien']))->assertOk()
+                ->assertSee('2 Treffer in diesem Box-Set')
+                ->assertSee("id=\"boxset-parts-{$box->id}\"", false);
+            $movies = $response->viewData('movies')->keyBy('title');
+            $this->assertEqualsCanonicalizing(['Die Box', 'Alien Solo', 'Alien Rest'], $movies->keys()->all());
+            $this->assertEqualsCanonicalizing($aliens, $movies['Die Box']->boxset_hits);
+
+            // Nur die Box selbst passt: kein Hinweis
+            $this->get(route('dashboard', ['q' => 'Die Box']))->assertOk()
+                ->assertSee('Die Box')->assertDontSee('Treffer in diesem Box-Set');
+            // Nachladen beim Scrollen
+            $this->get(route('dashboard', ['q' => 'Predator']), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()
+                ->assertSee('1 Treffer in diesem Box-Set');
+        }
+
+        // Auch als Filter, und passend gewaehlte Popup-Ansicht
+        Setting::set('boxset_quick_view_style', 'island');
+        $this->get(route('dashboard', ['year_from' => 2001]))->assertOk()
+            ->assertSee('2 Treffer in diesem Box-Set')->assertSee("dispatch('open-boxset'", false);
     }
 
     public function test_import_takes_owned_parts_without_a_number()

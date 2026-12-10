@@ -1,7 +1,6 @@
 @if($movie->boxset_children_count > 0)
 <div class="contents" @include('shelf.movies.partials.boxset-toggle')>
 @endif
-@php $partLabel = $movie->boxset_parent ? \App\Support\BoxsetParts::badge($movie) : null; @endphp
 <div class="group cursor-pointer"
     x-data="{ isWatched: {{ $movie->isWatchedBy(Auth::user()) ? 'true' : 'false' }} }"
     @movie-watched-updated.window="if($event.detail.movieId === {{ $movie->id }}) isWatched = $event.detail.watched"
@@ -55,7 +54,7 @@
         <!-- Collection Type Badge (Bottom Left) -->
         <div class="absolute bottom-3 left-3 z-20">
             <span class="text-[9px] font-black text-white/90 uppercase tracking-widest glass px-2 py-1 rounded-lg border border-white/10 shadow-lg">
-                {{ $partLabel ?? $movie->collection_type }}
+                {{ $movie->collection_type }}
             </span>
         </div>
 
@@ -96,6 +95,7 @@
             <span class="w-1 h-1 bg-rose-500 rounded-full shadow-[0_0_8px_rgba(59,130,246,0.8)]"></span>
             <span class="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">{{ $movie->genre }}</span>
         </div>
+        @include('shelf.movies.partials.boxset-hits')
     </div>
 </div>
 @if($movie->boxset_children_count > 0)

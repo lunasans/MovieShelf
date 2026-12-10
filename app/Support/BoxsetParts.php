@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Movie;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -40,6 +41,30 @@ class BoxsetParts
                 default => null,
             },
         ]);
+    }
+
+    /**
+     * Fasst Treffer, die Teil eines sichtbaren Box-Sets sind, unter ihrer Box
+     * zusammen.
+     *
+     * @return array{0: Collection<int, int>, 1: Collection<int, list<int>>}
+     *         IDs fuer die Liste, Treffer je Box-ID
+     */
+    public static function group(Builder $query): array
+    {
+        $hits = (clone $query)->pluck('boxset_parent', 'id');
+
+        $boxes = Movie::whereIntegerInRaw('id', $hits->filter()->unique()->values())
+            ->where('in_collection', true)
+            ->where('is_deleted', false)
+            ->pluck('id');
+
+        [$parts, $single] = $hits->partition(fn ($boxId) => $boxId !== null && $boxes->contains($boxId));
+
+        return [
+            $single->keys()->merge($boxes)->unique()->values(),
+            $parts->keys()->groupBy(fn ($id) => $parts[$id])->map(fn ($ids) => $ids->all()),
+        ];
     }
 
     /** Bezeichnung eines einzelnen Films in seinem Box-Set; ohne Angabe null. */
