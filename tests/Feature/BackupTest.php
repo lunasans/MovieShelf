@@ -144,7 +144,7 @@ class BackupTest extends TestCase
             $path = Storage::disk('local')->path('test.ms');
             $zip = new ZipArchive;
             $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
-            $zip->addFromString('manifest.json', '{"version":"1.0","app":"MovieShelf SaaS"}');
+            $zip->addFromString('manifest.json', '{"version":"1.0","app":"MovieShelf"}');
             $zip->addFromString('database.json', $database);
             $zip->close();
 
@@ -174,7 +174,7 @@ class BackupTest extends TestCase
         $path = Storage::disk('local')->path('alt.ms');
         $zip = new ZipArchive;
         $zip->open($path, ZipArchive::CREATE);
-        $zip->addFromString('manifest.json', '{"version":"1.0","app":"MovieShelf SaaS"}');
+        $zip->addFromString('manifest.json', '{"version":"1.0","app":"MovieShelf"}');
         $zip->addFromString('database.json', json_encode(['movies' => [['id' => 5, 'title' => 'Der Alte', 'year' => 1999, 'unbekannt' => 1]], 'actors' => [], 'film_actor' => []]));
         $zip->close();
 

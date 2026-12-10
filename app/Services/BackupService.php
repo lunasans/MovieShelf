@@ -23,8 +23,7 @@ class BackupService
 
     public const PATH = 'backups/ms';
 
-    /** Bleibt so, damit Backups aelterer Versionen lesbar sind. */
-    private const APP = 'MovieShelf SaaS';
+    private const APP = 'MovieShelf';
 
     private const MEDIA = ['covers', 'backdrops', 'actors'];
 
@@ -192,7 +191,7 @@ class BackupService
             : null;
 
         $manifest = $json('manifest.json');
-        if (! is_array($manifest) || ! isset($manifest['version']) || ($manifest['app'] ?? '') !== self::APP) {
+        if (! is_array($manifest) || ! isset($manifest['version']) || ! str_starts_with((string) ($manifest['app'] ?? ''), self::APP)) {
             throw new RuntimeException('Das ist kein MovieShelf-Backup.');
         }
 
