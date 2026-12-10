@@ -164,6 +164,8 @@ class BoxsetPartsTest extends TestCase
         $this->assertSame(2, $web->viewData('totalSeries'));
         $this->assertEquals(['Film' => 4, 'Serie' => 2], $web->viewData('collections')->pluck('count', 'collection_type')->all());
 
+        $web->assertSee('2 Serien')->assertDontSee('2 Filme');
+
         Sanctum::actingAs($this->user);
         $this->assertEquals(['Film' => 4, 'Serie' => 2], collect($this->getJson('/api/stats')->json('collections'))->pluck('count', 'collection_type')->all());
     }

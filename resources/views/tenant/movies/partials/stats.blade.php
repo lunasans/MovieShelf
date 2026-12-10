@@ -198,7 +198,7 @@
                             >
                                 <div class="flex items-center gap-3">
                                     <span class="text-sm font-bold text-white">{{ $collection->collection_type }}</span>
-                                    <span class="text-xs text-gray-500 font-bold">{{ number_format($collection->count) }} {{ __('Movies') }}</span>
+                                    <span class="text-xs text-gray-500 font-bold">{{ number_format($collection->count) }} {{ $collection->collection_type === 'Serie' ? __($collection->count == 1 ? 'Serie' : 'Series') : __($collection->count == 1 ? 'Movie' : 'Movies') }}</span>
                                     <span class="text-xs text-gray-600 font-bold">{{ $collection->percentage }}%</span>
                                 </div>
                                 <i class="bi text-gray-400 text-sm transition-transform duration-200"
