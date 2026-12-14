@@ -8,7 +8,7 @@
     "require": {
         "php": "^8.3",
         "bacon/bacon-qr-code": "^3.0",
-        "darkaonline/l5-swagger": "^11.0",
+        "darkaonline/l5-swagger": "^12.0",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0.0",
