@@ -147,6 +147,23 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {{-- Left column: Info --}}
             <div class="lg:col-span-8 animate-in slide-in-from-left duration-700">
+                {{-- Auf dem Handy stehen die Cover hier, ab Desktop-Breite rechts in der eigenen Spalte --}}
+                @if($movie->cover_url || $movie->back_cover_url)
+                    <div class="lg:hidden flex items-end gap-3 mb-8">
+                        @if($movie->cover_url)
+                            <button type="button" @click="$dispatch('open-cover', { index: 0 })" aria-label="{{ __('Show cover') }}"
+                                    class="relative w-32 sm:w-40 aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in shrink-0">
+                                <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover">
+                            </button>
+                        @endif
+                        @if($movie->back_cover_url)
+                            <button type="button" @click="$dispatch('open-cover', { index: {{ $movie->cover_url ? 1 : 0 }} })" aria-label="{{ __('Back cover') }}"
+                                    class="relative w-32 sm:w-40 aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in shrink-0">
+                                <img src="{{ $movie->back_cover_url }}" alt="{{ __('Back cover') }}: {{ $movie->title }}" class="w-full h-full object-cover">
+                            </button>
+                        @endif
+                    </div>
+                @endif
                 <div class="mb-6 flex items-center gap-3">
                     <span class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">{{ $partLabel ?? $movie->collection_type }}</span>
                     @if($movie->rating)
@@ -159,12 +176,6 @@
                     @endphp
                     <span class="text-white/40 text-xs font-bold">{{ collect([$movie->year, $runtime ? $runtime.' min' : null])->filter()->join(' • ') }}</span>
                     @include('shelf.movies.partials.age-rating', ['size' => 'h-7'])
-                    {{-- Das grosse Cover steht erst ab Desktop-Breite rechts, auf dem Handy oeffnet es dieser Knopf --}}
-                    @if($movie->cover_url)
-                        <button type="button" @click="$dispatch('open-cover', { index: 0 })" class="lg:hidden bg-white/10 border border-white/20 text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest flex items-center gap-1.5" style="color: #fff !important">
-                            <i class="bi bi-image"></i> {{ __('Cover') }}
-                        </button>
-                    @endif
                 </div>
 
                 {{-- Teil eines Box-Sets --}}
