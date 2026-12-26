@@ -149,6 +149,7 @@
             <div class="lg:col-span-8 animate-in slide-in-from-left duration-700">
                 <div class="mb-6 flex items-center gap-3">
                     <span class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">{{ $partLabel ?? $movie->collection_type }}</span>
+                    @include('shelf.movies.partials.collection-number', ['class' => 'bg-white/10 text-white border border-white/20 text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest'])
                     @if($movie->rating)
                         <span class="bg-yellow-500/20 text-yellow-500 border border-yellow-500/30 text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest">
                             <i class="bi bi-star-fill mr-1"></i> {{ number_format((float) $movie->rating, 1, ',', '') }}/10

@@ -52,6 +52,9 @@
     </div>
     @endif
     <div class="absolute bottom-0 left-0 right-0 p-5 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 text-center">
+         <div class="mb-1.5">
+             @include('shelf.movies.partials.collection-number', ['class' => 'inline-block text-[9px] font-black text-white uppercase tracking-widest bg-black/50 px-2 py-0.5 rounded-md border border-white/10'])
+         </div>
          <h4 class="text-[10px] font-black text-white uppercase tracking-wider mb-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] truncate">{{ $movie->title }}</h4>
          <div class="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
              <span class="text-[8px] font-black text-rose-400 uppercase tracking-widest">{{ $movie->year }}</span>

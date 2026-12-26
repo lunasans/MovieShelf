@@ -52,10 +52,11 @@
         </div>
 
         <!-- Collection Type Badge (Bottom Left) -->
-        <div class="absolute bottom-3 left-3 z-20">
+        <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap gap-1">
             <span class="text-[9px] font-black text-white/90 uppercase tracking-widest glass px-2 py-1 rounded-lg border border-white/10 shadow-lg">
                 {{ $movie->collection_type }}
             </span>
+            @include('shelf.movies.partials.collection-number', ['class' => 'text-[9px] font-black text-white/90 uppercase tracking-widest glass px-2 py-1 rounded-lg border border-white/10 shadow-lg'])
         </div>
 
         <!-- Media Tag Banderole (Top Right Corner) -->

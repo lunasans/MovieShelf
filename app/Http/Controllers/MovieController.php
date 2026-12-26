@@ -361,6 +361,7 @@ class MovieController extends Controller
                     'label' => $part['label'],
                     'watched' => $child->isWatchedBy(auth()->user()),
                     'year' => $child->year,
+                    'number' => $child->collection_no,
                     'cover_url' => $child->cover_url,
                     'details_url' => route('movies.show', $child->id),
                 ];
