@@ -20,6 +20,37 @@
     cursor: move;
 }
 
+/* Im schmalen Layout (eine Spalte, siehe columnOpts im Dashboard) stehen die
+   Kacheln einfach untereinander und sind so hoch wie ihr Inhalt: kein
+   Scrollen innerhalb einer Kachel, kein abgeschnittener Inhalt. Anpassen ist
+   dort ohnehin gesperrt, das feste Raster wird also nicht gebraucht. */
+@media (max-width: 768px) {
+    .grid-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: auto !important;
+    }
+
+    .grid-stack > .grid-stack-item {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .grid-stack > .grid-stack-item > .grid-stack-item-content {
+        position: relative !important;
+        inset: auto !important;
+        overflow: visible;
+    }
+
+    .grid-stack-item-content .dashboard-widget {
+        min-height: 0;
+    }
+}
+
 /* Anfasser zum Groesse-Aendern: das graue Standard-Icon von GridStack ist auf
    dem dunklen Hintergrund praktisch unsichtbar. Stattdessen eine deutliche
    Ecke in der Markenfarbe, die innerhalb der abgerundeten Kachel sitzt. */
@@ -41,6 +72,28 @@
 
 .grid-stack:not(.grid-stack-static) .grid-stack-item > .ui-resizable-se:hover {
     opacity: 1;
+}
+
+/* Touch-Geraete (Handy, Tablet): iOS zoomt beim Antippen in jedes Eingabefeld
+   mit weniger als 16 px Schrift hinein und verschiebt dabei die Seite. Kleine
+   Schriftgroessen der Formulare deshalb dort auf 16 px anheben; Felder mit
+   ohnehin grosser Schrift bleiben unberuehrt. Kaestchen und Optionsfelder
+   bekommen eine fingertaugliche Mindestgroesse. */
+@media (pointer: coarse) {
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea):not([class*="text-base"], [class*="text-lg"], [class*="text-xl"], [class*="text-2xl"], [class*="text-3xl"], [class*="text-4xl"]) {
+        font-size: 16px;
+    }
+
+    input:is([type="checkbox"], [type="radio"]):not(.sr-only) {
+        min-width: 22px;
+        min-height: 22px;
+    }
+
+    /* Werkzeugleiste des Texteditors (Quill) bei der Handlung */
+    .ql-toolbar.ql-snow button {
+        width: 36px;
+        height: 36px;
+    }
 }
 
 /* Firefox Scroll-Anchoring deaktivieren: die selbstgehosteten Fonts (Font-Swap)

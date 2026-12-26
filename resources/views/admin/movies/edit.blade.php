@@ -263,9 +263,9 @@
                         @endphp
                         <div class="flex gap-3">
                             <input type="number" step="0.01" min="0" name="purchase_price" id="purchase_price" x-model="formData.purchase_price" placeholder="0,00"
-                                   class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                                   class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-4 sm:px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                             <select name="purchase_currency" id="purchase_currency" aria-label="Währung"
-                                    class="w-48 shrink-0 truncate bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
+                                    class="w-28 sm:w-48 shrink-0 truncate bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
                                 @foreach($currencies as $code)
                                     <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentCurrency)>{{ $code }}{{ isset(\App\Models\Movie::CURRENCY_NAMES[$code]) ? ' – '.\App\Models\Movie::CURRENCY_NAMES[$code] : '' }}</option>
                                 @endforeach
@@ -302,9 +302,9 @@
                         <div class="flex gap-3">
                             <input type="number" step="0.01" min="0" name="srp" id="srp" placeholder="0,00"
                                    value="{{ old('srp', $movie->srp) }}"
-                                   class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
+                                   class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-2xl py-4 px-4 sm:px-6 text-white focus:outline-none focus:border-rose-500/50 transition-all">
                             <select name="srp_currency" id="srp_currency" aria-label="Währung der UVP"
-                                    class="w-48 shrink-0 truncate bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
+                                    class="w-28 sm:w-48 shrink-0 truncate bg-white/5 border border-white/10 rounded-2xl py-4 px-4 text-white focus:outline-none focus:border-rose-500/50 transition-all appearance-none cursor-pointer font-bold">
                                 @foreach($srpCurrencies as $code)
                                     <option value="{{ $code }}" class="bg-gray-900" @selected($code === $currentSrpCurrency)>{{ $code }}{{ isset(\App\Models\Movie::CURRENCY_NAMES[$code]) ? ' – '.\App\Models\Movie::CURRENCY_NAMES[$code] : '' }}</option>
                                 @endforeach

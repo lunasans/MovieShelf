@@ -43,7 +43,7 @@
         </div>
 
         <!-- Chart Section -->
-        <div class="glass p-10 rounded-[3.5rem] border-white/5 relative overflow-hidden shadow-2xl">
+        <div class="glass p-5 md:p-10 rounded-[2rem] md:rounded-[3.5rem] border-white/5 relative overflow-hidden shadow-2xl">
             <div class="absolute inset-0 bg-gradient-to-br from-rose-600/5 to-transparent pointer-events-none"></div>
             <div class="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-6 relative z-10">
                 <div>
@@ -65,7 +65,7 @@
         </div>
 
         <!-- Detail Table -->
-        <div class="glass p-10 rounded-[3.5rem] border-white/5 shadow-2xl relative overflow-hidden">
+        <div class="glass p-5 md:p-10 rounded-[2rem] md:rounded-[3.5rem] border-white/5 shadow-2xl relative overflow-hidden">
             <div class="flex items-center gap-4 mb-10">
                 <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-rose-500">
                     <i class="bi bi-list-task text-xl"></i>
@@ -77,17 +77,17 @@
                 <table class="w-full text-left">
                     <thead>
                         <tr class="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] border-b border-white/5">
-                            <th class="py-6 px-4">Datum / Zeitspanne</th>
-                            <th class="py-6 px-4 text-right">Eindeutige Besucher</th>
-                            <th class="py-6 px-4 text-right">Relative Last</th>
+                            <th class="py-6 px-2 md:px-4">Datum / Zeitspanne</th>
+                            <th class="py-6 px-2 md:px-4 text-right">Eindeutige Besucher</th>
+                            <th class="py-6 px-4 text-right hidden sm:table-cell">Relative Last</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/[0.03]">
                         @foreach($stats->reverse()->take(10) as $stat)
                             <tr class="group hover:bg-white/[0.02] transition-all">
-                                <td class="py-6 px-4 text-xs font-black text-white/40 group-hover:text-white transition-colors">{{ $stat['label'] }}</td>
-                                <td class="py-6 px-4 text-base font-black text-white text-right">{{ number_format($stat['count']) }}</td>
-                                <td class="py-6 px-4 text-right">
+                                <td class="py-4 md:py-6 px-2 md:px-4 text-xs font-black text-white/40 group-hover:text-white transition-colors">{{ $stat['label'] }}</td>
+                                <td class="py-4 md:py-6 px-2 md:px-4 text-base font-black text-white text-right">{{ number_format($stat['count']) }}</td>
+                                <td class="py-6 px-4 text-right hidden sm:table-cell">
                                     <div class="h-2 w-full max-w-[120px] ml-auto bg-white/5 rounded-full overflow-hidden p-0.5 border border-white/5">
                                         <div class="h-full bg-gradient-to-r from-rose-600 to-red-400 rounded-full shadow-lg shadow-rose-600/20 transition-all duration-1000" style="width: {{ ($stat['count'] / ($peak ?: 1)) * 100 }}%"></div>
                                     </div>

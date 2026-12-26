@@ -1,4 +1,4 @@
-<div class="grid grid-cols-3 md:grid-cols-5 gap-3">
+<div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-3">
     <a href="{{ route('admin.tmdb.index') }}"
        class="glass p-4 rounded-2xl border-white/5 flex items-center gap-3 hover:border-rose-500/40 transition-all group">
         <div class="w-9 h-9 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-400 group-hover:scale-110 transition-transform shrink-0">

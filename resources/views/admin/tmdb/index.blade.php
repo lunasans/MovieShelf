@@ -27,7 +27,7 @@
         </div>
 
         <!-- Search Bar Section -->
-        <div class="glass p-10 rounded-[3rem] mb-12 relative overflow-hidden">
+        <div class="glass p-4 md:p-10 rounded-[2rem] md:rounded-[3rem] mb-12 relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-r from-rose-600/5 to-transparent pointer-events-none"></div>
             <div class="relative max-w-4xl mx-auto">
                 <div class="relative">
@@ -36,9 +36,9 @@
                         x-model="query"
                         @input.debounce.500ms="search()"
                         placeholder="Titel suchen oder TMDb-URL einfügen..."
-                        class="w-full bg-white/5 border border-white/10 rounded-[1.5rem] px-8 py-6 text-white placeholder-white/20 focus:outline-none focus:border-rose-500/50 focus:ring-4 focus:ring-rose-500/10 transition-all text-xl shadow-2xl"
+                        class="w-full bg-white/5 border border-white/10 rounded-[1.5rem] pl-5 pr-20 md:px-8 md:pr-24 py-4 md:py-6 text-white placeholder-white/20 focus:outline-none focus:border-rose-500/50 focus:ring-4 focus:ring-rose-500/10 transition-all text-base md:text-xl shadow-2xl"
                     >
-                    <div class="absolute right-8 top-1/2 -translate-y-1/2 flex items-center gap-4">
+                    <div class="absolute right-5 md:right-8 top-1/2 -translate-y-1/2 flex items-center gap-3 md:gap-4 pointer-events-none">
                         <div x-show="loading" x-cloak class="animate-spin h-6 w-6 border-2 border-rose-500 border-t-transparent rounded-full"></div>
                         <i class="bi bi-search text-white/10 text-2xl"></i>
                     </div>

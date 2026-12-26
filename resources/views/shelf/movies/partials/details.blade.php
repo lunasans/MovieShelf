@@ -458,7 +458,7 @@
                     <button @click="setRating({{ $s }})"
                             @mouseenter="hoverRating = {{ $s }}"
                             @mouseleave="hoverRating = 0"
-                            class="text-2xl transition-all active:scale-90"
+                            class="text-2xl pointer-coarse:px-1.5 pointer-coarse:py-1 transition-all active:scale-90"
                             :class="(hoverRating || userRating) >= {{ $s }} ? 'text-amber-400' : 'text-white/10'">
                         <i class="bi bi-star-fill"></i>
                     </button>

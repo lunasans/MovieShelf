@@ -149,7 +149,7 @@
                 <a href="{{ route('dashboard') }}" class="flex items-center group"> 
                     <x-application-logo class="h-10 w-auto drop-shadow-md group-hover:scale-105 transition-transform duration-500" />
                 </a> 
-                <button @click="sidebarOpen = false" class="md:hidden text-gray-400 hover:text-white transition-colors">
+                <button @click="sidebarOpen = false" aria-label="Menü schließen" class="md:hidden w-11 h-11 -mr-2 flex items-center justify-center text-gray-400 hover:text-white transition-colors">
                     <i class="bi bi-x-lg text-xl"></i>
                 </button>
             </div>
@@ -217,7 +217,7 @@
             <header
                 class="h-20 header-glass flex items-center justify-between px-6 md:px-12 z-40 shrink-0 sticky top-0">
                 <div class="flex items-center gap-6">
-                    <button @click="sidebarOpen = true" class="md:hidden text-gray-400 hover:text-white transition-colors">
+                    <button @click="sidebarOpen = true" aria-label="Menü öffnen" class="md:hidden w-11 h-11 -ml-2 flex items-center justify-center text-gray-400 hover:text-white transition-colors">
                         <i class="bi bi-list text-2xl"></i>
                     </button>
                     <h1 class="text-xl md:text-3xl font-black text-white flex items-center gap-2 truncate tracking-tight"> @yield('header_title', 'Administration') </h1>

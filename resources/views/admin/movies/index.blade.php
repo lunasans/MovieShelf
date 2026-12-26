@@ -208,28 +208,28 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-white/[0.02] border-b border-white/5">
-                            <th class="px-6 py-6 w-12">
+                            <th class="pl-4 pr-1 py-6 md:px-6 w-10 md:w-12">
                                 <input type="checkbox" @change="toggleAll($event.target.checked, {{ $allIds }})"
                                        :checked="selected.length > 0 && selected.length === {{ $movies->total() }}"
                                        title="Alle {{ $movies->total() }} markieren" aria-label="Alle {{ $movies->total() }} markieren"
-                                       class="w-4 h-4 rounded border-white/20 bg-white/5 accent-rose-500 cursor-pointer">
+                                       class="w-5 h-5 md:w-4 md:h-4 rounded border-white/20 bg-white/5 accent-rose-500 cursor-pointer">
                             </th>
-                            <th class="px-4 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">Sammlung & Titel</th>
+                            <th class="px-2 md:px-4 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">Sammlung & Titel</th>
                             <th class="px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em] hidden lg:table-cell">Details</th>
                             <th class="px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em] hidden md:table-cell">Jahr</th>
-                            <th class="px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em] text-right">Aktionen</th>
+                            <th class="pl-1 pr-4 md:px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em] text-right"><span class="sr-only md:not-sr-only">Aktionen</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/5">
                         @forelse($movies as $movie)
                             <tr class="hover:bg-white/[0.03] transition-colors group" :class="isSelected({{ $movie->id }}) ? 'bg-rose-500/5' : ''">
-                                <td class="px-6 py-6 w-12">
+                                <td class="pl-4 pr-1 py-4 md:px-6 md:py-6 w-10 md:w-12">
                                     <input type="checkbox" :checked="isSelected({{ $movie->id }})" @change="toggle({{ $movie->id }})"
-                                           class="w-4 h-4 rounded border-white/20 bg-white/5 accent-rose-500 cursor-pointer">
+                                           class="w-5 h-5 md:w-4 md:h-4 rounded border-white/20 bg-white/5 accent-rose-500 cursor-pointer">
                                 </td>
-                                <td class="px-4 py-6">
-                                    <div class="flex items-center gap-6">
-                                        <div class="w-14 h-20 bg-gray-800 rounded-2xl overflow-hidden flex-shrink-0 border border-white/10 shadow-2xl relative group-hover:scale-105 transition-transform duration-500">
+                                <td class="px-2 py-4 md:px-4 md:py-6">
+                                    <div class="flex items-center gap-3 md:gap-6">
+                                        <div class="w-12 h-16 md:w-14 md:h-20 bg-gray-800 rounded-2xl overflow-hidden flex-shrink-0 border border-white/10 shadow-2xl relative group-hover:scale-105 transition-transform duration-500">
                                             @if($movie->cover_url)
                                                 <img src="{{ $movie->cover_url }}" alt="" class="w-full h-full object-cover">
                                             @else
@@ -242,7 +242,7 @@
                                             @endif
                                         </div>
                                         <div class="min-w-0">
-                                            <div class="text-base font-black text-white group-hover:text-rose-400 transition-colors truncate">
+                                            <div class="text-sm md:text-base font-black text-white group-hover:text-rose-400 transition-colors line-clamp-2 break-words md:line-clamp-none md:truncate">
                                                 {{ $movie->title }}
                                             </div>
                                             <div class="flex items-center gap-3 mt-1.5 flex-wrap">
@@ -277,15 +277,16 @@
                                 <td class="px-8 py-6 hidden md:table-cell">
                                     <div class="text-lg font-black text-white/60 tracking-wider font-mono">{{ $movie->year ?: '-' }}</div>
                                 </td>
-                                <td class="px-8 py-6 text-right">
-                                    <div class="flex items-center justify-end gap-3 opacity-20 group-hover:opacity-100 transition-opacity duration-300">
-                                        <a href="{{ route('admin.movies.edit', $movie) }}" class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center text-white/50 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/20 transition-all shadow-rose-500/30" title="Bearbeiten">
+                                <td class="pl-1 pr-4 py-4 md:px-8 md:py-6 text-right">
+                                    {{-- Auf Touch-Geraeten gibt es kein Hover: dort immer voll sichtbar --}}
+                                    <div class="flex flex-col md:flex-row items-center justify-end gap-2 md:gap-3 pointer-fine:opacity-20 pointer-fine:group-hover:opacity-100 transition-opacity duration-300">
+                                        <a href="{{ route('admin.movies.edit', $movie) }}" class="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-white/5 flex items-center justify-center text-white/50 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/20 transition-all shadow-rose-500/30" title="Bearbeiten">
                                             <i class="bi bi-pencil-square"></i>
                                         </a>
                                         <form action="{{ route('admin.movies.destroy', $movie) }}" method="POST" onsubmit="return confirm('Möchtest du diesen Film wirklich löschen?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center text-rose-500/40 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/20 transition-all shadow-rose-500/30" title="Löschen">
+                                            <button type="submit" class="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-white/5 flex items-center justify-center text-rose-500/40 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/20 transition-all shadow-rose-500/30" title="Löschen">
                                                 <i class="bi bi-trash-fill"></i>
                                             </button>
                                         </form>

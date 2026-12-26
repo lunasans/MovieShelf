@@ -24,27 +24,32 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-white/[0.02] border-b border-white/5">
-                            <th class="px-10 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">Benutzer</th>
-                            <th class="px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">Sicherheit</th>
-                            <th class="px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">Aktivität</th>
-                            <th class="px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em] text-right">Aktionen</th>
+                            <th class="pl-4 pr-2 md:px-10 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em]">Benutzer</th>
+                            <th class="px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em] hidden md:table-cell">Sicherheit</th>
+                            <th class="px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em] hidden lg:table-cell">Aktivität</th>
+                            <th class="pl-1 pr-4 md:px-8 py-6 text-[10px] font-black text-white/30 uppercase tracking-[0.3em] text-right"><span class="sr-only md:not-sr-only">Aktionen</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/5">
                         @foreach($users as $user)
                             <tr class="group hover:bg-white/[0.03] transition-colors">
-                                <td class="px-10 py-6">
-                                    <div class="flex items-center gap-5">
-                                        <div class="w-14 h-14 bg-gradient-to-br from-rose-600 to-red-800 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg ring-2 ring-white/10 group-hover:scale-105 transition-transform">
+                                <td class="pl-4 pr-2 py-4 md:px-10 md:py-6">
+                                    <div class="flex items-center gap-3 md:gap-5">
+                                        <div class="w-12 h-12 md:w-14 md:h-14 shrink-0 bg-gradient-to-br from-rose-600 to-red-800 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg ring-2 ring-white/10 group-hover:scale-105 transition-transform">
                                             {{ substr($user->name, 0, 1) }}
                                         </div>
-                                        <div>
-                                            <div class="text-white font-black text-base group-hover:text-rose-400 transition-colors">{{ $user->name }}</div>
-                                            <div class="text-white/30 text-[11px] font-medium tracking-wide">{{ $user->email }}</div>
+                                        <div class="min-w-0">
+                                            <div class="text-white font-black text-base group-hover:text-rose-400 transition-colors break-words">{{ $user->name }}</div>
+                                            <div class="text-white/30 text-[11px] font-medium tracking-wide break-all">{{ $user->email }}</div>
+                                            {{-- Auf schmalen Bildschirmen ersetzt das die Spalte "Sicherheit" --}}
+                                            <div class="md:hidden mt-1.5 text-[10px] font-black uppercase tracking-widest {{ $user->two_factor_confirmed_at ? 'text-emerald-400' : 'text-white/30' }}">
+                                                <i class="bi {{ $user->two_factor_confirmed_at ? 'bi-shield-check' : 'bi-shield-slash' }}"></i>
+                                                {{ $user->two_factor_confirmed_at ? '2FA Aktiv' : '2FA Inaktiv' }}
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="px-8 py-6">
+                                <td class="px-8 py-6 hidden md:table-cell">
                                     @if($user->two_factor_confirmed_at)
                                         <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-black uppercase tracking-widest">
                                             <i class="bi bi-shield-check"></i> 2FA Aktiv
@@ -55,7 +60,7 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-8 py-6">
+                                <td class="px-8 py-6 hidden lg:table-cell">
                                     <div class="flex items-center gap-2 text-white/60 text-xs font-black uppercase tracking-widest">
                                         <i class="bi bi-film text-rose-500"></i> {{ $user->watched_movies_count }} Filme
                                     </div>
@@ -63,8 +68,9 @@
                                         Seit {{ $user->created_at->format('d.m.Y') }}
                                     </div>
                                 </td>
-                                <td class="px-8 py-6 text-right">
-                                    <div class="flex justify-end gap-3 opacity-20 group-hover:opacity-100 transition-opacity">
+                                <td class="pl-1 pr-4 py-4 md:px-8 md:py-6 text-right">
+                                    {{-- Auf Touch-Geraeten gibt es kein Hover: dort immer voll sichtbar --}}
+                                    <div class="flex flex-col md:flex-row items-center justify-end gap-2 md:gap-3 pointer-fine:opacity-20 pointer-fine:group-hover:opacity-100 transition-opacity">
                                         <button @click="openEditModal({{ $user->toJson() }})" class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-white/40 hover:bg-rose-500 hover:text-white transition-all" title="Bearbeiten">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
