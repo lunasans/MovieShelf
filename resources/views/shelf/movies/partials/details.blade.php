@@ -101,9 +101,13 @@
                 <!-- Poster Overlay -->
                 <div class="relative {{ $layoutMode === 'streaming' ? 'w-32 md:w-44' : 'w-28 md:w-36' }} aspect-[2/3] rounded-2xl overflow-hidden bg-(--ms-raised) shadow-[0_0_60px_rgba(0,0,0,0.8)] border border-white/10 group/poster shrink-0 transform hover:scale-[1.02] hover:rotate-1 transition-all duration-700">
                     @if($movie->cover_url)
-                        <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover">
+                        <button type="button" @click="$dispatch('open-cover', { index: 0 })" class="block w-full h-full cursor-zoom-in" aria-label="{{ __('Show cover') }}">
+                            <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover">
+                        </button>
+                        <span class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/60 flex items-center justify-center pointer-events-none" style="color: #fff !important"><i class="bi bi-arrows-fullscreen text-[11px]"></i></span>
                         @if($movie->trailer_url)
-                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover/poster:opacity-100 transition-opacity cursor-pointer" @click="showTrailer = true">
+                            {{-- Nur mit Maus: auf dem Handy oeffnet das Antippen das Cover, der Trailer steht weiter unten --}}
+                            <div class="absolute inset-0 bg-black/40 hidden pointer-fine:flex items-center justify-center opacity-0 group-hover/poster:opacity-100 transition-opacity cursor-pointer" @click="showTrailer = true">
                                 <img src="{{ asset('img/play.png') }}" alt="Play"
                                      class="w-20 h-20 scale-75 group-hover/poster:scale-100 transition-all duration-500 drop-shadow-[0_0_20px_rgba(220,38,38,0.6)]">
                             </div>
@@ -486,3 +490,4 @@
         </div>
     </div>
 </div>
+@include('shelf.movies.partials.cover-viewer')

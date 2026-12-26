@@ -159,6 +159,12 @@
                     @endphp
                     <span class="text-white/40 text-xs font-bold">{{ collect([$movie->year, $runtime ? $runtime.' min' : null])->filter()->join(' • ') }}</span>
                     @include('shelf.movies.partials.age-rating', ['size' => 'h-7'])
+                    {{-- Das grosse Cover steht erst ab Desktop-Breite rechts, auf dem Handy oeffnet es dieser Knopf --}}
+                    @if($movie->cover_url)
+                        <button type="button" @click="$dispatch('open-cover', { index: 0 })" class="lg:hidden bg-white/10 border border-white/20 text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest flex items-center gap-1.5" style="color: #fff !important">
+                            <i class="bi bi-image"></i> {{ __('Cover') }}
+                        </button>
+                    @endif
                 </div>
 
                 {{-- Teil eines Box-Sets --}}
@@ -463,9 +469,9 @@
                  <div class="sticky top-32">
                      <div class="relative group">
                          <div class="absolute -inset-4 bg-gradient-to-r from-red-600 to-rose-600 rounded-[3.5rem] blur-2xl opacity-20 group-hover:opacity-40 transition-opacity duration-700"></div>
-                         <div class="relative rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl">
+                         <button type="button" @click="$dispatch('open-cover', { index: 0 })" aria-label="{{ __('Show cover') }}" class="relative block w-full rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in">
                              <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-auto shadow-2xl">
-                         </div>
+                         </button>
                      </div>
 
                      {{-- Star Rating under Cover --}}
@@ -512,6 +518,7 @@
     </template>
 </div>
 
+@include('shelf.movies.partials.cover-viewer')
 <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

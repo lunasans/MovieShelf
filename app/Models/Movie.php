@@ -469,6 +469,31 @@ class Movie extends Model
         return $url;
     }
 
+    /**
+     * Rueckseite des Covers. DVD Profiler legt sie neben die Vorderseite
+     * ("…f.jpg" / "…b.jpg"); TMDb kennt keine.
+     */
+    public function getBackCoverUrlAttribute(): ?string
+    {
+        $id = (string) $this->cover_id;
+        if ($id === '' || str_starts_with($id, 'http') || str_starts_with($id, 'tmdb_')) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+        $candidates = str_contains($id, '/')
+            ? [preg_replace('/f(\.[a-z]+)$/i', 'b$1', $id)]
+            : array_merge(...array_map(fn ($ext) => ["covers/{$id}b{$ext}", "cover/{$id}b{$ext}"], ['.jpg', '.JPG', '.jpeg', '.png', '.webp']));
+
+        foreach ($candidates as $path) {
+            if ($path !== $id && $disk->exists($path)) {
+                return '/media/'.$path;
+            }
+        }
+
+        return null;
+    }
+
     public function getBackdropUrlAttribute()
     {
         $url = $this->resolveImageUrl($this->backdrop_id, 'backdrop');
