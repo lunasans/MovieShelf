@@ -23,7 +23,8 @@
      @keydown.arrow-left.window="open && step(-1)">
     <template x-teleport="body">
         <div x-show="open" x-cloak x-transition.opacity role="dialog" aria-modal="true" :aria-label="images[index].label"
-             class="fixed inset-0 z-[300] bg-black/95 flex flex-col"
+             {{-- Inline: das helle Design hellt bg-black auf --}}
+             class="fixed inset-0 z-[300] flex flex-col" style="background: rgba(0, 0, 0, 0.95)"
              @touchstart.passive="startX = $event.touches.length === 1 ? $event.touches[0].clientX : null"
              @touchend.passive="swipe($event.changedTouches[0].clientX)">
             <div class="flex items-center justify-between gap-3 p-3 shrink-0" style="padding-top: max(0.75rem, env(safe-area-inset-top))">
