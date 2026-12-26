@@ -123,6 +123,7 @@
                         <span class="px-4 py-1.5 bg-white/5 backdrop-blur-xl rounded-2xl text-[10px] font-black tracking-[0.3em] uppercase border border-white/10 italic">
                             {{ $movie->year }}
                         </span>
+                        @include('shelf.movies.partials.collection-number', ['class' => 'px-4 py-1.5 bg-white/5 rounded-2xl text-[10px] font-black tracking-[0.2em] uppercase border border-white/10 text-white'])
                         @include('shelf.movies.partials.age-rating')
                     </div>
 

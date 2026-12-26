@@ -27,7 +27,7 @@
                 <span class="min-w-0 flex-1">
                     <span x-show="part.label" class="block text-[10px] font-black text-indigo-400 uppercase tracking-widest truncate" x-text="part.label"></span>
                     <span class="block text-xs font-bold text-white truncate" x-text="part.title" :title="part.title"></span>
-                    <span class="block text-[10px] text-gray-500 font-bold" x-text="part.year"></span>
+                    <span class="block text-[10px] text-gray-500 font-bold" x-text="[part.year, part.number && ('#' + part.number)].filter(Boolean).join(' · ')"></span>
                 </span>
                 <i x-show="part.watched" class="bi bi-eye-fill text-rose-400 text-xs shrink-0 mr-1"></i>
             </a>

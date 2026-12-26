@@ -50,6 +50,7 @@
                     {{ $movie->title }}
                 </h3>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 underline-offset-4">
+                    @include('shelf.movies.partials.collection-number', ['class' => 'text-[10px] text-white font-black tracking-widest bg-white/5 border border-white/10 px-1.5 py-0.5 rounded-md'])
                     <span class="text-xs text-gray-400 font-bold italic">{{ $movie->year }}</span>
                     <span class="w-1 h-1 bg-rose-500 rounded-full opacity-40"></span>
                     <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{ $movie->genre }}</span>
