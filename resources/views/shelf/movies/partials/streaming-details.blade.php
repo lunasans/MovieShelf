@@ -147,6 +147,23 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {{-- Left column: Info --}}
             <div class="lg:col-span-8 animate-in slide-in-from-left duration-700">
+                {{-- Auf dem Handy stehen die Cover hier, ab Desktop-Breite rechts in der eigenen Spalte --}}
+                @if($movie->cover_url || $movie->back_cover_url)
+                    <div class="lg:hidden flex items-end gap-3 mb-8">
+                        @if($movie->cover_url)
+                            <button type="button" @click="$dispatch('open-cover', { index: 0 })" aria-label="{{ __('Show cover') }}"
+                                    class="relative w-32 sm:w-40 aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in shrink-0">
+                                <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover">
+                            </button>
+                        @endif
+                        @if($movie->back_cover_url)
+                            <button type="button" @click="$dispatch('open-cover', { index: {{ $movie->cover_url ? 1 : 0 }} })" aria-label="{{ __('Back cover') }}"
+                                    class="relative w-32 sm:w-40 aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in shrink-0">
+                                <img src="{{ $movie->back_cover_url }}" alt="{{ __('Back cover') }}: {{ $movie->title }}" class="w-full h-full object-cover">
+                            </button>
+                        @endif
+                    </div>
+                @endif
                 <div class="mb-6 flex items-center gap-3">
                     <span class="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-lg uppercase tracking-widest">{{ $partLabel ?? $movie->collection_type }}</span>
                     @include('shelf.movies.partials.collection-number', ['class' => 'bg-white/10 text-white border border-white/20 text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest'])
@@ -464,8 +481,16 @@
                  <div class="sticky top-32">
                      <div class="relative group">
                          <div class="absolute -inset-4 bg-gradient-to-r from-red-600 to-rose-600 rounded-[3.5rem] blur-2xl opacity-20 group-hover:opacity-40 transition-opacity duration-700"></div>
-                         <div class="relative rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl">
-                             <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-auto shadow-2xl">
+                         {{-- Vorderseite, daneben die Rueckseite als eigenes Cover --}}
+                         <div class="relative {{ $movie->back_cover_url ? 'grid grid-cols-2 gap-4' : '' }}">
+                             <button type="button" @click="$dispatch('open-cover', { index: 0 })" aria-label="{{ __('Show cover') }}" class="relative block w-full {{ $movie->back_cover_url ? 'rounded-[1.5rem]' : 'rounded-[3rem]' }} overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in">
+                                 <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-auto shadow-2xl">
+                             </button>
+                             @if($movie->back_cover_url)
+                                 <button type="button" @click="$dispatch('open-cover', { index: {{ $movie->cover_url ? 1 : 0 }} })" aria-label="{{ __('Back cover') }}" class="relative block w-full rounded-[1.5rem] overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in">
+                                     <img src="{{ $movie->back_cover_url }}" alt="{{ __('Back cover') }}: {{ $movie->title }}" class="w-full h-auto shadow-2xl">
+                                 </button>
+                             @endif
                          </div>
                      </div>
 
@@ -513,6 +538,7 @@
     </template>
 </div>
 
+@include('shelf.movies.partials.cover-viewer')
 <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

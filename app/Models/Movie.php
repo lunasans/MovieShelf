@@ -469,17 +469,36 @@ class Movie extends Model
         return $url;
     }
 
-    public function getBackdropUrlAttribute()
+    /**
+     * Rueckseite des Covers. DVD Profiler legt sie neben die Vorderseite
+     * ("…f.jpg" / "…b.jpg"); TMDb kennt keine.
+     */
+    public function getBackCoverUrlAttribute(): ?string
     {
-        $url = $this->resolveImageUrl($this->backdrop_id, 'backdrop');
+        $id = (string) $this->cover_id;
+        if ($id === '' || str_starts_with($id, 'http') || str_starts_with($id, 'tmdb_')) {
+            return null;
+        }
 
-        // Fallback for v1.5: check 'b' version of cover
-        if (! $url && $this->cover_id && ! str_contains($this->cover_id, '/') && ! str_starts_with($this->cover_id, 'http')) {
-            $path = 'covers/'.$this->cover_id.'b.jpg';
-            if (Storage::disk('public')->exists($path)) {
-                $url = Storage::disk('public')->url($path);
+        $disk = Storage::disk('public');
+        $candidates = str_contains($id, '/')
+            ? [preg_replace('/f(\.[a-z]+)$/i', 'b$1', $id)]
+            : array_merge(...array_map(fn ($ext) => ["covers/{$id}b{$ext}", "cover/{$id}b{$ext}"], ['.jpg', '.JPG', '.jpeg', '.png', '.webp']));
+
+        foreach ($candidates as $path) {
+            if ($path !== $id && $disk->exists($path)) {
+                return '/media/'.$path;
             }
         }
+
+        return null;
+    }
+
+    public function getBackdropUrlAttribute()
+    {
+        // Die Rueckseite des Covers (…b.jpg) ist kein Hintergrundbild mehr: sie
+        // steht als eigenes Cover neben der Vorderseite (siehe back_cover_url).
+        $url = $this->resolveImageUrl($this->backdrop_id, 'backdrop');
 
         // Fallback for boxsets
         if (! $url && $this->boxsetChildren->count() > 0) {
