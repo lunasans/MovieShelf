@@ -109,7 +109,7 @@
 
                 <!-- Alphabet Navigation -->
                 <div class="relative z-20 mb-20 animate-in fade-in duration-1000 delay-300">
-                    <div class="glass-streaming p-3 rounded-[2rem] border border-white/10 flex items-center gap-2 overflow-x-auto alphabet-nav px-4">
+                    <div class="glass-streaming p-3 rounded-[2rem] border border-white/10 flex flex-wrap items-center justify-center gap-2 alphabet-nav px-4">
                         <a href="{{ route('actors.index', ['q' => request('q')]) }}"
                            class="px-8 py-3 rounded-[1.5rem] text-[10px] font-black uppercase tracking-widest transition-all {{ !$letter ? 'bg-rose-600 text-white shadow-xl shadow-rose-500/30 grow-0 shrink-0' : 'text-white/40 hover:text-white hover:bg-white/5 grow-0 shrink-0' }}">
                             {{ __('All') }}
@@ -163,8 +163,8 @@
                     </form>
                 </div>
 
-                <div class="glass p-4 rounded-2xl border border-white/10 mb-12 overflow-x-auto no-scrollbar">
-                    <div class="flex items-center justify-between gap-2 min-w-max px-2">
+                <div class="glass p-4 rounded-2xl border border-white/10 mb-12">
+                    <div class="flex flex-wrap items-center justify-center lg:justify-between gap-1 lg:gap-2 px-2">
                         <a href="{{ route('actors.index', ['q' => request('q')]) }}" class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all {{ !$letter ? 'bg-rose-600 text-white' : 'text-gray-500 hover:text-white' }}">{{ __('All') }}</a>
                         @foreach(range('A', 'Z') as $char)
                             @php $hasActors = in_array($char, $availableLetters); @endphp

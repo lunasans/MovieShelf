@@ -66,7 +66,8 @@
 
         {{-- Raster --}}
         <div class="grid-stack">
-            @foreach($widgets as $key => $widget)
+            {{-- In Lesereihenfolge ausgeben: im schmalen Layout fliessen die Kacheln so untereinander --}}
+            @foreach(collect($widgets)->sortBy([['y', 'asc'], ['x', 'asc']]) as $key => $widget)
                 <div class="grid-stack-item"
                      gs-id="{{ $key }}"
                      gs-x="{{ $widget['x'] }}" gs-y="{{ $widget['y'] }}"
@@ -80,7 +81,7 @@
                                 title="Kachel ausblenden">
                             <i class="bi bi-x-lg text-xs"></i>
                         </button>
-                        <div class="dashboard-widget @if(! $widget['bare']) glass p-8 rounded-[2.5rem] border-white/5 @endif">
+                        <div class="dashboard-widget @if(! $widget['bare']) glass p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border-white/5 @endif">
                             @include('admin.dashboard.widgets.' . $key)
                         </div>
                     </div>

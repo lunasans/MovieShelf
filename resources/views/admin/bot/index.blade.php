@@ -7,7 +7,7 @@
             <div class="lg:col-span-2 glass p-10 rounded-[3rem] border-white/5 shadow-2xl relative overflow-hidden">
                 <div class="absolute inset-0 bg-gradient-to-br from-rose-600/5 to-transparent pointer-events-none"></div>
                 
-                <div class="flex items-center justify-between mb-10">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
                     <div class="flex items-center gap-5">
                         <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-600 to-red-800 flex items-center justify-center text-white text-2xl shadow-xl shadow-rose-600/20 ring-2 ring-white/10">
                             <i class="bi bi-robot"></i>
@@ -95,7 +95,7 @@
         </div>
 
         <!-- History -->
-        <div class="glass p-10 rounded-[3.5rem] border-white/5 shadow-2xl relative overflow-hidden">
+        <div class="glass p-5 md:p-10 rounded-[2rem] md:rounded-[3.5rem] border-white/5 shadow-2xl relative overflow-hidden">
             <h2 class="text-xl font-black text-white tracking-tight uppercase mb-10 flex items-center gap-4">
                 <i class="bi bi-clock-history text-rose-500/40"></i>
                 Verlauf & Logs
@@ -105,19 +105,19 @@
                 <table class="w-full text-left text-sm text-white/60">
                     <thead>
                         <tr class="text-[10px] uppercase font-black text-white/30 tracking-[0.2em] border-b border-white/5">
-                            <th class="px-6 py-5">Lauf</th>
-                            <th class="px-6 py-5">Datum / Uhrzeit</th>
-                            <th class="px-6 py-5">Status</th>
-                            <th class="px-6 py-5">Ergebnis</th>
-                            <th class="px-6 py-5 text-right">Protokoll</th>
+                            <th class="px-6 py-5 hidden md:table-cell">Lauf</th>
+                            <th class="px-3 md:px-6 py-5">Datum / Uhrzeit</th>
+                            <th class="px-2 md:px-6 py-5">Status</th>
+                            <th class="px-6 py-5 hidden sm:table-cell">Ergebnis</th>
+                            <th class="px-3 md:px-6 py-5 text-right"><span class="sr-only md:not-sr-only">Protokoll</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-white/[0.03]">
                         @forelse($recentRuns as $run)
                             <tr class="group hover:bg-white/[0.02] transition-colors">
-                                <td class="px-6 py-6 font-black text-white/40">#{{ $run->id }}</td>
-                                <td class="px-6 py-6 font-bold">{{ $run->created_at->format('d. M Y') }} <span class="text-white/20 ml-2">{{ $run->created_at->format('H:i') }}</span></td>
-                                <td class="px-6 py-6">
+                                <td class="px-6 py-6 font-black text-white/40 hidden md:table-cell">#{{ $run->id }}</td>
+                                <td class="px-3 md:px-6 py-4 md:py-6 font-bold">{{ $run->created_at->format('d. M Y') }} <span class="text-white/20 ml-2">{{ $run->created_at->format('H:i') }}</span></td>
+                                <td class="px-2 md:px-6 py-4 md:py-6">
                                     @if($run->status === 'completed')
                                         <span class="text-emerald-400 font-black text-[10px] uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">Erfolgreich</span>
                                     @elseif($run->status === 'failed' || $run->status === 'aborted')
@@ -128,10 +128,10 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-6 py-6 font-mono text-xs">{{ $run->processed_actors }} / {{ max(1, $run->total_actors) }}</td>
-                                <td class="px-6 py-6 text-right">
-                                    <button onclick="showLogs({{ $run->id }})" class="px-5 py-2 bg-rose-600/10 hover:bg-rose-600 text-rose-500 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border border-rose-500/20">
-                                        <i class="bi bi-list-columns-reverse mr-2"></i> Details
+                                <td class="px-6 py-6 font-mono text-xs hidden sm:table-cell">{{ $run->processed_actors }} / {{ max(1, $run->total_actors) }}</td>
+                                <td class="px-3 md:px-6 py-4 md:py-6 text-right">
+                                    <button onclick="showLogs({{ $run->id }})" title="Details" class="px-4 md:px-5 py-3 md:py-2 bg-rose-600/10 hover:bg-rose-600 text-rose-500 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border border-rose-500/20">
+                                        <i class="bi bi-list-columns-reverse md:mr-2"></i><span class="sr-only md:not-sr-only">Details</span>
                                     </button>
                                 </td>
                             </tr>

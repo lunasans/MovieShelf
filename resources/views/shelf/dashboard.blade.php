@@ -350,7 +350,7 @@
                     </div>
 
                     <div class="flex items-center justify-between gap-4 flex-wrap min-h-[46px]">
-                        <div class="flex items-center gap-2 bg-white/5 border border-white/10 p-1.5 rounded-2xl overflow-x-auto no-scrollbar max-w-full">
+                        <div class="flex flex-wrap items-center gap-2 bg-white/5 border border-white/10 p-1.5 rounded-2xl max-w-full">
                         <a href="{{ route('dashboard') }}"
                             class="px-5 py-2 rounded-xl text-sm font-semibold transition-all {{ !request('type') && request('media') !== 'tv' ? 'bg-gradient-to-r from-rose-500 to-rose-600 text-white shadow-lg' : 'text-gray-400 hover:text-white hover:bg-white/5' }}">
                             {{ __('All') }}

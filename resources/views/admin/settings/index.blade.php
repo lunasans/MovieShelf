@@ -3,30 +3,30 @@
 
     <div class="max-w-5xl mx-auto" x-data="{ activeTab: 'general' }">
         <!-- Tab Navigation -->
-        <div class="flex overflow-x-auto custom-scrollbar-hide md:flex-wrap gap-3 mb-10 bg-white/5 p-2 rounded-2xl border border-white/10 backdrop-blur-md">
+        <div class="flex flex-wrap gap-2 md:gap-3 mb-10 bg-white/5 p-2 rounded-2xl border border-white/10 backdrop-blur-md">
             <button @click="activeTab = 'general'" 
                 :class="activeTab === 'general' ? 'bg-rose-600 text-white shadow-xl shadow-rose-500/20' : 'text-white/30 hover:text-white hover:bg-white/5'" 
-                class="flex items-center gap-2 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
+                class="flex items-center gap-2 px-4 md:px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
                 <i class="bi bi-gear-fill"></i> Allgemein
             </button>
             <button @click="activeTab = 'tmdb'" 
                 :class="activeTab === 'tmdb' ? 'bg-rose-600 text-white shadow-xl shadow-rose-500/20' : 'text-white/30 hover:text-white hover:bg-white/5'" 
-                class="flex items-center gap-2 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
+                class="flex items-center gap-2 px-4 md:px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
                 <i class="bi bi-star-fill"></i> TMDb
             </button>
             <button @click="activeTab = 'legal'" 
                 :class="activeTab === 'legal' ? 'bg-rose-600 text-white shadow-xl shadow-rose-500/20' : 'text-white/30 hover:text-white hover:bg-white/5'" 
-                class="flex items-center gap-2 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
+                class="flex items-center gap-2 px-4 md:px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
                 <i class="bi bi-info-circle-fill"></i> Rechtliches
             </button>
             <button @click="activeTab = 'signature'" 
                 :class="activeTab === 'signature' ? 'bg-rose-600 text-white shadow-xl shadow-rose-500/20' : 'text-white/30 hover:text-white hover:bg-white/5'" 
-                class="flex items-center gap-2 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
+                class="flex items-center gap-2 px-4 md:px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
                 <i class="bi bi-card-image"></i> Signatur
             </button>
             <button @click="activeTab = 'mail'" 
                 :class="activeTab === 'mail' ? 'bg-rose-600 text-white shadow-xl shadow-rose-500/20' : 'text-white/30 hover:text-white hover:bg-white/5'" 
-                class="flex items-center gap-2 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
+                class="flex items-center gap-2 px-4 md:px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all duration-300 whitespace-nowrap shrink-0">
                 <i class="bi bi-envelope-fill"></i> E-Mail / Server
             </button>
         </div>
