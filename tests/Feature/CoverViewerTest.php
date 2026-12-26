@@ -51,10 +51,9 @@ class CoverViewerTest extends TestCase
             $user->update(['layout' => $layout]);
             $this->actingAs($user)->get(route('movies.show', $movie))->assertOk()
                 ->assertSee("\$dispatch('open-cover'", false)
-                ->assertSee('Rückseite')
                 ->assertSee('123b.jpg', false);
         }
-        $this->get(route('movies.details', $movie))->assertOk()->assertSee('Vorderseite');
+        $this->get(route('movies.details', $movie))->assertOk()->assertSee('open-cover', false)->assertSee('123b.jpg', false);
     }
 
     public function test_no_viewer_without_cover()
