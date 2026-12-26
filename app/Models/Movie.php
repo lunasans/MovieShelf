@@ -134,6 +134,19 @@ class Movie extends Model
         return $query->where('collection_type', 'Serie');
     }
 
+    /**
+     * Wann ein Titel in die Sammlung kam. Der DVD-Profiler-Export kennt kein
+     * eigenes Hinzufuegedatum, importierte Titel zaehlen deshalb ab dem
+     * Kaufdatum - sonst haetten nach einem Import alle denselben Zeitpunkt.
+     */
+    public const ADDED_AT = 'CASE WHEN dvdprofiler_id IS NOT NULL AND purchase_date IS NOT NULL THEN purchase_date ELSE created_at END';
+
+    /** Zuletzt hinzugefuegte Titel zuerst, siehe ADDED_AT. */
+    public function scopeLatestAdded($query)
+    {
+        return $query->orderByRaw(self::ADDED_AT.' DESC')->orderByDesc('id');
+    }
+
     /** Spalten, in denen die Suche nach Text sucht. */
     private const SEARCH_COLUMNS = [
         'title', 'original_title', 'genre', 'director', 'tag', 'edition', 'case_type',

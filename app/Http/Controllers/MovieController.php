@@ -95,7 +95,7 @@ class MovieController extends Controller
             ->orderBy('name')->pluck('name');
 
         $latestCount = (int) Setting::where('key', 'latest_films_count')->value('value') ?: 15;
-        $latestMovies = Movie::where('is_deleted', false)->where('in_collection', true)->whereNull('boxset_parent')->withCount('boxsetChildren')->orderBy('created_at', 'desc')->limit($latestCount)->get();
+        $latestMovies = Movie::where('is_deleted', false)->where('in_collection', true)->whereNull('boxset_parent')->withCount('boxsetChildren')->latestAdded()->limit($latestCount)->get();
 
         // Serien-Sektion (nur auf dem ungefilterten Dashboard, nicht in der Serien-Ansicht selbst)
         $series = collect();
@@ -111,7 +111,7 @@ class MovieController extends Controller
                 ->where('in_collection', true)
                 ->seriesOnly()
                 ->whereNull('boxset_parent')
-                ->orderBy('created_at', 'desc')
+                ->latestAdded()
                 ->limit(12)
                 ->get();
         }

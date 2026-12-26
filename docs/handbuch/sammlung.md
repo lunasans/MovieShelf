@@ -29,7 +29,7 @@ Das Bild bleibt auf deinem Gerät. Gefunden werden nur Filme, bei denen ein Stri
 
 Filtern kannst du nach Genre, Studio, Jahr, Bewertung und Laufzeit.
 
-Sortieren kannst du nach Titel, Sammlungsnummer, Jahr, Kaufdatum, Hinzugefügt, Preis, Bewertung und Laufzeit. Deine Wahl wird im Konto gespeichert. Artikel am Anfang zählen beim Titel nicht: „Der Pate“ steht unter P.
+Sortieren kannst du nach Titel, Sammlungsnummer, Jahr, Kaufdatum, Hinzugefügt, Preis, Bewertung und Laufzeit. Deine Wahl wird im Konto gespeichert. Bei „Zuletzt hinzugefügt“ zählt für Titel aus DVD Profiler das Kaufdatum, weil der Export kein Hinzufügedatum enthält. Artikel am Anfang zählen beim Titel nicht: „Der Pate“ steht unter P.
 
 ![Auswahl der Sortierung](https://raw.githubusercontent.com/lunasans/MovieShelf/screenshots/issue-146/sortierung.png)
 
