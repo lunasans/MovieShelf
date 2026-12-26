@@ -98,24 +98,35 @@
         <!-- Content Overlay -->
         <div class="relative z-30 w-full px-6 md:px-10 py-8 md:py-10">
             <div class="flex flex-col md:flex-row items-center md:items-end gap-6 md:gap-8">
-                <!-- Poster Overlay -->
-                <div class="relative {{ $layoutMode === 'streaming' ? 'w-32 md:w-44' : 'w-28 md:w-36' }} aspect-[2/3] rounded-2xl overflow-hidden bg-(--ms-raised) shadow-[0_0_60px_rgba(0,0,0,0.8)] border border-white/10 group/poster shrink-0 transform hover:scale-[1.02] hover:rotate-1 transition-all duration-700">
-                    @if($movie->cover_url)
-                        <button type="button" @click="$dispatch('open-cover', { index: 0 })" class="block w-full h-full cursor-zoom-in" aria-label="{{ __('Show cover') }}">
-                            <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover">
-                        </button>
-                        <span class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/60 flex items-center justify-center pointer-events-none" style="color: #fff !important"><i class="bi bi-arrows-fullscreen text-[11px]"></i></span>
-                        @if($movie->trailer_url)
-                            {{-- Nur mit Maus: auf dem Handy oeffnet das Antippen das Cover, der Trailer steht weiter unten --}}
-                            <div class="absolute inset-0 bg-black/40 hidden pointer-fine:flex items-center justify-center opacity-0 group-hover/poster:opacity-100 transition-opacity cursor-pointer" @click="showTrailer = true">
-                                <img src="{{ asset('img/play.png') }}" alt="Play"
-                                     class="w-20 h-20 scale-75 group-hover/poster:scale-100 transition-all duration-500 drop-shadow-[0_0_20px_rgba(220,38,38,0.6)]">
+                {{-- Vorderseite, daneben die Rueckseite als eigenes Cover --}}
+                <div class="flex items-end gap-3 md:gap-4 shrink-0">
+                    <!-- Poster Overlay -->
+                    <div class="relative {{ $layoutMode === 'streaming' ? 'w-32 md:w-44' : 'w-28 md:w-36' }} aspect-[2/3] rounded-2xl overflow-hidden bg-(--ms-raised) shadow-[0_0_60px_rgba(0,0,0,0.8)] border border-white/10 group/poster shrink-0 transform hover:scale-[1.02] hover:rotate-1 transition-all duration-700">
+                        @if($movie->cover_url)
+                            <button type="button" @click="$dispatch('open-cover', { index: 0 })" class="block w-full h-full cursor-zoom-in" aria-label="{{ __('Show cover') }}">
+                                <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-full object-cover">
+                            </button>
+                            <span class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/60 flex items-center justify-center pointer-events-none" style="color: #fff !important"><i class="bi bi-arrows-fullscreen text-[11px]"></i></span>
+                            @if($movie->trailer_url)
+                                {{-- Nur mit Maus: auf dem Handy oeffnet das Antippen das Cover, der Trailer steht weiter unten --}}
+                                <div class="absolute inset-0 bg-black/40 hidden pointer-fine:flex items-center justify-center opacity-0 group-hover/poster:opacity-100 transition-opacity cursor-pointer" @click="showTrailer = true">
+                                    <img src="{{ asset('img/play.png') }}" alt="Play"
+                                         class="w-20 h-20 scale-75 group-hover/poster:scale-100 transition-all duration-500 drop-shadow-[0_0_20px_rgba(220,38,38,0.6)]">
+                                </div>
+                            @endif
+                        @else
+                            <div class="w-full h-full flex items-center justify-center">
+                                <i class="bi bi-film text-white/10 text-4xl"></i>
                             </div>
                         @endif
-                    @else
-                        <div class="w-full h-full flex items-center justify-center">
-                            <i class="bi bi-film text-white/10 text-4xl"></i>
-                        </div>
+                    </div>
+                    @if($movie->back_cover_url)
+                        <button type="button" @click="$dispatch('open-cover', { index: {{ $movie->cover_url ? 1 : 0 }} })"
+                                aria-label="{{ __('Back cover') }}"
+                                class="relative {{ $layoutMode === 'streaming' ? 'w-32 md:w-44' : 'w-28 md:w-36' }} aspect-[2/3] rounded-2xl overflow-hidden bg-(--ms-raised) shadow-[0_0_60px_rgba(0,0,0,0.8)] border border-white/10 shrink-0 cursor-zoom-in hover:scale-[1.02] transition-transform duration-700">
+                            <img src="{{ $movie->back_cover_url }}" alt="{{ __('Back cover') }}: {{ $movie->title }}" class="w-full h-full object-cover">
+                            <span class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/60 flex items-center justify-center pointer-events-none" style="color: #fff !important"><i class="bi bi-arrows-fullscreen text-[11px]"></i></span>
+                        </button>
                     @endif
                 </div>
 

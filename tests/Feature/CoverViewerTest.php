@@ -56,6 +56,18 @@ class CoverViewerTest extends TestCase
         $this->get(route('movies.details', $movie))->assertOk()->assertSee('open-cover', false)->assertSee('123b.jpg', false);
     }
 
+    public function test_back_cover_is_shown_next_to_front_not_as_background()
+    {
+        Storage::disk('public')->put('covers/123f.jpg', 'f');
+        Storage::disk('public')->put('covers/123b.jpg', 'b');
+        $movie = $this->movie('123');
+
+        $this->assertNull($movie->backdrop_url);
+        $this->get(route('movies.details', $movie))->assertOk()
+            ->assertSee('src="/media/covers/123b.jpg"', false)
+            ->assertSee("open-cover', { index: 1 }", false);
+    }
+
     public function test_no_viewer_without_cover()
     {
         $this->get(route('movies.details', $this->movie('nichts')))->assertOk()->assertDontSee('x-teleport', false);

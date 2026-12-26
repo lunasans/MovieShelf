@@ -496,15 +496,9 @@ class Movie extends Model
 
     public function getBackdropUrlAttribute()
     {
+        // Die Rueckseite des Covers (…b.jpg) ist kein Hintergrundbild mehr: sie
+        // steht als eigenes Cover neben der Vorderseite (siehe back_cover_url).
         $url = $this->resolveImageUrl($this->backdrop_id, 'backdrop');
-
-        // Fallback for v1.5: check 'b' version of cover
-        if (! $url && $this->cover_id && ! str_contains($this->cover_id, '/') && ! str_starts_with($this->cover_id, 'http')) {
-            $path = 'covers/'.$this->cover_id.'b.jpg';
-            if (Storage::disk('public')->exists($path)) {
-                $url = Storage::disk('public')->url($path);
-            }
-        }
 
         // Fallback for boxsets
         if (! $url && $this->boxsetChildren->count() > 0) {

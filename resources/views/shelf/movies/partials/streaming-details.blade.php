@@ -469,9 +469,17 @@
                  <div class="sticky top-32">
                      <div class="relative group">
                          <div class="absolute -inset-4 bg-gradient-to-r from-red-600 to-rose-600 rounded-[3.5rem] blur-2xl opacity-20 group-hover:opacity-40 transition-opacity duration-700"></div>
-                         <button type="button" @click="$dispatch('open-cover', { index: 0 })" aria-label="{{ __('Show cover') }}" class="relative block w-full rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in">
-                             <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-auto shadow-2xl">
-                         </button>
+                         {{-- Vorderseite, daneben die Rueckseite als eigenes Cover --}}
+                         <div class="relative {{ $movie->back_cover_url ? 'grid grid-cols-2 gap-4' : '' }}">
+                             <button type="button" @click="$dispatch('open-cover', { index: 0 })" aria-label="{{ __('Show cover') }}" class="relative block w-full {{ $movie->back_cover_url ? 'rounded-[1.5rem]' : 'rounded-[3rem]' }} overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in">
+                                 <img src="{{ $movie->cover_url }}" alt="{{ $movie->title }}" class="w-full h-auto shadow-2xl">
+                             </button>
+                             @if($movie->back_cover_url)
+                                 <button type="button" @click="$dispatch('open-cover', { index: {{ $movie->cover_url ? 1 : 0 }} })" aria-label="{{ __('Back cover') }}" class="relative block w-full rounded-[1.5rem] overflow-hidden border border-white/10 shadow-2xl cursor-zoom-in">
+                                     <img src="{{ $movie->back_cover_url }}" alt="{{ __('Back cover') }}: {{ $movie->title }}" class="w-full h-auto shadow-2xl">
+                                 </button>
+                             @endif
+                         </div>
                      </div>
 
                      {{-- Star Rating under Cover --}}
