@@ -9,6 +9,7 @@ use App\Support\MovieSort;
 use App\Support\SortTitle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -63,6 +64,16 @@ class MovieSortTest extends TestCase
     public function test_order(string $key, array $expected)
     {
         $this->assertSame($expected, MovieSort::apply(Movie::query(), $key)->pluck('title')->all());
+    }
+
+    public function test_imported_titles_count_from_their_purchase_date()
+    {
+        // Der Pate: gekauft 2020, Alien: 2024-01-01, Zombieland ohne Kaufdatum: Import 2024-01-02
+        Movie::query()->update(['dvdprofiler_id' => DB::raw('id')]);
+        $this->movie('Von Hand', ['created_at' => '2023-06-01', 'purchase_date' => '2010-01-01']);
+
+        $this->assertSame(['Zombieland', 'Alien', 'Von Hand', 'Der Pate'], MovieSort::apply(Movie::query(), 'added_desc')->pluck('title')->all());
+        $this->assertSame(['Zombieland', 'Alien', 'Von Hand', 'Der Pate'], $this->actingAs($this->user)->get(route('dashboard'))->viewData('latestMovies')->pluck('title')->all());
     }
 
     public function test_every_option_is_covered()

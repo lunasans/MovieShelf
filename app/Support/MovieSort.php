@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Movie;
 use App\Models\Setting;
 
 /**
@@ -20,7 +21,7 @@ class MovieSort
     private const OPTIONS = [
         'title' => ['title', 'asc', 'Title A–Z'],
         'title_desc' => ['title', 'desc', 'Title Z–A'],
-        'added_desc' => ['created_at', 'desc', 'Recently added'],
+        'added_desc' => [Movie::ADDED_AT, 'desc', 'Recently added'],
         'purchased_desc' => ['purchase_date', 'desc', 'Recently purchased'],
         'purchased' => ['purchase_date', 'asc', 'First purchased'],
         'number' => ['collection_no', 'asc', 'Collection number'],
@@ -83,7 +84,8 @@ class MovieSort
 
         // Filme ohne Angabe immer ans Ende. SQLite und MariaDB stellen NULL
         // sonst bei aufsteigender Reihenfolge nach vorn.
-        $query->orderByRaw("{$column} IS NULL")->orderBy($column, $direction);
+        // Spalte oder Ausdruck wie Movie::ADDED_AT, beides stammt aus OPTIONS
+        $query->orderByRaw("({$column}) IS NULL")->orderByRaw("({$column}) ".($direction === 'desc' ? 'DESC' : 'ASC'));
 
         return self::byTitle($query, 'asc');
     }
