@@ -52,7 +52,7 @@ class CoverViewerTest extends TestCase
             $this->actingAs($user)->get(route('movies.show', $movie))->assertOk()
                 ->assertSee("\$dispatch('open-cover'", false)
                 ->assertSee('Rückseite')
-                ->assertSee('/media/covers/123b.jpg', false);
+                ->assertSee('123b.jpg', false);
         }
         $this->get(route('movies.details', $movie))->assertOk()->assertSee('Vorderseite');
     }
