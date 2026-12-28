@@ -3,7 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
  * Liste, sie taucht also auch im Log nicht auf. Geloggt werden nur Metadaten –
  * gekuerzte Kennungen und Laengen, nie ein gueltiges Token.
  */
-class VerifyCsrfToken extends ValidateCsrfToken
+class VerifyCsrfToken extends PreventRequestForgery
 {
     public function handle($request, Closure $next)
     {
