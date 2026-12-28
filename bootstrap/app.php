@@ -32,7 +32,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // Eigene CSRF-Pruefung: identisch zu Laravels, protokolliert eine
         // Ablehnung aber mit Kontext (sonst ist ein 419 nicht untersuchbar).
         $middleware->web(replace: [
-            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => \App\Http\Middleware\VerifyCsrfToken::class,
+            \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class => \App\Http\Middleware\VerifyCsrfToken::class,
         ]);
 
         $middleware->redirectTo(
