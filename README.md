@@ -31,7 +31,7 @@ services:
       # Links and outgoing mail are built from it.
       APP_URL: http://localhost:8080
       APP_NAME: MovieShelf
-      APP_LOCALE: en
+      APP_LOCALE: de
       TZ: Europe/Berlin
     volumes:
       - movieshelf-storage:/var/www/html/storage
